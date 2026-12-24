@@ -76,6 +76,15 @@ All numbers below come out of `eval/` over files listed in `eval/corpus-manifest
 
 That last row is the reason this tool exists. The other tools give you a verdict and throw the bytes away.
 
+### The labelled table
+
+`eval/labelled.csv` has one row per sample: its label (`kit` or `benign`), the exact SHA-256 that was analysed, and the verdict in both modes. [docs/BENCHMARK.md](docs/BENCHMARK.md) says where the labels come from and what the table cannot tell you. Confusion matrix at the `suspicious` threshold:
+
+| Run | Kits flagged | Benign flagged | Kits missed | Benign cleared |
+|---|---|---|---|---|
+| bare file | 9 | 9 | 20 | 32 |
+| with `--page-url` | 21 | 10 | 8 | 31 |
+
 ### Does a page URL fix it? Before and after on the same files
 
 The same 29 kit pages and 41 login pages, run twice: once as bare files, once with `--page-url` supplied. The corpus records what each kit contained, not the URL it was served from, so the kit rows use a neutral placeholder host (`https://account-verify.example/`) — that isolates the effect of *having* a host, without inventing the real one. The login rows use their real URL.

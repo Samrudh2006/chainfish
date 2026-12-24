@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChainFish - phishing kit analysis with chain of custody</title>
+<style>
+:root{--ink:#0b1220;--muted:#5b6675;--line:#e3e8ef;--bg:#f7f9fc;--card:#fff;--accent:#0b5fff;--bad:#b42318;--ok:#067647}
+*{box-sizing:border-box}body{margin:0;font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:900px;margin:0 auto;padding:56px 22px 90px}
+h1{font-size:44px;line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:24px;margin:44px 0 10px}
+h3{font-size:18px;margin:24px 0 6px}
+p.lead{font-size:20px;color:var(--muted);margin:0 0 26px}
+pre{background:#0d1117;color:#e6edf3;padding:16px 18px;border-radius:10px;overflow-x:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:18px 0}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{background:#eef2f8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:22px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.stat b{display:block;font-size:30px;line-height:1.1}
+.stat span{color:var(--muted);font-size:14px}
+a{color:var(--accent)}
+.small{color:var(--muted);font-size:14px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:#e8eefc;color:var(--accent);font-size:13px;font-weight:600}
+</style></head><body><div class="wrap">
+<p class="pill">v1.0.0 · MIT · stdlib only</p>
+<h1>ChainFish</h1>
+<p class="lead">A phishing kit analyser that produces evidence you can hand to someone else. Every artefact is hashed at capture, the report is sealed into a hash-chained ledger, and one command re-derives every finding from the stored bytes.</p>
+<pre><code>pip install chainfish &amp;&amp; chainfish analyze phish.eml
+chainfish verify ./case-20261224T071500Z</code></pre>
+<div class="grid">
+<div class="stat"><b>20/20</b><span>cases verify end to end</span></div>
+<div class="stat"><b>87/87</b><span>evidence excerpts re-derived</span></div>
+<div class="stat"><b>4/4</b><span>tamper types caught, every case</span></div>
+<div class="stat"><b>0</b><span>artefacts any baseline preserves</span></div>
+</div>
+<h2>What a case directory is</h2>
+<div class="card">
+<p>One run writes one directory:</p>
+<pre><code>case-20261224T071500Z/
+  objects/&lt;sha256&gt;   raw bytes, exactly as captured
+  manifest.json      id, SHA-256, size, source, method, capture time
+  ledger.jsonl       append-only hash chain, each entry hashes the one before
+  report.json        the machine-readable case
+  report.md          the analyst's copy
+  report.html        the one to attach to a ticket
+  verify.txt         the last verification result</code></pre>
+<p class="small">Every finding cites an artefact id, its SHA-256, the decoded layer it matched in and the offset inside that layer. <code>chainfish verify</code> rebuilds the layers from the stored bytes and checks the excerpt is still there.</p>
+</div>
+
+<h2>The number we stand behind</h2>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Cases that verify end to end</td><td><b>20 of 20</b></td></tr>
+<tr><td>Evidence excerpts re-derived from stored bytes</td><td><b>87 of 87</b></td></tr>
+<tr><td>Artefact byte-flip caught</td><td><b>20 of 20</b></td></tr>
+<tr><td>Ledger entry edited, caught</td><td><b>20 of 20</b></td></tr>
+<tr><td>Ledger truncated, caught</td><td><b>20 of 20</b></td></tr>
+<tr><td>Report edited, caught</td><td><b>20 of 20</b></td></tr>
+</table>
+<p class="small">20 cases built from real material: 10 phishing kit pages from the APWG eCrime leaky-kits release and 10 real login pages from the Tranco top 800. Script: <code>eval/custody.py</code>.</p>
+
+<h2>Detection, published honestly</h2>
+<p>29 real phishing kit pages and 41 real login pages, analysed as bare files with no URL. Without a host there is nothing to compare a brand against, so this is the hardest case for a static analyser.</p>
+<table>
+<tr><th>Score threshold</th><th>Kits flagged</th><th>Legit pages flagged</th></tr>
+<tr><td>15</td><td>27/29 (93.1%)</td><td>36/41 (87.8%)</td></tr>
+<tr><td>25</td><td>20/29 (69.0%)</td><td>29/41 (70.7%)</td></tr>
+<tr><td>40</td><td>9/29 (31.0%)</td><td>9/41 (22.0%)</td></tr>
+<tr><td>55</td><td>2/29 (6.9%)</td><td>0/41 (0.0%)</td></tr>
+</table>
+<p>Baselines on the same files: a password-input grep flags 29/29 kits and 41/41 login pages; <code>phishkit-analyzer</code> flags 12/29 kits and 9/41 login pages.</p>
+<p><b>On bare files our separation is poor and not better than the baselines at the useful operating point.</b> A saved page loses the two facts that decide the question: its host, and the host its form posts to. <code>--page-url</code> gives them back. The table stays here because a number chosen after the fact is worth nothing.</p>
+
+<h2>Honest limits</h2>
+<ul>
+<li>Static analysis only: no JavaScript is executed, so a kit that builds itself at run time is judged on the text it shipped.</li>
+<li>SPF, DKIM and DMARC verdicts are quoted from the receiving server's header, not recomputed.</li>
+<li>Registrable domains are the last two labels; no public-suffix list is bundled.</li>
+<li>A kit marker is a lead, not an attribution to a person or group.</li>
+<li>Absence from the top-100k domain list is not proof of anything on its own.</li>
+</ul>
+
+<h2>Links</h2>
+<ul>
+<li><a href="sample-report.html">A real case report</a> (a kit page from the corpus, generated by the tool)</li>
+<li><a href="facts.html">Facts page: every claim, its sample and its method</a></li>
+<li><a href="https://github.com/Samrudh2006/chainfish">Source</a></li>
+</ul>
+<p class="small">MIT. Built by Samrudh Dwivedula.</p>
+</div></body></html>

@@ -1,0 +1,117 @@
+# ChainFish
+
+**A phishing kit analyser that produces evidence you can hand to someone else.** It reads a saved `.eml` or page, names what the page does, and writes a case directory where every artefact is hashed at capture, the report is sealed into a hash-chained ledger, and `chainfish verify` re-derives every finding from the stored bytes.
+
+```bash
+pip install chainfish && chainfish analyze phish.eml
+```
+
+```bash
+git clone https://github.com/Samrudh2006/chainfish && cd chainfish && python3 -m chainfish analyze phish.eml
+```
+
+No dependencies outside the Python standard library. Python 3.8 or newer, on Linux, macOS, Windows and Termux.
+
+---
+
+## What it does
+
+```console
+$ chainfish analyze samples/office365-kit.html --page-url https://login-office365.example/
+chainfish 1.0.0  ·  phishing kit analysis with chain of custody
+==========================================================================
+verdict     MALICIOUS  (86/100)
+input       samples/office365-kit.html
+case        ./case-20261224T071500Z
+evidence    1 artefacts, all hashed at capture
+
+Findings
+  [5] Telegram bot used as the collection endpoint          art-001 @4812
+      credentials are posted to a Telegram bot; the bot token is the exfiltration channel
+  [4] Credential-harvesting form                            art-001 @1901
+      the page collects a password or a second factor and sends it to https://collect.example/send.php (http-post-php)
+  [4] Form sends credentials to a different domain          art-001 @1901
+      the page is served from login-office365.example but posts the password to collect.example
+  ...
+```
+
+- **Sender infrastructure** from a message: `From`, `Return-Path`, `Reply-To`, `Message-ID` domains, the `Received` chain with hop IPs, and the SPF/DKIM/DMARC verdicts the receiving server recorded. Mismatches are findings, not footnotes.
+- **Where the credentials go.** Every form is resolved against the page it was served from: action URL, method, field names, whether it leaves the page's domain, and which channel carries it (HTTP POST, PHP collector, mailto, Telegram, Discord).
+- **Kit fingerprints.** 45 rules in `chainfish/rules/kits.json`, each with the pattern, why it matters and a source. Marker rules (a kit's own name left in the source) are labelled as leads, not attributions.
+- **Obfuscation is peeled, not ignored.** Hex escapes, `\u` escapes, `String.fromCharCode`, `atob`, base64 blobs, `document.write(unescape(...))` are decoded in layers; a match reports which layer and which offset it came from.
+- **Passive by default.** Nothing touches the network unless you pass `--fetch`, which makes exactly one GET per URL, stores the bytes, records the request and response headers, refuses private address space, and never submits a form.
+
+## The case directory
+
+```
+case-20261224T071500Z/
+  objects/<sha256>     raw bytes, exactly as captured
+  manifest.json        id, SHA-256, size, source, method, capture time per artefact
+  ledger.jsonl         append-only hash chain; each entry hashes the one before it
+  report.json          the machine-readable case
+  report.md            the analyst's copy
+  report.html          the one to attach to a ticket
+  verify.txt           the last verification result
+```
+
+Every finding in the report carries `artefact`, `sha256`, `layer` and `offset`. `chainfish verify` re-reads the stored bytes, rebuilds the decoded layers, and checks that the excerpt is still there at that offset. A finding that cannot be reproduced fails the pack.
+
+## Measured, not asserted
+
+All numbers below come out of `eval/` over files listed in `eval/corpus-manifest.json`. Nothing synthetic.
+
+### Chain of custody (`eval/custody.py`)
+
+| Check | Result |
+|---|---|
+| Cases that verify end to end | **20 of 20** |
+| Evidence excerpts re-derived from stored bytes | **87 of 87** |
+| Artefact byte-flip caught | **20 of 20** |
+| Ledger entry edited, caught | **20 of 20** |
+| Ledger truncated, caught | **20 of 20** |
+| Report edited, caught | **20 of 20** |
+| Artefacts any baseline preserves for later re-checking | **0** (phishkit-analyzer, password-grep, IOK ruleset, urlscan workflows) |
+
+That last row is the reason this tool exists. The other tools give you a verdict and throw the bytes away.
+
+### Detection on real material (`eval/run.py`)
+
+29 real phishing kit pages from the APWG eCrime leaky-kits release, and 41 real login pages fetched once each from the Tranco top 800. Both sets were analysed as bare files with no URL, which is the hardest case: without a host there is nothing to compare a brand against.
+
+| Score threshold | Kits flagged | Legit pages flagged |
+|---|---|---|
+| 15 | 27/29 (93.1%) | 36/41 (87.8%) |
+| 25 | 20/29 (69.0%) | 29/41 (70.7%) |
+| 40 (default "suspicious") | 9/29 (31.0%) | 9/41 (22.0%) |
+| 55 | 2/29 (6.9%) | 0/41 (0.0%) |
+
+Baselines on the same files: a password-input grep flags 29/29 kits and 41/41 login pages, which is a detector with no information in it; `phishkit-analyzer` flags 12/29 kits and 9/41 login pages.
+
+**Read this honestly: on bare files our separation is poor, and it is not better than the baselines at the useful operating point.** The reason is structural, not a tuning miss: a saved page loses the two facts that decide the question, its host and the host its form posts to. Pass `--page-url` and the analysis gets those facts back. We publish the table instead of a headline because a number chosen after the fact is worth nothing.
+
+## Honest limits
+
+- Static analysis only. No JavaScript is executed, so a kit that builds itself at run time is judged on the text it shipped.
+- SPF, DKIM and DMARC verdicts are quoted from the receiving server's header, not recomputed.
+- Registrable domains are the last two labels; a public-suffix list is not bundled, so `co.uk` style second levels are shown as `co.uk`.
+- A kit marker is a lead. It names a kit family whose string appears in the source, not the person or group behind it.
+- Absence from the top-100k domain list is not proof of anything on its own.
+
+## Commands
+
+```bash
+chainfish analyze <file|url> [--out DIR] [--fetch] [--page-url URL] [--json] [--quiet]
+chainfish verify <case-dir>
+chainfish fingerprints [--json]
+chainfish version
+```
+
+## Tests
+
+```bash
+python3 -m unittest discover -s tests -v   # 18 tests
+```
+
+## Licence
+
+MIT. Built by Samrudh Dwivedula.

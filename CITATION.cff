@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: "ChainFish: phishing kit analysis with chain of custody"
+message: "If you use this tool in a report, cite it as below."
+authors:
+  - family-names: Dwivedula
+    given-names: Samrudh
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+repository-code: "https://github.com/Samrudh2006/chainfish"

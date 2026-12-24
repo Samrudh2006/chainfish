@@ -1,0 +1,282 @@
+{
+  "samples": 20,
+  "artefacts_total": 20,
+  "artefacts_per_case_mean": 1.0,
+  "verify_pass": 20,
+  "findings_total": 103,
+  "evidence_items_total": 87,
+  "tamper_caught": {
+    "object-byte-flip": 20,
+    "ledger-edit": 20,
+    "ledger-truncate": 20,
+    "report-edit": 20
+  },
+  "baseline_artefacts_preserved": {
+    "phishkit-analyzer": 0,
+    "password-grep": 0,
+    "iok-ruleset": 0,
+    "urlscan-workflow": 0
+  },
+  "rows": [
+    {
+      "path": "/workspace/corpus/kitx/01182022234529-CN4E/CN4E/cn4/index.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 5,
+      "evidence_items": 4,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/kitx/01252022233244-Office365/Office365/Office365/index.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 3,
+      "evidence_items": 3,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/kitx/01312022212301-Linkedin/New folder/Linkedin1/index.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 6,
+      "evidence_items": 6,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/kitx/01312022212301-Linkedin/New folder/Linkedin1/index2.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 6,
+      "evidence_items": 6,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/kitx/02022022193415-window-security-alert/window-security-alert/index.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 1,
+      "evidence_items": 0,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/kitx/02022022193415-window-security-alert/window-security-alert/werrx01/index.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 1,
+      "evidence_items": 0,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/kitx/02172022091958-https/https/1/http.tuya.com.co/Login.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 8,
+      "evidence_items": 8,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/kitx/02172022091958-https/https/1/http.tuya.com.co/Portal Transaccional EXITO_files/anchor.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 4,
+      "evidence_items": 3,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/kitx/02172022091958-https/https/1/http.tuya.com.co/Portal Transaccional EXITO_files/bframe.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 3,
+      "evidence_items": 2,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/kitx/02172022091958-https/https/1/http.tuya.com.co/Portal Transaccional EXITO_files/box-5e3cec51ed8e99df6977c199d27812d7.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 2,
+      "evidence_items": 1,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/legit/amazon.co.jp__login.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 9,
+      "evidence_items": 8,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/legit/amazon.fr__login.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 9,
+      "evidence_items": 8,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/legit/applovin.com__login.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 6,
+      "evidence_items": 5,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/legit/arxiv.org__login.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 6,
+      "evidence_items": 5,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/legit/bandcamp.com__login.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 4,
+      "evidence_items": 3,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/legit/branch.io__login.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 5,
+      "evidence_items": 4,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/legit/cbsnews.com__login.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 6,
+      "evidence_items": 5,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/legit/chess.com__login.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 6,
+      "evidence_items": 5,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/legit/cnn.com__login.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 8,
+      "evidence_items": 7,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/legit/creativecommons.org__login.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 5,
+      "evidence_items": 4,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    }
+  ]
+}

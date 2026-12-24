@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChainFish case case-20261224T072011Z</title>
+<style>
+:root{--ink:#0d1117;--muted:#5b6675;--line:#e3e8ef;--bg:#ffffff;--bad:#b42318;--warn:#b54708;--ok:#067647;--accent:#0b5fff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#f6f8fb}
+.wrap{max-width:1040px;margin:0 auto;padding:32px 20px 80px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:12px}
+h1{font-size:26px;margin:0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:700;font-size:13px;letter-spacing:.04em}
+.malicious{background:#fee4e2;color:var(--bad)}
+.suspicious{background:#fef0c7;color:var(--warn)}
+.weak-signal,.no-signal{background:#e8f5ee;color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f0f3f8;font-weight:600}
+code{background:#f0f3f8;padding:1px 5px;border-radius:4px;font-size:13px}
+.small{color:var(--muted);font-size:13px}
+.kv{display:grid;grid-template-columns:220px 1fr;gap:6px 16px;font-size:14px}
+.kv div:nth-child(odd){color:var(--muted)}
+h2{font-size:18px;margin:26px 0 8px}
+ul{margin:8px 0 8px 18px;padding:0}
+</style></head><body><div class="wrap">
+
+<header><div><h1>ChainFish case report</h1><div class="small mono">case-20261224T072011Z</div></div>
+<div><span class="badge weak-signal">WEAK-SIGNAL</span> <strong>32/100</strong></div></header>
+<div class="card"><p style="margin:0 0 12px">One or two weak signals. Not enough on its own to call it a kit.</p>
+<div class="kv">
+<div>Input</div><div>/workspace/corpus/kitx/01182022234529-CN4E/CN4E/cn4/index.html</div>
+<div>Generated</div><div>2026-12-24T07:20:11.831Z</div>
+<div>Artefacts</div><div>1, all hashed at capture</div>
+<div>Analysis</div><div>static, no JavaScript executed, no form submitted</div>
+</div></div>
+<h2>Findings</h2><div class="card">
+<table><tr><th>#</th><th>Sev</th><th>Finding</th><th>Why it matters</th><th>Evidence</th></tr>
+<tr><td>1</td><td>3</td><td>Password form on a host outside the top 100k sites</td><td>login-office365-verify.example is not in the Tranco top 100k, and the page asks for a password</td><td class="mono small">art-001 · 5d07d0d93f79… · raw offset 0</td></tr>
+<tr><td>2</td><td>1</td><td>Password field on the page</td><td>the page asks for a secret</td><td class="mono small">art-001 · 5d07d0d93f79… · raw offset 2803</td></tr>
+<tr><td>3</td><td>1</td><td>Script redirect after capture</td><td>the victim is bounced to a real brand page so nothing looks wrong</td><td class="mono small">art-001 · 5d07d0d93f79… · raw offset 6838</td></tr>
+<tr><td>4</td><td>1</td><td>Form with no action attribute</td><td>the form posts back to whatever page it is served from, which is how single-file kits work</td><td class="mono small">art-001 · 5d07d0d93f79… · raw offset 1901</td></tr>
+<tr><td>5</td><td>1</td><td>Credential-harvesting form</td><td>the page collects a password or a second factor and sends it to https://login-office365-verify.example/ (http-get)</td><td class="mono small">art-001 · 5d07d0d93f79… · raw offset 1901</td></tr>
+</table>
+</div>
+<h2>Where the credentials go</h2><div class="card"><table>
+<tr><th>Form</th><th>Method</th><th>Fields</th><th>Endpoint</th><th>Cross-domain</th><th>Transport</th></tr>
+<tr><td>1</td><td>get</td><td>ai, pr</td><td class="mono small">https://login-office365-verify.example/</td><td>no</td><td>http-get</td></tr>
+</table></div>
+<h2>Indicators</h2><div class="card"><ul>
+<li><strong>domains</strong>: <span class="mono small">maxcdn.bootstrapcdn.com, kit.fontawesome.com, stackpath.bootstrapcdn.com</span></li>
+<li><strong>obfuscation</strong>: <span class="mono small">base64-decode-in-js</span></li>
+</ul></div>
+<h2>Evidence and custody</h2><div class="card">
+<p class="small">Each artefact is stored byte for byte under <code>objects/&lt;sha256&gt;</code>. The ledger is an append-only hash chain and the manifest was sealed into it when the case closed.</p>
+<table><tr><th>Artefact</th><th>SHA-256</th><th>Bytes</th><th>What</th><th>Where from</th><th>Captured (UTC)</th></tr>
+<tr><td>art-001</td><td class="mono small">5d07d0d93f79c6c304d8331cfe2d5cf6f4fda7f1888de516768465e3b0b660b8</td><td>7783</td><td>input document</td><td class="mono small">/workspace/corpus/kitx/01182022234529-CN4E/CN4E/cn4/index.html</td><td class="small">2026-12-24T07:20:11.796Z</td></tr>
+</table>
+<p class="small">Re-check the whole pack with <code>chainfish verify /tmp/sample</code>. It recomputes every hash, walks the chain and re-derives every evidence excerpt above.</p></div>
+<h2>Limits of this analysis</h2><div class="card"><ul>
+<li>Static analysis only: no JavaScript is executed and no form is submitted, so a kit that assembles itself at run time is judged on the text it shipped.</li>
+<li>Registrable domains are the last two labels; a public-suffix list is not bundled, so co.uk style second levels are shown as &#x27;co.uk&#x27;.</li>
+<li>A kit-marker rule reports that a kit&#x27;s name or a string from it appears in the source. That is a lead, not an attribution to a person or a group.</li>
+<li>Nothing was fetched over the network. If a URL was given, only the bytes on disk were analysed.</li>
+</ul></div>
+<p class="small">Generated by ChainFish 1.0.0 at 2026-12-24T07:20:11.831Z.</p>
+</div></body></html>

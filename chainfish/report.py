@@ -1,0 +1,253 @@
+"""Render a case as JSON, Markdown and a single-file HTML report.
+
+The report is written for two readers: an analyst who wants the finding, and
+whoever has to accept it as evidence later. Every finding carries the artefact
+id, the SHA-256 of the bytes it came from and the offset, so the second reader
+can check the first reader's work without trusting either of us.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import os
+from typing import Dict, List
+
+from .analyze import Result
+from .case import utcnow
+
+
+def _fmt_evidence(ev: Dict[str, object]) -> str:
+    return "%s · %s · %s offset %s" % (
+        ev.get("artefact"), str(ev.get("sha256"))[:12] + "…", ev.get("layer"), ev.get("offset"))
+
+
+def write_json(root: str, payload: Dict[str, object]) -> str:
+    path = os.path.join(root, "report.json")
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, indent=2, sort_keys=True)
+        fh.write("\n")
+    return path
+
+
+def write_markdown(root: str, payload: Dict[str, object]) -> str:
+    res = payload["analysis"]  # type: ignore[index]
+    case = payload["case"]  # type: ignore[index]
+    lines: List[str] = []
+    lines.append("# ChainFish case report")
+    lines.append("")
+    lines.append("**Case** `%s`  " % case["case_id"])
+    lines.append("**Generated** %s  " % payload["generated"])
+    lines.append("**Input** `%s`  " % case["input_source"])
+    lines.append("**Verdict** %s (%d/100)" % (res["verdict"].upper(), res["score"]))
+    lines.append("")
+    lines.append(res["headline"])
+    lines.append("")
+    lines.append("## Findings")
+    lines.append("")
+    if res["findings"]:
+        lines.append("| # | Severity | Finding | Why it matters | Evidence |")
+        lines.append("|---|---|---|---|---|")
+        for i, f in enumerate(sorted(res["findings"], key=lambda x: -x["severity"]), 1):
+            ev = f["evidence"][0] if f["evidence"] else {}
+            lines.append("| %d | %d | %s | %s | %s |" % (
+                i, f["severity"], f["title"], f["why"], _fmt_evidence(ev)))
+    else:
+        lines.append("No findings.")
+    lines.append("")
+    if res["harvest_targets"]:
+        lines.append("## Where the credentials go")
+        lines.append("")
+        lines.append("| Form | Method | Fields | Endpoint | Cross-domain | Transport |")
+        lines.append("|---|---|---|---|---|---|")
+        for t in res["harvest_targets"]:
+            lines.append("| %d | %s | %s | %s | %s | %s |" % (
+                t["form_index"], t["method"], ", ".join(t["fields"]) or "(none)",
+                t["action_resolved"] or "(same page)", "yes" if t["cross_origin"] else "no", t["transport"]))
+        lines.append("")
+    if res.get("landing_candidates"):
+        lines.append("## Pages to analyse next")
+        lines.append("")
+        lines.append("Links in this message that are worth a follow-up with `chainfish analyze <url> --fetch`:")
+        lines.append("")
+        for url in res["landing_candidates"]:
+            lines.append("- %s" % url)
+        lines.append("")
+    if res["sender"]:
+        s = res["sender"]
+        lines.append("## Sender infrastructure")
+        lines.append("")
+        for key in ("from", "from_domain", "return_path", "reply_to", "message_id_domain", "originating_ip", "subject", "date"):
+            if s.get(key):
+                lines.append("- **%s**: %s" % (key, s[key]))
+        if s.get("authentication_results"):
+            lines.append("- **authentication-results**: %s" % s["authentication_results"])
+        if s.get("hops"):
+            lines.append("")
+            lines.append("| Hop | From | By | IPs |")
+            lines.append("|---|---|---|---|")
+            for i, hop in enumerate(s["hops"], 1):
+                lines.append("| %d | %s | %s | %s |" % (i, hop.get("from", ""), hop.get("by", ""), ", ".join(hop.get("ips", []))))
+        lines.append("")
+    ind = res["indicators"]
+    if any(ind.get(k) for k in ind):
+        lines.append("## Indicators")
+        lines.append("")
+        for key, values in ind.items():
+            if not values:
+                continue
+            lines.append("- **%s**: %s" % (key, ", ".join(str(v) for v in values[:25])))
+        lines.append("")
+    if res["urls"]:
+        lines.append("## Links on the page")
+        lines.append("")
+        lines.append("| URL (defanged) | Where | Flags |")
+        lines.append("|---|---|---|")
+        for u in res["urls"][:60]:
+            flags = [k for k in ("is_ip", "is_punycode", "is_shortener", "is_free_host", "high_abuse_tld", "has_credentials_in_url") if u.get(k)]
+            lines.append("| %s | %s | %s |" % (u["defanged"], u["origin"], ", ".join(flags) or "-"))
+        lines.append("")
+    lines.append("## Evidence and custody")
+    lines.append("")
+    lines.append("Every artefact below is stored byte for byte under `objects/<sha256>` in this case directory.")
+    lines.append("")
+    lines.append("| Artefact | SHA-256 | Bytes | What it is | Where it came from | Captured |")
+    lines.append("|---|---|---|---|---|---|")
+    for art in payload["artefacts"]:  # type: ignore[index]
+        lines.append("| %s | `%s` | %d | %s | %s | %s |" % (
+            art["id"], art["sha256"], art["size"], art["label"], art["source"], art["captured_at"]))
+    lines.append("")
+    lines.append("The ledger is an append-only hash chain: each entry carries the SHA-256 of the entry before it, and the manifest")
+    lines.append("was sealed into the ledger when the case closed. Run `chainfish verify %s` to re-check every hash and re-derive" % root)
+    lines.append("every finding above from the stored bytes.")
+    lines.append("")
+    lines.append("## Limits of this analysis")
+    lines.append("")
+    for limit in res["limits"]:
+        lines.append("- %s" % limit)
+    lines.append("")
+    path = os.path.join(root, "report.md")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines))
+    return path
+
+
+HTML_HEAD = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChainFish case __CASE_ID__</title>
+<style>
+:root{--ink:#0d1117;--muted:#5b6675;--line:#e3e8ef;--bg:#ffffff;--bad:#b42318;--warn:#b54708;--ok:#067647;--accent:#0b5fff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#f6f8fb}
+.wrap{max-width:1040px;margin:0 auto;padding:32px 20px 80px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:12px}
+h1{font-size:26px;margin:0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:700;font-size:13px;letter-spacing:.04em}
+.malicious{background:#fee4e2;color:var(--bad)}
+.suspicious{background:#fef0c7;color:var(--warn)}
+.weak-signal,.no-signal{background:#e8f5ee;color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f0f3f8;font-weight:600}
+code{background:#f0f3f8;padding:1px 5px;border-radius:4px;font-size:13px}
+.small{color:var(--muted);font-size:13px}
+.kv{display:grid;grid-template-columns:220px 1fr;gap:6px 16px;font-size:14px}
+.kv div:nth-child(odd){color:var(--muted)}
+h2{font-size:18px;margin:26px 0 8px}
+ul{margin:8px 0 8px 18px;padding:0}
+</style></head><body><div class="wrap">
+"""
+
+
+def write_html(root: str, payload: Dict[str, object]) -> str:
+    res = payload["analysis"]  # type: ignore[index]
+    case = payload["case"]  # type: ignore[index]
+    e = html.escape
+    out: List[str] = [HTML_HEAD.replace("__CASE_ID__", e(str(case["case_id"])))]
+    out.append('<header><div><h1>ChainFish case report</h1><div class="small mono">%s</div></div>' % e(str(case["case_id"])))
+    out.append('<div><span class="badge %s">%s</span> <strong>%d/100</strong></div></header>' % (
+        e(res["verdict"]), e(res["verdict"].upper()), res["score"]))
+    out.append('<div class="card"><p style="margin:0 0 12px">%s</p>' % e(res["headline"]))
+    out.append('<div class="kv">')
+    for label, value in (("Input", case["input_source"]), ("Generated", payload["generated"]),
+                         ("Artefacts", "%d, all hashed at capture" % len(payload["artefacts"])),
+                         ("Analysis", "static, no JavaScript executed, no form submitted")):
+        out.append("<div>%s</div><div>%s</div>" % (e(label), e(str(value))))
+    out.append("</div></div>")
+
+    out.append('<h2>Findings</h2><div class="card">')
+    if res["findings"]:
+        out.append('<table><tr><th>#</th><th>Sev</th><th>Finding</th><th>Why it matters</th><th>Evidence</th></tr>')
+        for i, f in enumerate(sorted(res["findings"], key=lambda x: -x["severity"]), 1):
+            ev = f["evidence"][0] if f["evidence"] else {}
+            out.append("<tr><td>%d</td><td>%d</td><td>%s</td><td>%s</td><td class=\"mono small\">%s</td></tr>" % (
+                i, f["severity"], e(f["title"]), e(f["why"]), e(_fmt_evidence(ev))))
+        out.append("</table>")
+    else:
+        out.append("<p>No findings.</p>")
+    out.append("</div>")
+
+    if res["harvest_targets"]:
+        out.append('<h2>Where the credentials go</h2><div class="card"><table>')
+        out.append("<tr><th>Form</th><th>Method</th><th>Fields</th><th>Endpoint</th><th>Cross-domain</th><th>Transport</th></tr>")
+        for t in res["harvest_targets"]:
+            out.append("<tr><td>%d</td><td>%s</td><td>%s</td><td class=\"mono small\">%s</td><td>%s</td><td>%s</td></tr>" % (
+                t["form_index"], e(t["method"]), e(", ".join(t["fields"]) or "(none)"),
+                e(t["action_resolved"] or "(same page)"), "yes" if t["cross_origin"] else "no", e(t["transport"])))
+        out.append("</table></div>")
+
+    if res.get("landing_candidates"):
+        out.append('<h2>Pages to analyse next</h2><div class="card"><ul>')
+        for url in res["landing_candidates"]:
+            out.append('<li class="mono small">%s</li>' % e(url))
+        out.append("</ul></div>")
+    if res["sender"]:
+        s = res["sender"]
+        out.append('<h2>Sender infrastructure</h2><div class="card"><div class="kv">')
+        for key in ("from", "from_domain", "return_path", "reply_to", "message_id_domain", "originating_ip", "subject", "date"):
+            if s.get(key):
+                out.append("<div>%s</div><div>%s</div>" % (e(key), e(str(s[key]))))
+        out.append("</div>")
+        if s.get("authentication_results"):
+            out.append('<p class="small mono">%s</p>' % e(str(s["authentication_results"])))
+        if s.get("hops"):
+            out.append("<table><tr><th>Hop</th><th>From</th><th>By</th><th>IPs</th></tr>")
+            for i, hop in enumerate(s["hops"], 1):
+                out.append("<tr><td>%d</td><td>%s</td><td>%s</td><td class=\"mono\">%s</td></tr>" % (
+                    i, e(str(hop.get("from", ""))), e(str(hop.get("by", ""))), e(", ".join(hop.get("ips", [])))))
+            out.append("</table>")
+        out.append("</div>")
+
+    ind = res["indicators"]
+    if any(ind.get(k) for k in ind):
+        out.append('<h2>Indicators</h2><div class="card"><ul>')
+        for key, values in ind.items():
+            if values:
+                out.append("<li><strong>%s</strong>: <span class=\"mono small\">%s</span></li>" % (
+                    e(key), e(", ".join(str(v) for v in values[:25]))))
+        out.append("</ul></div>")
+
+    out.append('<h2>Evidence and custody</h2><div class="card">')
+    out.append('<p class="small">Each artefact is stored byte for byte under <code>objects/&lt;sha256&gt;</code>. '
+               'The ledger is an append-only hash chain and the manifest was sealed into it when the case closed.</p>')
+    out.append("<table><tr><th>Artefact</th><th>SHA-256</th><th>Bytes</th><th>What</th><th>Where from</th><th>Captured (UTC)</th></tr>")
+    for art in payload["artefacts"]:  # type: ignore[index]
+        out.append("<tr><td>%s</td><td class=\"mono small\">%s</td><td>%d</td><td>%s</td><td class=\"mono small\">%s</td><td class=\"small\">%s</td></tr>" % (
+            e(art["id"]), e(art["sha256"]), art["size"], e(art["label"]), e(art["source"]), e(art["captured_at"])))
+    out.append("</table>")
+    out.append('<p class="small">Re-check the whole pack with <code>chainfish verify %s</code>. It recomputes every hash, '
+               'walks the chain and re-derives every evidence excerpt above.</p></div>' % e(os.path.abspath(root)))
+
+    out.append('<h2>Limits of this analysis</h2><div class="card"><ul>')
+    for limit in res["limits"]:
+        out.append("<li>%s</li>" % e(limit))
+    out.append("</ul></div>")
+    out.append('<p class="small">Generated by ChainFish %s at %s.</p>' % (e(str(payload["tool_version"])), e(str(payload["generated"]))))
+    out.append("</div></body></html>")
+    path = os.path.join(root, "report.html")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(out))
+    return path

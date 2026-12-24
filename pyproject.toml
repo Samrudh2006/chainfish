@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chainfish"
+version = "1.0.0"
+description = "Phishing kit analyzer with chain of custody: every artefact hashed at capture, a hash-chained ledger, and a verify command that re-derives every finding"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Samrudh Dwivedula" }]
+keywords = ["security", "phishing", "dfir", "osint", "evidence", "chain-of-custody", "soc"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "License :: OSI Approved :: MIT License",
+]
+dependencies = []
+
+[project.scripts]
+chainfish = "chainfish.cli:main"
+
+[project.urls]
+Homepage = "https://samrudh2006.github.io/chainfish/"
+Repository = "https://github.com/Samrudh2006/chainfish"
+Changelog = "https://github.com/Samrudh2006/chainfish/blob/main/CHANGELOG.md"
+
+[tool.setuptools]
+packages = ["chainfish"]
+
+[tool.setuptools.package-data]
+chainfish = ["rules/*.json", "data/*.txt"]

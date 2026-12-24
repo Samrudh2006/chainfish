@@ -6,7 +6,7 @@ Page: https://samrudh2006.github.io/chainfish/
 
 | run | performance | accessibility | best practices | SEO | CLS |
 |---|---|---|---|---|---|
-| before the July fixes | 91 | 97 | 100 | 100 | 0.2 |
+| before this pass | 91 | 97 | 100 | 100 | 0.2 |
 | current | 100 | 100 | 100 | 100 | 0 |
 
 Largest Contentful Paint 1.00s, Total Blocking Time 7ms, Cumulative Layout Shift 0.000.

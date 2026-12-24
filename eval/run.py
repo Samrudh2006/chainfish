@@ -71,7 +71,7 @@ def collect_legit():
     return pages
 
 
-def run_chainfish(path):
+def run_chainfish(path, page_url=None):
     root = tempfile.mkdtemp(prefix="cf-eval-")
     try:
         case = Case(root)
@@ -81,7 +81,7 @@ def run_chainfish(path):
         if kind == "eml":
             res = analyze.analyse_message(case, art, data)
         else:
-            res = analyze.analyse_document(case, art, data.decode("utf-8", "replace"))
+            res = analyze.analyse_document(case, art, data.decode("utf-8", "replace"), page_url=page_url)
         res = analyze.score_and_verdict(res)
         res.limits = analyze.limits_for(res, False)
         payload = {"analysis": res.to_dict(), "artefacts": case.artefacts}
@@ -138,6 +138,10 @@ def main():
     for page in kits:
         row = dict(page)
         row["chainfish"] = run_chainfish(page["path"])
+        # The corpus records kit contents, not the URL each kit was served from.
+        # This second pass supplies a neutral host so the effect of *having* a
+        # host at all can be measured without inventing the real one.
+        row["chainfish_with_url"] = run_chainfish(page["path"], page_url="https://account-verify.example/")
         row["password_grep"] = run_password_grep(page["path"])
         row["phishkit"] = run_phishkit(page["path"])
         kit_rows.append(row)
@@ -145,6 +149,7 @@ def main():
     for page in legit:
         row = dict(page)
         row["chainfish"] = run_chainfish(page["path"])
+        row["chainfish_with_url"] = run_chainfish(page["path"], page_url="https://" + page["host"] + "/")
         row["password_grep"] = run_password_grep(page["path"])
         row["phishkit"] = run_phishkit(page["path"])
         legit_rows.append(row)
@@ -181,6 +186,17 @@ def main():
             "password_grep": base_detect(legit_rows, "password_grep"),
             "phishkit": base_detect(legit_rows, "phishkit"),
             "phishkit_errors": sum(1 for r in legit_rows if "error" in r["phishkit"]),
+        },
+        "kits_with_url": {
+            "n": len(kit_rows),
+            "chainfish_harvest_detected": sum(1 for r in kit_rows if r["chainfish_with_url"]["verdict"] in ("malicious", "suspicious")
+                                              and r["chainfish_with_url"]["harvest_form"]),
+            "chainfish_verify_pass": sum(1 for r in kit_rows if r["chainfish_with_url"]["verify_ok"]),
+        },
+        "legit_with_url": {
+            "n": len(legit_rows),
+            "chainfish_flagged": sum(1 for r in legit_rows if r["chainfish_with_url"]["verdict"] in ("malicious", "suspicious")),
+            "chainfish_verify_pass": sum(1 for r in legit_rows if r["chainfish_with_url"]["verify_ok"]),
         },
         "kit_rows": kit_rows,
         "legit_rows": legit_rows,

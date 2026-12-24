@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-24T07:19:33Z",
-  "runtime_seconds": 10.6,
+  "generated": "2026-12-24T07:27:28Z",
+  "runtime_seconds": 18.2,
   "kits": {
     "n": 29,
     "chainfish_harvest_detected": 9,
@@ -11,10 +11,10 @@
       29
     ],
     "phishkit": [
-      12,
-      29
+      0,
+      0
     ],
-    "phishkit_errors": 0
+    "phishkit_errors": 29
   },
   "legit": {
     "n": 41,
@@ -25,10 +25,20 @@
       41
     ],
     "phishkit": [
-      9,
-      41
+      0,
+      0
     ],
-    "phishkit_errors": 0
+    "phishkit_errors": 41
+  },
+  "kits_with_url": {
+    "n": 29,
+    "chainfish_harvest_detected": 20,
+    "chainfish_verify_pass": 29
+  },
+  "legit_with_url": {
+    "n": 41,
+    "chainfish_flagged": 10,
+    "chainfish_verify_pass": 41
   },
   "kit_rows": [
     {
@@ -47,12 +57,22 @@
         "verify_ok": true,
         "findings": 7
       },
+      "chainfish_with_url": {
+        "verdict": "malicious",
+        "score": 93,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://randyallbritton.com/na/New.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 8
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 25
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -71,12 +91,22 @@
         "verify_ok": true,
         "findings": 5
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 32,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/",
+        "transport": "http-get",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 5
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -95,12 +125,22 @@
         "verify_ok": true,
         "findings": 3
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 40,
+        "harvest_form": false,
+        "exfil_named": false,
+        "endpoint": "",
+        "transport": "",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 4
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 0
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -119,12 +159,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 67,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/login.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 7
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 40
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -143,12 +193,22 @@
         "verify_ok": true,
         "findings": 8
       },
+      "chainfish_with_url": {
+        "verdict": "malicious",
+        "score": 82,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/connected.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 9
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 55
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -167,12 +227,22 @@
         "verify_ok": true,
         "findings": 7
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 56,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/",
+        "transport": "http-get",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 8
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 40
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -191,12 +261,22 @@
         "verify_ok": true,
         "findings": 5
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 58,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/action_page2.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 55
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -215,12 +295,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 52,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 7
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 40
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -239,12 +329,22 @@
         "verify_ok": true,
         "findings": 8
       },
+      "chainfish_with_url": {
+        "verdict": "malicious",
+        "score": 70,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/usuario.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 9
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 40
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -263,12 +363,22 @@
         "verify_ok": true,
         "findings": 3
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 29,
+        "harvest_form": false,
+        "exfil_named": false,
+        "endpoint": "",
+        "transport": "",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 3
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 0
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -287,12 +397,22 @@
         "verify_ok": true,
         "findings": 5
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 42,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/78569/zapisz.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 5
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 25
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -311,12 +431,22 @@
         "verify_ok": true,
         "findings": 8
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 60,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 9
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 50
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -335,12 +465,22 @@
         "verify_ok": true,
         "findings": 4
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 28,
+        "harvest_form": false,
+        "exfil_named": false,
+        "endpoint": "",
+        "transport": "",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 4
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 0
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -359,12 +499,22 @@
         "verify_ok": true,
         "findings": 5
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 42,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/process.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 5
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 25
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -383,12 +533,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 46,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/send/send_login.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -407,12 +567,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 41,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/redirect1.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -431,12 +601,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 46,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/de.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -455,12 +635,22 @@
         "verify_ok": true,
         "findings": 4
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 33,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/em.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 4
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 25
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -479,12 +669,22 @@
         "verify_ok": true,
         "findings": 5
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 32,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/<?php echo esc_url( site_url( 'wp-login.php?action=confirm_admin_email', 'login_post' ) ); ?>",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 5
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 20
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -503,12 +703,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 52,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 7
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 40
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -527,12 +737,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 36,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -551,12 +771,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "malicious",
+        "score": 83,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/login.php",
+        "transport": "telegram",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 8
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 55
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -575,12 +805,22 @@
         "verify_ok": true,
         "findings": 5
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 58,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/Logon.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 55
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -599,12 +839,22 @@
         "verify_ok": true,
         "findings": 2
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 36,
+        "harvest_form": false,
+        "exfil_named": false,
+        "endpoint": "",
+        "transport": "",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 3
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 40
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -623,12 +873,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 46,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/userlogin.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 25
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -647,12 +907,22 @@
         "verify_ok": true,
         "findings": 5
       },
+      "chainfish_with_url": {
+        "verdict": "malicious",
+        "score": 72,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -671,12 +941,22 @@
         "verify_ok": true,
         "findings": 4
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 38,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/AA1.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 4
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -695,12 +975,22 @@
         "verify_ok": true,
         "findings": 5
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 48,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/",
+        "transport": "http-get",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 40
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -719,12 +1009,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 46,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://account-verify.example/Masukakun1.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 25
+        "error": "No module named 'phishkit'"
       }
     }
   ],
@@ -745,12 +1045,22 @@
         "verify_ok": true,
         "findings": 9
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 48,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://amazon.co.jp/ax/claim?arb=4b2da4ba-e0ed-430f-8396-cb2e2d4221f9&openid.assoc_handle=jpflex&openid.mode=checkid_setup&policy_handle=Retail-Checkout&openid.return_to=https%3A%2F%2Fwww.amazon.co.jp%2Fgp%2Fcss%2Forder-history%3Fie%3DUTF8%26ref_%3Dya_orders&openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 9
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -769,12 +1079,22 @@
         "verify_ok": true,
         "findings": 9
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://amazon.fr/ax/claim?openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0&arb=e40bac2d-87ee-45ba-a0c2-368e931c779b&openid.assoc_handle=frflex&openid.mode=checkid_setup&policy_handle=Retail-Checkout&openid.return_to=https%3A%2F%2Fwww.amazon.fr%2Fgp%2Fyourstore%2Fhome%3Fie%3DUTF8%26ref_%3Dgno_signin",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 9
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -793,12 +1113,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://applovin.com/",
+        "transport": "http-get",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -817,12 +1147,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 20,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://arxiv.org/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -841,12 +1181,22 @@
         "verify_ok": true,
         "findings": 4
       },
+      "chainfish_with_url": {
+        "verdict": "no-signal",
+        "score": 12,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://bandcamp.com/",
+        "transport": "http-get",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 4
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -865,12 +1215,22 @@
         "verify_ok": true,
         "findings": 5
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://www.branch.io/wp-login.php?wpe-login=true",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 5
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -889,12 +1249,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 20,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://cbsnews.com/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -913,12 +1283,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 20,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://www.chess.com/login_check",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -937,12 +1317,22 @@
         "verify_ok": true,
         "findings": 8
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://cnn.com/",
+        "transport": "http-get",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 8
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -961,12 +1351,22 @@
         "verify_ok": true,
         "findings": 5
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://creativecommons.org/wp-login.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 5
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 25
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -985,12 +1385,22 @@
         "verify_ok": true,
         "findings": 5
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 16,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://ddnss.de/login",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 5
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1009,12 +1419,22 @@
         "verify_ok": true,
         "findings": 4
       },
+      "chainfish_with_url": {
+        "verdict": "no-signal",
+        "score": 12,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://w.deepl.com",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 4
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1033,12 +1453,22 @@
         "verify_ok": true,
         "findings": 4
       },
+      "chainfish_with_url": {
+        "verdict": "no-signal",
+        "score": 12,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://dyndns.org/entrance/?return=/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 4
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1057,12 +1487,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://facebook.com/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 40
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1081,12 +1521,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://fb.com/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 40
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1105,12 +1555,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 41,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://fbcdn.net/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 40
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1129,12 +1589,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 20,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://github.com/session",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 40
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1153,12 +1623,22 @@
         "verify_ok": true,
         "findings": 8
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://gmail.com/v3/signin/identifier?continue=https://mail.google.com/mail/u/0/&dsh=S-1609136159:1798096542564317&emr=1&flowEntry=ServiceLogin&flowName=WebLiteSignIn&followup=https://mail.google.com/mail/u/0/&osid=1&service=mail",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 8
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1177,12 +1657,22 @@
         "verify_ok": true,
         "findings": 9
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 48,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://grammarly.com/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 9
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 25
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1201,12 +1691,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://www.harvard.edu/wp-login.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 25
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1225,12 +1725,22 @@
         "verify_ok": true,
         "findings": 8
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 60,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://independent.co.uk/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 9
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 25
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1249,12 +1759,22 @@
         "verify_ok": true,
         "findings": 5
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 16,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://instagram.com/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 5
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 40
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1273,12 +1793,22 @@
         "verify_ok": true,
         "findings": 8
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://issuu.com/",
+        "transport": "http-get",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 8
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1297,12 +1827,22 @@
         "verify_ok": true,
         "findings": 7
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 45,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://mediafire.com/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 7
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 50
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1321,12 +1861,22 @@
         "verify_ok": true,
         "findings": 9
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 48,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://name.com/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 9
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 55
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1345,12 +1895,22 @@
         "verify_ok": true,
         "findings": 9
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 48,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://ok.ru/",
+        "transport": "http-get",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 9
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 25
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1369,12 +1929,22 @@
         "verify_ok": true,
         "findings": 5
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 32,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://openstreetmap.org/login",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 5
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1393,12 +1963,22 @@
         "verify_ok": true,
         "findings": 3
       },
+      "chainfish_with_url": {
+        "verdict": "no-signal",
+        "score": 8,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://r2zb9by05ne1mdf3-a.com/login",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 3
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1417,12 +1997,22 @@
         "verify_ok": true,
         "findings": 5
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 69,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://www.magnite.com/wp-login.php?wpe-login=true",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 5
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1441,12 +2031,22 @@
         "verify_ok": true,
         "findings": 7
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://selectel.ru/",
+        "transport": "http-get",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 7
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 20
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1465,12 +2065,22 @@
         "verify_ok": true,
         "findings": 5
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 16,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://sourceforge.net/do_login",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 5
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1489,12 +2099,22 @@
         "verify_ok": true,
         "findings": 5
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 16,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://steamcommunity.com/",
+        "transport": "http-get",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 5
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 40
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1513,12 +2133,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://steampowered.com/",
+        "transport": "http-get",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1537,12 +2167,22 @@
         "verify_ok": true,
         "findings": 8
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://stripchat.com/",
+        "transport": "http-get",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 8
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1561,12 +2201,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://techcrunch.com/wp-login.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 25
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1585,12 +2235,22 @@
         "verify_ok": true,
         "findings": 4
       },
+      "chainfish_with_url": {
+        "verdict": "no-signal",
+        "score": 12,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://unsplash.com/nlog?referrer_locale=en-US",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 4
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1609,12 +2269,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 20,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://weather.com/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1633,12 +2303,22 @@
         "verify_ok": true,
         "findings": 7
       },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 50,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://login.wordpress.org/wp-login.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 7
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": true,
-        "score": 40
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1657,12 +2337,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://wpguardian.com/wp-login.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 25
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1681,12 +2371,22 @@
         "verify_ok": true,
         "findings": 6
       },
+      "chainfish_with_url": {
+        "verdict": "malicious",
+        "score": 73,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://wpguardian.com/wp-login.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 25
+        "error": "No module named 'phishkit'"
       }
     },
     {
@@ -1705,12 +2405,22 @@
         "verify_ok": true,
         "findings": 8
       },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://youtube.com/v3/signin/identifier?continue=https://www.youtube.com/signin?action_handle_signin%3Dtrue%26app%3Ddesktop%26hl%3Den%26next%3D%252F%26feature%3Dshortcut&dsh=S-1609136159:1798096405454270&flowEntry=ServiceLogin&flowName=WebLiteSignIn&hl=en&service=youtube",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 8
+      },
       "password_grep": {
         "flagged": true
       },
       "phishkit": {
-        "flagged": false,
-        "score": 10
+        "error": "No module named 'phishkit'"
       }
     }
   ]

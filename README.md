@@ -4,6 +4,8 @@
 
 **A phishing kit analyser that produces evidence you can hand to someone else.** It reads a saved `.eml` or page, names what the page does, and writes a case directory where every artefact is hashed at capture, the report is sealed into a hash-chained ledger, and `chainfish verify` re-derives every finding from the stored bytes.
 
+**On a page it is a verdict tool. On a message it is an extraction tool, not a verdict tool**: it hands you the sender infrastructure and a page to follow, and stays silent on ordinary mail (0 of 300 real ham messages flagged). The tables below are the evidence for both halves.
+
 ```bash
 git clone https://github.com/Samrudh2006/chainfish && cd chainfish && python3 -m chainfish analyze phish.eml
 ```

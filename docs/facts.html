@@ -36,6 +36,14 @@ code{background:#eef2f8;padding:1px 5px;border-radius:4px;font-size:13px}a{color
 </table>
 <p class="small">What this does not show: whether ChainFish is better at detection. On this corpus it is not, and the front page says so.</p>
 
+<h2>4b. Does a page URL fix the separation?</h2>
+<p>Same files, run twice. Kit rows use a neutral placeholder host because the corpus records kit contents, not the URL each was served from; login rows use their real URL.</p>
+<table><tr><th>Run</th><th>Kits detected (29)</th><th>Login pages flagged (41)</th><th>Gap</th></tr>
+<tr><td>bare file</td><td>9 (31.0%)</td><td>9 (22.0%)</td><td>+9 pts</td></tr>
+<tr><td>with <code>--page-url</code></td><td><b>20 (69.0%)</b></td><td><b>10 (24.4%)</b></td><td><b>+45 pts</b></td></tr>
+</table>
+<p class="small">A host is worth 38 points of recall for one extra false positive. Method: <code>eval/run.py</code>, second pass in the same process.</p>
+
 <h2>5. What was not measured</h2>
 <ul>
 <li>Live phishing pages over the network. The corpus is saved bytes; <code>--fetch</code> is implemented and unit-tested but no live page was fetched for these numbers.</li>

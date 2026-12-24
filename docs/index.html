@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ChainFish - phishing kit analysis with chain of custody</title>
 <meta name="description" content="ChainFish analyses a phishing kit or a real .eml, hashes every artefact at capture, seals the report into a hash-chained ledger, and re-derives every finding from the stored bytes. Measured on 29 kits, 41 login pages and 457 messages.">
-<meta name="theme-color" content="#e9f0ec">
+<meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131311" media="(prefers-color-scheme: dark)">
+<script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -186,17 +188,73 @@ footer{padding:36px 0 44px;font-family:var(--mono);font-size:11.5px;color:var(--
  .strip div:nth-child(2){border-right:none}
  .side,.cards3{grid-template-columns:1fr}
 }
-@media(min-width:901px){.shead{grid-template-columns:262px minmax(0,1fr)}.shead h2{font-size:29px;max-width:26ch}h1{font-size:48px}}@media(max-width:900px){.panel table,.panel tbody,.panel tr,.panel td{display:block;width:100%}.panel thead{display:none}.panel tr{border-bottom:1px solid var(--rule);padding:9px 0}.panel tr:last-child{border-bottom:none}.panel td{border:none;padding:3px 14px;font-size:13.5px}.panel td:before{content:attr(data-l);display:inline-block;min-width:150px;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase}}</style>
+@media(min-width:901px){.shead{grid-template-columns:262px minmax(0,1fr)}.shead h2{font-size:29px;max-width:26ch}h1{font-size:48px}}@media(max-width:900px){.panel table,.panel tbody,.panel tr,.panel td{display:block;width:100%}.panel thead{display:none}.panel tr{border-bottom:1px solid var(--rule);padding:9px 0}.panel tr:last-child{border-bottom:none}.panel td{border:none;padding:3px 14px;font-size:13.5px}.panel td:before{content:attr(data-l);display:inline-block;min-width:150px;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase}}
+/* --- furniture: skip link, progress, back to top, theme toggle, search --- */
+.sys-skip{position:absolute;left:-9999px;top:8px;z-index:90;background:var(--panel);color:var(--fg);border:1px solid var(--rule2);padding:10px 16px;font-family:var(--mono);font-size:12px}
+.sys-skip:focus{left:12px}
+.sys-prog{position:fixed;top:0;left:0;height:2px;width:0;background:var(--accent);z-index:60;pointer-events:none}
+.sys-top{position:fixed;right:20px;bottom:20px;z-index:55;width:42px;height:42px;display:none;align-items:center;justify-content:center;cursor:pointer;font-family:var(--mono);font-size:15px;background:var(--panel);color:var(--fg);border:1px solid var(--rule2)}
+.sys-top[data-show="1"]{display:flex}
+.sys-theme,.searchbtn{margin-left:18px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--rule2);color:var(--fg);cursor:pointer;font-family:var(--mono);font-size:15px}
+.sys-theme:focus-visible,.searchbtn:focus-visible,.sys-top:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.syssearch{position:fixed;inset:0;z-index:80;background:rgba(20,20,14,.55);display:none;padding:14vh 16px 0}
+.syssearch[open]{display:block}
+.syssearch .box{max-width:620px;margin:0 auto;background:var(--panel);border:1px solid var(--rule2);padding:14px}
+.syssearch input{width:100%;box-sizing:border-box;font-family:var(--display);font-size:15px;padding:11px 12px;border:1px solid var(--rule2);background:var(--bg);color:var(--fg)}
+.syssearch input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.syssearch ul{list-style:none;margin:10px 0 0;padding:0;max-height:52vh;overflow:auto}
+.syssearch li a{display:block;padding:9px 10px;border-bottom:1px solid var(--rule);color:var(--fg)}
+.syssearch li a:hover{background:var(--bg2)}
+.syssearch li a b{display:block;font-size:13.5px;font-weight:600}
+.syssearch li a span{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:3px}
+.syssearch .hint{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.06em;margin:10px 0 0}
+html[data-theme="dark"]{--bg:#0d1512;--bg2:#131d19;--panel:#17211d;--fg:#eaf2ee;
+  --soft:rgba(234,242,238,.82);--muted:rgba(234,242,238,.72);--rule:rgba(234,242,238,.15);--rule2:rgba(234,242,238,.30);
+  --accent:#D9B25F;--amber:#D98AA4;--ok:#7FC9A8}
+html[data-theme="dark"] .hero:before{background:repeating-linear-gradient(135deg,transparent 0 22px,rgba(234,242,238,.04) 22px 23px)}
+html[data-theme="dark"] .ghost:hover{border-color:var(--accent)}
+@media (max-width:720px){.sys-theme,.searchbtn{width:30px;height:30px;margin-left:10px}.syssearch{padding-top:9vh}}
+
+/* --- chainfish's own layout language: a custody ledger on a spine --- */
+.hgrid{display:block;padding-top:52px;padding-bottom:44px}
+.hgrid .panel{margin-top:26px}
+.hgrid .lede{max-width:66ch}
+main{counter-reset:stage}
+section{position:relative;padding:40px 0 44px 64px;counter-increment:stage}
+section:before{content:"";position:absolute;left:21px;top:0;bottom:0;width:1px;background:var(--rule2)}
+section:after{content:"";position:absolute;left:14px;top:46px;width:15px;height:15px;border:1px solid var(--accent);border-radius:50%;background:var(--bg)}
+section:last-of-type:before{bottom:46px}
+section.hero{padding-left:0}
+section.hero:before,section.hero:after{display:none}
+.shead{display:block;margin-bottom:22px}
+.shead .k{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--accent);border:1px solid var(--rule2);padding:4px 9px;margin-bottom:12px}
+.shead .k:before{content:"0" counter(stage) " / ";color:var(--muted);letter-spacing:.1em}
+.shead h2{font-size:30px;max-width:26ch}
+.stats{display:flex;flex-wrap:wrap;background:transparent;border-top:1px solid var(--rule2);border-bottom:1px solid var(--rule2)}
+.stats>div{flex:1 1 180px;padding:16px 20px 16px 0;border-right:1px solid var(--rule)}
+.stats>div:last-child{border-right:none}
+.stats b{display:block;font-family:var(--mono);font-size:24px;line-height:1.1}
+.stats span{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:5px}
+.limits{border:none;border-left:2px solid var(--amber);background:transparent;border-radius:0;padding:4px 0 4px 14px}
+.limits h3{font-size:13px;color:var(--amber)}
+.limits ul{list-style:none;padding-left:0}
+.limits li{padding-left:18px;position:relative;font-size:13.5px}
+.limits li:before{content:"!";position:absolute;left:0;color:var(--amber);font-weight:700}
+.casefile{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
+.casefile b{color:var(--accent);font-weight:500}
+</style>
 </head>
 <body>
-<header><div class="wrap hrow">
+<a class="sys-skip" href="#top">Skip to content</a>
+<header class="topbar"><div class="wrap hrow sys-wrap">
   <a class="brand" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 12h4M9 12h2"/><path d="M11 8.5c3-2.5 6-2.5 8 0-2 2.5-5 2.5-8 0z"/><path d="M13.5 11.2l-1.5 3.3 3-1.2"/></svg>ChainFish</a>
   <nav><a href="#measured">measured</a><a href="#limits">limits</a><a href="#rebuild">rebuild</a><a class="ghost" href="https://github.com/Samrudh2006/chainfish">github</a></nav>
 </div></header>
-<main id="top">
+<main id="top" tabindex="-1">
 <section class="hero"><div class="wrap hgrid">
   <div>
     <p class="k">phishing kits &middot; evidence you can hand over</p>
+    <p class="casefile">case <b>cf-001</b> &middot; 20 custody checks &middot; 87 excerpts &middot; ledger sealed</p>
     <h1>Every finding<br>re-derived from<br><span style="color:var(--accent)">the stored bytes.</span></h1>
     <p class="lede">ChainFish analyses a phishing kit or a real <span class="mono">.eml</span>, hashes every artefact
       at capture, seals the report into a hash-chained ledger, and re-derives every excerpt from the stored bytes on
@@ -274,6 +332,60 @@ make custody     # python3 eval/custody.py -> eval/custody.json</pre>
 <footer><div class="wrap frow">
   <span>ChainFish 1.0.0 &middot; MIT &middot; stdlib only &middot; eval/results.json, eval/custody.json</span>
   <span><a href="https://github.com/Samrudh2006/chainfish">github.com/Samrudh2006/chainfish</a> &middot; <a href="https://pypi.org/project/chainfish/">pypi</a></span>
+  <span><a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="sitemap.xml">Sitemap</a></span>
 </div></footer>
+
+<div class="syssearch" id="syssearch" role="dialog" aria-modal="true" aria-label="Search this page">
+  <div class="box">
+    <input type="search" id="sysq" placeholder="Search this page: custody, kits, limits, rebuild..." aria-label="Search this page" autocomplete="off">
+    <ul id="syslist"></ul>
+    <p class="hint">ESC closes &middot; ENTER opens the first match &middot; / or Cmd-K opens this</p>
+  </div>
+</div>
+<script>
+(function(){
+  var panel=document.getElementById('syssearch'),q=document.getElementById('sysq'),list=document.getElementById('syslist');
+  if(!panel||!q) return;
+  var items=[];
+  document.querySelectorAll('main section[id]').forEach(function(sec){
+    var h=sec.querySelector('h2'),p=sec.querySelector('p');
+    if(!h) return;
+    items.push({id:sec.id,title:h.textContent.trim().replace(/\s+/g,' '),
+      blurb:(p?p.textContent:'').trim().replace(/\s+/g,' ').slice(0,110),
+      hay:sec.textContent.toLowerCase().replace(/\s+/g,' ')});
+  });
+  var btn=document.createElement('button');
+  btn.type='button'; btn.className='searchbtn'; btn.setAttribute('aria-label','search this page');
+  btn.innerHTML='<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  var bar=document.querySelector('.topbar .sys-wrap');
+  var nv=bar&&bar.querySelector('nav'); if(nv){bar.insertBefore(btn,nv.nextSibling);} else if(bar){bar.appendChild(btn);}
+  function render(v){
+    var t=v.trim().toLowerCase(); list.innerHTML='';
+    items.filter(function(it){return !t||it.title.toLowerCase().indexOf(t)>-1||it.hay.indexOf(t)>-1;})
+      .forEach(function(it){
+        var li=document.createElement('li'),a=document.createElement('a');
+        a.href='#'+it.id; var b=document.createElement('b'); b.textContent=it.title;
+        var sp=document.createElement('span'); sp.textContent=it.blurb;
+        a.appendChild(b); a.appendChild(sp); li.appendChild(a); list.appendChild(li);
+      });
+    if(!list.children.length){var li=document.createElement('li');li.innerHTML='<a><b>No section matches</b><span>try a word from a heading</span></a>';list.appendChild(li);}
+  }
+  function open(){panel.setAttribute('open','');render('');q.value='';q.focus();}
+  function close(){panel.removeAttribute('open');btn.focus();}
+  btn.addEventListener('click',open);
+  q.addEventListener('input',function(){render(q.value);});
+  q.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){close();return;}
+    if(e.key==='Enter'){var a=list.querySelector('a');if(a){a.click();close();}}
+  });
+  panel.addEventListener('click',function(e){if(e.target===panel)close();});
+  list.addEventListener('click',function(e){var a=e.target.closest('a');if(a)close();});
+  document.addEventListener('keydown',function(e){
+    if((e.key==='/'||((e.metaKey||e.ctrlKey)&&e.key==='k'))&&!panel.hasAttribute('open')){e.preventDefault();open();}
+  });
+})();
+</script>
+
+<script src="system.js" defer></script>
 </body>
 </html>

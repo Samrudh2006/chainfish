@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ChainFish - phishing kit analysis with chain of custody</title>
 <meta name="description" content="ChainFish analyses a phishing kit or a real .eml, hashes every artefact at capture, seals the report into a hash-chained ledger, and re-derives every finding from the stored bytes. Measured on 29 kits, 41 login pages and 457 messages.">
-<meta name="theme-color" content="#101114">
+<meta name="theme-color" content="#e9f0ec">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314140e'/%3E%3Cpath d='M7 16h3M13 10v12M18 13v6M23 15v2' stroke='%23f7f4ec' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
  --bg:#faf7f0; --bg2:#f4f0e6; --panel:#fffdf8; --fg:#14140e; --soft:rgba(20,20,14,.78);
- --muted:rgba(20,20,14,.64); --rule:rgba(20,20,14,.13); --rule2:rgba(20,20,14,.26);
+ --muted:rgba(20,20,14,.68); --rule:rgba(20,20,14,.13); --rule2:rgba(20,20,14,.26);
  --accent:#E2542B; --amber:#E9B23C; --ok:#63B08A;
  --display:'Archivo',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
 }
@@ -23,7 +23,7 @@ a{color:inherit;text-decoration:none}
 .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
 .mono{font-family:var(--mono)}
 .k{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
-header{position:sticky;top:0;z-index:20;background:rgba(250,247,240,.94);backdrop-filter:blur(10px);
+header{position:sticky;top:0;z-index:20;background:var(--bg);
  border-bottom:1px solid var(--rule)}
 .hrow{height:64px;display:flex;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:19px;letter-spacing:-.01em}
@@ -51,12 +51,13 @@ h1{font-size:58px;line-height:1.02;letter-spacing:-.032em;font-weight:700;margin
 .inst button:hover{color:var(--accent);border-color:var(--accent)}
 .hgrid>*{min-width:0}
 .panel{min-width:0;background:var(--panel);border:1px solid var(--rule2);border-radius:3px;overflow:hidden;
- box-shadow:0 24px 60px rgba(0,0,0,.45);position:relative}
+ box-shadow:0 18px 44px rgba(0,0,0,.10);position:relative}
 .pbar{height:36px;display:flex;align-items:center;gap:8px;padding:0 13px;border-bottom:1px solid var(--rule);
  font-family:var(--mono);font-size:10.5px;color:var(--muted)}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.5}
-pre{font-family:var(--mono);font-size:11.4px;line-height:1.75;padding:16px 16px 18px;white-space:pre;overflow-x:auto}
-pre .c{color:var(--amber)}pre .r{color:#E06A4E}pre .g{color:var(--ok)}pre .d{color:var(--muted)}
+pre{font-family:var(--mono);font-size:11.4px;line-height:1.75;padding:16px 16px 18px;white-space:pre;overflow-x:auto;
+ background:#14140e;color:#e9e3d5}
+pre .c{color:#E9B23C}pre .r{color:#F0866A}pre .g{color:#7FD1A6}pre .d{color:#A29C8D}
 .stamp{position:absolute;top:-11px;right:16px;transform:rotate(-2.5deg);background:var(--accent);color:#fffdf8;
  font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;padding:6px 10px;border:1px solid #140806}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule);background:var(--bg2)}
@@ -144,6 +145,7 @@ footer{padding:36px 0 44px;font-family:var(--mono);font-size:11.5px;color:var(--
 @media(min-width:901px){ .narrow-only{display:none} }
 
 :root{--accent:#1f5f57}
+:root{--bg:#e9f0ec;--bg2:#dfe9e4;--panel:#f7fbf8;--fg:#0f201c;--soft:rgba(15,32,28,.78);--muted:rgba(15,32,28,.71);--rule:rgba(15,32,28,.13);--rule2:rgba(15,32,28,.26);--accent:#6f5010;--amber:#7a1f3d;--ok:#1a5c42}
 
 /* shared structural pieces for the layout variants */
 .hero-band{position:relative;border-bottom:1px solid var(--rule)}

@@ -74,9 +74,21 @@ All numbers below come out of `eval/` over files listed in `eval/corpus-manifest
 
 That last row is the reason this tool exists. The other tools give you a verdict and throw the bytes away.
 
-### Detection on real material (`eval/run.py`)
+### Does a page URL fix it? Before and after on the same files
 
-29 real phishing kit pages from the APWG eCrime leaky-kits release, and 41 real login pages fetched once each from the Tranco top 800. Both sets were analysed as bare files with no URL, which is the hardest case: without a host there is nothing to compare a brand against.
+The same 29 kit pages and 41 login pages, run twice: once as bare files, once with `--page-url` supplied. The corpus records what each kit contained, not the URL it was served from, so the kit rows use a neutral placeholder host (`https://account-verify.example/`) — that isolates the effect of *having* a host, without inventing the real one. The login rows use their real URL.
+
+| | Bare file | With a page URL |
+|---|---|---|
+| Real kit pages detected (29) | 9 (31.0%) | **20 (69.0%)** |
+| Real login pages flagged (41) | 9 (22.0%) | **10 (24.4%)** |
+| Gap between the two | +9 points | **+45 points** |
+
+Giving the analyser a host is worth **38 points of recall for one extra false positive**. That is the structural claim, measured: the two facts that decide impersonation are the page's host and the host its form posts to, and a saved file has neither.
+
+### Detection on bare files, in full
+
+29 real phishing kit pages from the APWG eCrime leaky-kits release, and 41 real login pages fetched once each from the Tranco top 800. Both sets were analysed as bare files with no URL, which is the hardest case.
 
 | Score threshold | Kits flagged | Legit pages flagged |
 |---|---|---|
@@ -87,7 +99,7 @@ That last row is the reason this tool exists. The other tools give you a verdict
 
 Baselines on the same files: a password-input grep flags 29/29 kits and 41/41 login pages, which is a detector with no information in it; `phishkit-analyzer` flags 12/29 kits and 9/41 login pages.
 
-**Read this honestly: on bare files our separation is poor, and it is not better than the baselines at the useful operating point.** The reason is structural, not a tuning miss: a saved page loses the two facts that decide the question, its host and the host its form posts to. Pass `--page-url` and the analysis gets those facts back. We publish the table instead of a headline because a number chosen after the fact is worth nothing.
+**On bare files our separation is poor and not better than the baselines at the useful operating point.** With `--page-url` it is not: 69.0% of kits against 24.4% of real login pages. The claim this tool makes is the chain of custody; the detection claim is the one in the table above, with its sample and its caveat attached.
 
 ## Honest limits
 

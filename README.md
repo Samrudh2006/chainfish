@@ -1,5 +1,7 @@
 # ChainFish
 
+[![tests](https://github.com/Samrudh2006/chainfish/actions/workflows/tests.yml/badge.svg)](https://github.com/Samrudh2006/chainfish/actions/workflows/tests.yml) [![live](https://img.shields.io/badge/live%20docs-samrudh2006.github.io%2Fchainfish-0b5fff)](https://samrudh2006.github.io/chainfish/) [![license](https://img.shields.io/badge/license-MIT-14243d)](LICENSE) [![python](https://img.shields.io/badge/python-3.8%2B-14243d)](pyproject.toml)
+
 **A phishing kit analyser that produces evidence you can hand to someone else.** It reads a saved `.eml` or page, names what the page does, and writes a case directory where every artefact is hashed at capture, the report is sealed into a hash-chained ledger, and `chainfish verify` re-derives every finding from the stored bytes.
 
 ```bash
@@ -12,7 +14,7 @@ pip install . && chainfish analyze phish.eml     # or, from a checkout, pip inst
 
 Published on PyPI as `chainfish` once the release is up; until then the clone line above is the one that works, and `pip install .` from a checkout installs the same package.
 
-No dependencies outside the Python standard library. Python 3.8 or newer, on Linux, macOS, Windows and Termux.
+No dependencies outside the Python standard library. Python 3.8 or newer. The test suite runs on every push on **ubuntu 24.04 and 22.04, windows-latest and macos-latest** across Python 3.8, 3.9, 3.10 and 3.12 ([the run](https://github.com/Samrudh2006/chainfish/actions)); Termux is untested until someone runs it there.
 
 ---
 

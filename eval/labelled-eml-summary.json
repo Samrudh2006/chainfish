@@ -1,0 +1,20 @@
+{
+  "phishing": {
+    "n": 157,
+    "with_url": 147,
+    "with_originating_ip": 157,
+    "with_landing_candidate": 145,
+    "with_harvest_form": 0,
+    "with_exfil_channel": 21,
+    "verify_ok": 157,
+    "pct_with_url": 93.6,
+    "pct_with_originating_ip": 100.0,
+    "pct_with_landing_candidate": 92.4
+  },
+  "ham": {
+    "n": 300,
+    "flagged": 0,
+    "pct_flagged": 0.0,
+    "verify_ok": 300
+  }
+}

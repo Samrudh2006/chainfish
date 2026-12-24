@@ -51,3 +51,27 @@ python3 eval/labelled.py     # writes eval/labelled.csv and eval/labelled-summar
 python3 eval/run.py          # the aggregate tables in the README
 python3 eval/custody.py      # the tamper and re-derivation numbers
 ```
+
+## A second corpus, from a different source: real messages
+
+The page table's labels both come from sources chosen here. This one does not: 157 real phishing emails from `rf-peixoto/phishing_pot` (a public collection gathered by a different collector), and 300 real ham messages from Apache SpamAssassin's public `easy_ham` corpus, nothing written for the test.
+
+| Measure | Result |
+|---|---|
+| Phishing messages that yield at least one URL | **147 of 157 (93.6%)** |
+| Phishing messages that yield the originating IP from the Received chain | **157 of 157 (100%)** |
+| Phishing messages that yield a landing candidate off the sender's own domain | **145 of 157 (92.4%)** |
+| Phishing messages that name an exfiltration channel (Telegram, Discord, mailto) | 21 of 157 (13.4%) |
+| Phishing messages with a harvest form in the message itself | 0 of 157 (0.0%) |
+| **Ham messages flagged malicious or suspicious** | **0 of 300 (0.0%)** |
+| Evidence packs that verify | 457 of 457 |
+
+Rows: `eval/labelled-eml.csv`. Run: `python3 eval/labelled-eml.py`.
+
+What it says: the message path is an extraction tool, not a verdict tool. It reliably hands an analyst the sender infrastructure and a page to follow, and it stays silent on ordinary mail. The 0% harvest-form row is expected (a kit's form lives on the page, not in the message) and it is stated rather than hidden.
+
+### What this corpus cannot tell you
+
+- The ham is from 2002-2003, so it does not represent modern marketing mail.
+- The phishing set is a sample (every 90th message) of one collector's inbox, not a random sample of all phishing.
+- "Landing candidate" means a link off the sender's domain, not a confirmed phishing page: none of those pages was fetched.

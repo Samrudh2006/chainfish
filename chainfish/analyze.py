@@ -423,7 +423,7 @@ def analyse_message(case: Case, art: Dict[str, object], data: bytes) -> Result:
         "date": msg.headers.get("date", ""),
         "authentication_results": " ".join(auth.split())[:600],
         "hops": msg.hops,
-        "originating_ip": (msg.hops[0]["ips"][0] if msg.hops and msg.hops[0]["ips"] else ""),
+        "originating_ip": next((hop["ips"][0] for hop in reversed(msg.hops) if hop.get("ips")), ""),
     }
 
     if res.sender["from_domain"] and res.sender["return_path_domain"] and \
@@ -475,6 +475,19 @@ def analyse_message(case: Case, art: Dict[str, object], data: bytes) -> Result:
         elif re.search(r"\.(?:html?|htm)$", str(att["filename"]), re.I):
             text = att["bytes"].decode("utf-8", "replace")  # type: ignore[union-attr]
             analyse_document(case, att_art, text, page_url=None, result=res)
+
+    if res.urls:
+        from_dom = extract.registrable(str(res.sender.get("from_domain") or ""))
+        ranked = []
+        for u in res.urls:
+            host = str(u.get("host") or "")
+            if from_dom and extract.registrable(host) == from_dom:
+                continue
+            weight = sum(1 for k in ("is_ip", "is_punycode", "is_shortener", "is_free_host",
+                                     "high_abuse_tld", "has_credentials_in_url") if u.get(k))
+            ranked.append((weight, str(u["url"])))
+        ranked.sort(key=lambda x: -x[0])
+        res.landing_candidates = [u for _, u in ranked[:5]]
     return res
 
 

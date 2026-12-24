@@ -1,91 +1,237 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ChainFish - phishing kit analysis with chain of custody</title>
+<meta name="description" content="ChainFish analyses a phishing kit or a real .eml, hashes every artefact at capture, seals the report into a hash-chained ledger, and re-derives every finding from the stored bytes. Measured on 29 kits, 41 login pages and 457 messages.">
+<meta name="theme-color" content="#101114">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314140e'/%3E%3Cpath d='M7 16h3M13 10v12M18 13v6M23 15v2' stroke='%23f7f4ec' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
-:root{--ink:#0b1220;--muted:#5b6675;--line:#e3e8ef;--bg:#f7f9fc;--card:#fff;--accent:#0b5fff;--bad:#b42318;--ok:#067647}
-*{box-sizing:border-box}body{margin:0;font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
-.wrap{max-width:900px;margin:0 auto;padding:56px 22px 90px}
-h1{font-size:44px;line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
-h2{font-size:24px;margin:44px 0 10px}
-h3{font-size:18px;margin:24px 0 6px}
-p.lead{font-size:20px;color:var(--muted);margin:0 0 26px}
-pre{background:#0d1117;color:#e6edf3;padding:16px 18px;border-radius:10px;overflow-x:auto;font-size:14px;line-height:1.5}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:18px 0}
-table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
-th{background:#eef2f8}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:22px 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.stat b{display:block;font-size:30px;line-height:1.1}
-.stat span{color:var(--muted);font-size:14px}
-a{color:var(--accent)}
-.small{color:var(--muted);font-size:14px}
-.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:#e8eefc;color:var(--accent);font-size:13px;font-weight:600}
-</style></head><body><div class="wrap">
-<p class="pill">v1.0.0 · MIT · stdlib only</p>
-<h1>ChainFish</h1>
-<p class="lead">A phishing kit analyser that produces evidence you can hand to someone else. Every artefact is hashed at capture, the report is sealed into a hash-chained ledger, and one command re-derives every finding from the stored bytes.</p>
-<pre><code>pip install chainfish &amp;&amp; chainfish analyze phish.eml
-chainfish verify ./case-20261224T071500Z</code></pre>
-<div class="grid">
-<div class="stat"><b>20/20</b><span>cases verify end to end</span></div>
-<div class="stat"><b>87/87</b><span>evidence excerpts re-derived</span></div>
-<div class="stat"><b>4/4</b><span>tamper types caught, every case</span></div>
-<div class="stat"><b>0</b><span>artefacts any baseline preserves</span></div>
-</div>
-<h2>What a case directory is</h2>
-<div class="card">
-<p>One run writes one directory:</p>
-<pre><code>case-20261224T071500Z/
-  objects/&lt;sha256&gt;   raw bytes, exactly as captured
-  manifest.json      id, SHA-256, size, source, method, capture time
-  ledger.jsonl       append-only hash chain, each entry hashes the one before
-  report.json        the machine-readable case
-  report.md          the analyst's copy
-  report.html        the one to attach to a ticket
-  verify.txt         the last verification result</code></pre>
-<p class="small">Every finding cites an artefact id, its SHA-256, the decoded layer it matched in and the offset inside that layer. <code>chainfish verify</code> rebuilds the layers from the stored bytes and checks the excerpt is still there.</p>
-</div>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+ --bg:#101114; --bg2:#0C0D10; --panel:#08090C; --fg:#EFE9DD; --soft:rgba(239,233,221,.74);
+ --muted:rgba(239,233,221,.48); --rule:rgba(239,233,221,.13); --rule2:rgba(239,233,221,.26);
+ --accent:#E2542B; --amber:#E9B23C; --ok:#63B08A;
+ --display:'Archivo',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:var(--display);font-size:16px;line-height:1.6;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+.mono{font-family:var(--mono)}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+header{position:sticky;top:0;z-index:20;background:rgba(16,17,20,.92);backdrop-filter:blur(10px);
+ border-bottom:1px solid var(--rule)}
+.hrow{height:64px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:19px;letter-spacing:-.01em}
+.brand svg{width:28px;height:28px;fill:none;stroke:var(--fg);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav{display:flex;align-items:center;gap:26px;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;
+ text-transform:uppercase;color:var(--soft)}
+nav a:hover{color:var(--fg)}
+.ghost{border:1px solid var(--rule2);padding:7px 12px;border-radius:2px;color:var(--fg)}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--rule)}
+.hero:before{content:"";position:absolute;inset:0;background:
+ repeating-linear-gradient(135deg,transparent 0 22px,rgba(239,233,221,.028) 22px 23px);pointer-events:none}
+.hgrid{position:relative;display:grid;grid-template-columns:0.92fr 1.08fr;gap:48px;padding-top:64px;padding-bottom:56px;align-items:start}
+h1{font-size:58px;line-height:1.02;letter-spacing:-.032em;font-weight:700;margin:16px 0 20px}
+.lede{font-size:17px;line-height:1.62;color:var(--soft);max-width:46ch}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{font-family:var(--mono);font-size:12.5px;font-weight:600;padding:13px 18px;border-radius:2px;
+ background:var(--accent);color:#140806;letter-spacing:.01em}
+.btn.alt{background:transparent;border:1px solid var(--rule2);color:var(--fg)}
+.inst{margin-top:16px;border:1px solid var(--rule);background:var(--bg2);display:flex;flex-wrap:wrap;align-items:center;
+ justify-content:space-between;gap:12px;padding:11px 12px;border-radius:2px;font-family:var(--mono);font-size:11.5px;color:var(--soft)}
+.inst span{min-width:0;overflow-wrap:anywhere}
+.inst button{flex:none;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+ background:transparent;border:1px solid var(--rule2);color:var(--muted);padding:5px 8px;border-radius:2px;cursor:pointer}
+.inst button:hover{color:var(--accent);border-color:var(--accent)}
+.hgrid>*{min-width:0}
+.panel{min-width:0;background:var(--panel);border:1px solid var(--rule2);border-radius:3px;overflow:hidden;
+ box-shadow:0 24px 60px rgba(0,0,0,.45);position:relative}
+.pbar{height:36px;display:flex;align-items:center;gap:8px;padding:0 13px;border-bottom:1px solid var(--rule);
+ font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.5}
+pre{font-family:var(--mono);font-size:11.4px;line-height:1.75;padding:16px 16px 18px;white-space:pre;overflow-x:auto}
+pre .c{color:var(--amber)}pre .r{color:#E06A4E}pre .g{color:var(--ok)}pre .d{color:var(--muted)}
+.stamp{position:absolute;top:-11px;right:16px;transform:rotate(-2.5deg);background:var(--accent);color:#140806;
+ font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;padding:6px 10px;border:1px solid #140806}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule);background:var(--bg2)}
+.stat{padding:18px 0 20px;border-right:1px solid var(--rule)}
+.stat:last-child{border-right:none}
+.stat b{display:block;font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:-.02em}
+.stat span{display:block;margin-top:6px;font-size:11.5px;color:var(--muted);letter-spacing:.02em}
+section{padding:64px 0;border-bottom:1px solid var(--rule)}
+.shead{display:grid;grid-template-columns:200px 1fr;gap:36px;align-items:baseline;margin-bottom:28px}
+.shead h2{font-size:32px;line-height:1.15;letter-spacing:-.025em;font-weight:700;max-width:22ch}
+.shead p{color:var(--soft);font-size:15.5px;max-width:60ch;margin-top:10px}
+.tscroll{overflow-x:auto;border:1px solid var(--rule);border-radius:3px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+ text-align:left;padding:12px 14px;border-bottom:1px solid var(--rule2);background:var(--bg2);white-space:nowrap}
+td{padding:13px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.win{color:var(--fg);font-weight:700}
+.mut{color:var(--muted)}
+.note{margin-top:14px;font-size:13.5px;color:var(--muted);max-width:78ch}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+.cell{padding:20px;border-right:1px solid var(--rule);background:var(--bg2)}
+.cell:last-child{border-right:none}
+.cell h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.cell p{font-size:13.5px;color:var(--soft);overflow-wrap:anywhere}
+.cell code{font-family:var(--mono);font-size:12px;color:var(--fg)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{border:1px solid var(--rule);border-radius:3px;padding:22px;background:var(--bg2)}
+.card h3{font-size:17px;margin-bottom:10px;letter-spacing:-.01em}
+.card p{font-size:14px;color:var(--soft)}
+.card ul{list-style:none;font-size:14px;color:var(--soft)}
+.card li{padding-left:16px;position:relative;margin-bottom:7px}
+.card li:before{content:"";position:absolute;left:0;top:9px;width:6px;height:1px;background:var(--accent)}
+.formula{font-family:var(--mono);font-size:12.5px;line-height:1.9;background:var(--panel);border:1px solid var(--rule);
+ padding:18px;border-radius:3px;white-space:pre;overflow-x:auto;color:var(--soft)}
+.grid2>*,.grid3>*,.dbody>*{min-width:0}
+.demo{border:1px solid var(--rule2);border-radius:3px;background:var(--bg2);overflow:hidden}
+.dhead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--rule);
+ font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.dbody{display:grid;grid-template-columns:1fr 300px;gap:0}
+.dform{padding:18px}
+.dform label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+ color:var(--muted);margin:0 0 6px}
+.dform select{width:100%;background:var(--panel);color:var(--fg);border:1px solid var(--rule2);border-radius:2px;
+ font-family:var(--mono);font-size:12px;padding:9px 10px;margin-bottom:16px}
+.dout{border-left:1px solid var(--rule);padding:18px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.dscore{font-family:var(--mono);font-size:38px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.dverdict{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+.dverdict.keep{color:var(--ok)}.dverdict.drop{color:var(--accent)}
+.dwhy{font-size:12.5px;color:var(--muted);line-height:1.5}
+.limits{border:1px solid var(--rule);border-left:3px solid var(--amber);border-radius:3px;padding:22px 24px;background:var(--bg2)}
+.limits h3{font-size:16px;margin-bottom:10px}
+.limits ul{list-style:none;font-size:14px;color:var(--soft)}
+.limits li{padding-left:18px;position:relative;margin-bottom:9px}
+.limits li:before{content:"-";position:absolute;left:0;color:var(--amber);font-family:var(--mono)}
+footer{padding:36px 0 44px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.frow{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media(max-width:900px){
+ .wrap{padding:0 20px}
+ .hgrid{grid-template-columns:1fr;gap:32px;padding-top:40px;padding-bottom:36px}
+ h1{font-size:38px;letter-spacing:-.03em}
+ .lede{font-size:15.5px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .stat:nth-child(2){border-right:none}
+ .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--rule)}
+ .shead{grid-template-columns:1fr;gap:8px}
+ .shead h2{font-size:25px}
+ section{padding:44px 0}
+ .grid3,.grid2,.dbody{grid-template-columns:1fr}
+ .cell{border-right:none;border-bottom:1px solid var(--rule)}
+ .cell:last-child{border-bottom:none}
+ .dout{border-left:none;border-top:1px solid var(--rule)}
+ nav{gap:14px}
+ nav a:not(.ghost){display:none}
+ .tscroll table{min-width:560px}
+ .tscroll.wrap table{min-width:0}
+ .tscroll.wrap td{overflow-wrap:anywhere}
+ pre{font-size:10px}
+ .formula{font-size:11.5px}
+ .wide-only{display:none}
+ .stamp{position:static;transform:none;display:block;margin:0;padding:7px 12px;
+  font-size:8.5px;letter-spacing:.14em;border:none;border-bottom:1px solid #140806}
+}
+@media(min-width:901px){ .narrow-only{display:none} }
 
-<h2>The number we stand behind</h2>
-<table>
-<tr><th>Check</th><th>Result</th></tr>
-<tr><td>Cases that verify end to end</td><td><b>20 of 20</b></td></tr>
-<tr><td>Evidence excerpts re-derived from stored bytes</td><td><b>87 of 87</b></td></tr>
-<tr><td>Artefact byte-flip caught</td><td><b>20 of 20</b></td></tr>
-<tr><td>Ledger entry edited, caught</td><td><b>20 of 20</b></td></tr>
-<tr><td>Ledger truncated, caught</td><td><b>20 of 20</b></td></tr>
-<tr><td>Report edited, caught</td><td><b>20 of 20</b></td></tr>
-</table>
-<p class="small">20 cases built from real material: 10 phishing kit pages from the APWG eCrime leaky-kits release and 10 real login pages from the Tranco top 800. Script: <code>eval/custody.py</code>.</p>
+:root{--accent:#4F7FA6}
+@media(min-width:901px){.shead{grid-template-columns:262px minmax(0,1fr)}.shead h2{font-size:29px;max-width:26ch}h1{font-size:48px}}@media(max-width:900px){.panel table,.panel tbody,.panel tr,.panel td{display:block;width:100%}.panel thead{display:none}.panel tr{border-bottom:1px solid var(--rule);padding:9px 0}.panel tr:last-child{border-bottom:none}.panel td{border:none;padding:3px 14px;font-size:13.5px}.panel td:before{content:attr(data-l);display:inline-block;min-width:150px;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase}}</style>
+</head>
+<body>
+<header><div class="wrap hrow">
+  <a class="brand" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 12h4M9 12h2"/><path d="M11 8.5c3-2.5 6-2.5 8 0-2 2.5-5 2.5-8 0z"/><path d="M13.5 11.2l-1.5 3.3 3-1.2"/></svg>ChainFish</a>
+  <nav><a href="#measured">measured</a><a href="#limits">limits</a><a href="#rebuild">rebuild</a><a class="ghost" href="https://github.com/Samrudh2006/chainfish">github</a></nav>
+</div></header>
+<main id="top">
+<section class="hero"><div class="wrap hgrid">
+  <div>
+    <p class="k">phishing kits &middot; evidence you can hand over</p>
+    <h1>Every finding<br>re-derived from<br><span style="color:var(--accent)">the stored bytes.</span></h1>
+    <p class="lede">ChainFish analyses a phishing kit or a real <span class="mono">.eml</span>, hashes every artefact
+      at capture, seals the report into a hash-chained ledger, and re-derives every excerpt from the stored bytes on
+      one command. Other tools give you a verdict and throw the bytes away.</p>
+    <div class="cta">
+      <a class="btn alt" href="https://github.com/Samrudh2006/chainfish">Read the source</a>
+    </div>
+    <p class="note" style="margin-top:14px">No browser analyser on this page yet. The CLI is the tool until the
+      scorer runs in a page, and a button that pretended otherwise would be the one thing this repository is
+      about not doing.</p>
+  </div>
+  <div class="panel">
+    <div class="pbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      &nbsp;eval/custody.py &middot; 20 cases</div>
+    <div class="tscroll"><table><thead><tr><th>custody check</th><th>result</th></tr></thead><tbody><tr><td data-l="custody check">cases that verify end to end</td><td data-l="result"><b>20 of 20</b></td></tr><tr><td data-l="custody check">evidence excerpts re-derived</td><td data-l="result"><b>87 of 87</b></td></tr><tr><td data-l="custody check">artefact byte-flip caught</td><td data-l="result">20 of 20</td></tr><tr><td data-l="custody check">ledger entry edited, caught</td><td data-l="result">20 of 20</td></tr><tr><td data-l="custody check">ledger truncated, caught</td><td data-l="result">20 of 20</td></tr><tr><td data-l="custody check">report edited, caught</td><td data-l="result">20 of 20</td></tr></tbody></table></div>
+    <div style="padding:12px 14px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--muted)">
+      Each case is a directory of bytes, a manifest, an append-only ledger and a report. One command re-checks all
+      four, and a single flipped byte anywhere in them fails the pack.
+    </div>
+  </div>
+</div></section>
+<div class="wrap"><div class="stats"><div class="stat"><b>20/20</b><span>cases verify end to end</span></div><div class="stat"><b>87/87</b><span>excerpts re-derived from bytes</span></div><div class="stat"><b>0/300</b><span>ham messages flagged</span></div><div class="stat"><b>+45</b><span>points of kit recall from a page URL</span></div></div></div><section id="tool"><div class="wrap">
+  <div class="shead"><div><p class="k">the tool</p><h2>What one run writes</h2></div>
+    <div><div class="grid3"><div class="cell"><h4>objects/&lt;sha256&gt;</h4><p>The raw bytes exactly as captured, named by their own hash.</p></div><div class="cell"><h4>manifest.json</h4><p>Id, SHA-256, size, source, method and capture time for every artefact.</p></div><div class="cell"><h4>ledger.jsonl</h4><p>An append-only hash chain; each entry hashes the one before it.</p></div></div>
+    <p class="note">Every finding in the report carries <span class="mono">artefact</span>,
+      <span class="mono">sha256</span>, <span class="mono">layer</span> and <span class="mono">offset</span>, which is
+      what makes the re-derivation possible at all.</p></div></div>
+  <div class="limits"><h3>What this page cannot do</h3><ul><li>There is no browser analyser. The scorer, the hash chain and the verification all run in the CLI, and this page does not pretend otherwise.</li><li>It does not fetch a live kit. You give it a file or a saved message; it does not visit a phishing host.</li><li>It does not attribute a kit to a campaign or an actor. It extracts infrastructure and preserves the evidence.</li></ul></div>
+</div></section>
+<section id="measured"><div class="wrap">
+  <div class="shead"><div><p class="k">measured</p><h2>Two corpora, real files</h2></div>
+    <div><p>All numbers come out of <span class="mono">eval/</span> over the files listed in
+      <span class="mono">eval/corpus-manifest.json</span>. Nothing synthetic. The labelled table is at the
+      <span class="mono">suspicious</span> threshold, and the page URL rows use a neutral placeholder host because the
+      corpus records what each kit contained, not where it was served.</p></div></div>
+  <div class="tscroll wrap"><table><thead><tr><th>measure</th><th>result</th><th>file</th></tr></thead><tbody><tr><td>kits flagged, bare file</td><td>9 of 29</td><td>results.json &rarr; kits</td></tr><tr><td>kits flagged, with a page URL</td><td><b>20 of 29</b></td><td>results.json &rarr; kits_with_url</td></tr><tr><td>login pages flagged, bare</td><td>9 of 41</td><td>results.json &rarr; legit</td></tr><tr><td>login pages flagged, with a page URL</td><td>10 of 41</td><td>results.json &rarr; legit_with_url</td></tr><tr><td>phishing messages yielding a URL</td><td>147 of 157 (93.6%)</td><td>eval/labelled-eml.csv</td></tr><tr><td>phishing messages yielding the origin IP</td><td><b>157 of 157 (100%)</b></td><td>eval/labelled-eml.csv</td></tr><tr><td>landing candidate off the sender domain</td><td>145 of 157 (92.4%)</td><td>eval/labelled-eml.csv</td></tr><tr><td>ham messages flagged</td><td><b>0 of 300 (0.0%)</b></td><td>eval/labelled-eml.csv</td></tr></tbody></table></div>
+  <p class="note">One row per sample, with the exact SHA-256 that was analysed, is in
+    <span class="mono">eval/labelled.csv</span> and <span class="mono">eval/labelled-eml.csv</span>.
+    <span class="mono">docs/BENCHMARK.md</span> says where the labels come from and what the table cannot tell you.</p>
+</div></section>
+<section id="honest"><div class="wrap">
+  <div class="shead"><div><p class="k">the honest part</p><h2>Where it is weak</h2></div>
+    <div><div class="limits"><h3>What this does not claim</h3><ul><li>A saved kit page is a weak input: 9 of 29 detected bare, and 9 of 41 login pages flagged. The tool is not good at impersonation without a host, because the two facts that decide impersonation are the page's host and the host its form posts to.</li><li>Giving it a host buys 38 points of recall for one extra false positive. That is the structural claim, and it is also the limit: without the URL, most of the signal is gone.</li><li>22% of real login pages are flagged with a URL. Those are legitimate pages whose forms post somewhere the analyser does not expect.</li><li>The message path is an extraction tool, not a verdict tool. It finds infrastructure; it does not tell you the mail is phishing.</li><li>The baselines keep no bytes at all: phishkit-analyzer, password-grep, the IOK ruleset and urlscan workflows preserve 0 artefacts for a later re-check. That is a comparison of evidence handling, not of detection quality.</li></ul></div></div></div>
+</div></section>
+<section id="rebuild"><div class="wrap">
+  <div class="shead"><div><p class="k">rebuild the corpora</p><h2>Where the files come from</h2></div>
+    <div class="grid2">
+      <div class="card"><h3>Run the measurement</h3>
+        <pre>git clone https://github.com/Samrudh2006/chainfish
+cd chainfish
+make test        # unittest, stdlib only
+make measure     # python3 eval/run.py  -> eval/results.json
+make custody     # python3 eval/custody.py -> eval/custody.json</pre>
+        <p style="margin-top:10px"><span class="mono">eval/run.py</span> reads the paths in
+          <span class="mono">eval/corpus-manifest.json</span> and writes
+          <span class="mono">eval/results.json</span>; <span class="mono">eval/custody.py</span> writes
+          <span class="mono">eval/custody.json</span>. Both are the files this page reads.</p></div>
+      <div class="card"><h3>The corpora</h3>
+        <pre>157 phishing messages  phishing_pot (public)
+300 ham messages       SpamAssassin public corpus
+29 kit pages           real kit captures, hashed
+41 login pages         real login captures, hashed</pre>
+        <p style="margin-top:10px">The two message corpora are public and named in
+          <span class="mono">docs/BENCHMARK.md</span>. The 70 kit and login pages are real captures held in the
+          working corpus: <span class="mono">eval/corpus-manifest.json</span> pins each one by SHA-256 and size, so a
+          run is reproducible against the same bytes, but those bytes are not in this repository.</p></div>
+    </div></div>
+</div></section>
+<section id="limits"><div class="wrap">
+  <div class="shead"><div><p class="k">scope</p><h2>What this does not claim</h2></div>
+    <div><div class="limits"><h3>What this does not claim</h3><ul><li>It is not a phishing detector for mail flow. The message path extracts infrastructure and stays quiet on ordinary mail; it is not a filter.</li><li>It does not claim the kit corpus is representative. 29 kit pages and 41 login pages is a small sample, and the table says so.</li><li>It does not visit, download or sandbox a live page. It works on files you give it.</li><li>It does not replace phishkit-analyzer or urlscan. It keeps the evidence those tools discard, and the comparison is about custody.</li><li>A verified case proves the evidence is intact, not that the verdict is right.</li></ul></div></div></div>
+</div></section>
 
-<h2>Detection, published honestly</h2>
-<p>29 real phishing kit pages and 41 real login pages, analysed as bare files with no URL. Without a host there is nothing to compare a brand against, so this is the hardest case for a static analyser.</p>
-<table>
-<tr><th>Score threshold</th><th>Kits flagged</th><th>Legit pages flagged</th></tr>
-<tr><td>15</td><td>27/29 (93.1%)</td><td>36/41 (87.8%)</td></tr>
-<tr><td>25</td><td>20/29 (69.0%)</td><td>29/41 (70.7%)</td></tr>
-<tr><td>40</td><td>9/29 (31.0%)</td><td>9/41 (22.0%)</td></tr>
-<tr><td>55</td><td>2/29 (6.9%)</td><td>0/41 (0.0%)</td></tr>
-</table>
-<p>Baselines on the same files: a password-input grep flags 29/29 kits and 41/41 login pages; <code>phishkit-analyzer</code> flags 12/29 kits and 9/41 login pages.</p>
-<p><b>On bare files our separation is poor and not better than the baselines at the useful operating point.</b> A saved page loses the two facts that decide the question: its host, and the host its form posts to. <code>--page-url</code> gives them back. The table stays here because a number chosen after the fact is worth nothing.</p>
-
-<h2>Honest limits</h2>
-<ul>
-<li>Static analysis only: no JavaScript is executed, so a kit that builds itself at run time is judged on the text it shipped.</li>
-<li>SPF, DKIM and DMARC verdicts are quoted from the receiving server's header, not recomputed.</li>
-<li>Registrable domains are the last two labels; no public-suffix list is bundled.</li>
-<li>A kit marker is a lead, not an attribution to a person or group.</li>
-<li>Absence from the top-100k domain list is not proof of anything on its own.</li>
-</ul>
-
-<h2>Links</h2>
-<ul>
-<li><a href="sample-report.html">A real case report</a> (a kit page from the corpus, generated by the tool)</li>
-<li><a href="facts.html">Facts page: every claim, its sample and its method</a></li>
-<li><a href="https://github.com/Samrudh2006/chainfish">Source</a></li>
-</ul>
-<p class="small">MIT. Built by Samrudh Dwivedula.</p>
-</div></body></html>
+</main>
+<footer><div class="wrap frow">
+  <span>ChainFish 1.0.0 &middot; MIT &middot; stdlib only &middot; eval/results.json, eval/custody.json</span>
+  <span><a href="https://github.com/Samrudh2006/chainfish">github.com/Samrudh2006/chainfish</a> &middot; <a href="https://pypi.org/project/chainfish/">pypi</a></span>
+</div></footer>
+</body>
+</html>

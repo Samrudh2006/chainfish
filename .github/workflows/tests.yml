@@ -14,12 +14,14 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python: ["3.9", "3.10", "3.12"]
+        python: ["3.10", "3.12"]
         include:
-          # ubuntu-latest no longer ships a Python 3.8 build, so the oldest
-          # version we claim support for runs on the oldest image that has it.
+          # ubuntu-latest (26.04) no longer ships Python 3.8 or 3.9 builds, so
+          # the two oldest versions we claim support for run on 22.04 instead.
           - os: ubuntu-22.04
             python: "3.8"
+          - os: ubuntu-22.04
+            python: "3.9"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

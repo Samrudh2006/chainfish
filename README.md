@@ -3,12 +3,14 @@
 **A phishing kit analyser that produces evidence you can hand to someone else.** It reads a saved `.eml` or page, names what the page does, and writes a case directory where every artefact is hashed at capture, the report is sealed into a hash-chained ledger, and `chainfish verify` re-derives every finding from the stored bytes.
 
 ```bash
-pip install chainfish && chainfish analyze phish.eml
+git clone https://github.com/Samrudh2006/chainfish && cd chainfish && python3 -m chainfish analyze phish.eml
 ```
 
 ```bash
-git clone https://github.com/Samrudh2006/chainfish && cd chainfish && python3 -m chainfish analyze phish.eml
+pip install . && chainfish analyze phish.eml     # or, from a checkout, pip install -e .
 ```
+
+Published on PyPI as `chainfish` once the release is up; until then the clone line above is the one that works, and `pip install .` from a checkout installs the same package.
 
 No dependencies outside the Python standard library. Python 3.8 or newer, on Linux, macOS, Windows and Termux.
 

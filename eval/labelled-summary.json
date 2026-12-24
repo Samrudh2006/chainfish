@@ -1,0 +1,74 @@
+{
+  "n": 70,
+  "labels": {
+    "kit": {
+      "n": 29,
+      "verify_ok": 29,
+      "endpoint_named_bare": 17,
+      "endpoint_named_with_url": 25
+    },
+    "benign": {
+      "n": 41,
+      "verify_ok": 41,
+      "endpoint_named_bare": 22,
+      "endpoint_named_with_url": 41
+    }
+  },
+  "thresholds": [
+    {
+      "threshold": 15,
+      "bare": {
+        "tp": 27,
+        "fp": 36
+      },
+      "with_url": {
+        "tp": 29,
+        "fp": 36
+      }
+    },
+    {
+      "threshold": 25,
+      "bare": {
+        "tp": 20,
+        "fp": 29
+      },
+      "with_url": {
+        "tp": 29,
+        "fp": 27
+      }
+    },
+    {
+      "threshold": 40,
+      "bare": {
+        "tp": 9,
+        "fp": 9
+      },
+      "with_url": {
+        "tp": 21,
+        "fp": 10
+      }
+    },
+    {
+      "threshold": 55,
+      "bare": {
+        "tp": 2,
+        "fp": 0
+      },
+      "with_url": {
+        "tp": 10,
+        "fp": 3
+      }
+    },
+    {
+      "threshold": 70,
+      "bare": {
+        "tp": 0,
+        "fp": 0
+      },
+      "with_url": {
+        "tp": 5,
+        "fp": 1
+      }
+    }
+  ]
+}

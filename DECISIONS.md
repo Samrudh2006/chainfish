@@ -1,0 +1,16 @@
+# Decisions
+
+Numbered, with the alternative that lost and what it cost. This file exists so a reader can disagree with a specific choice instead of the whole tool.
+
+1. **Artefacts are stored, not referenced.** The obvious design keeps a path to the original file and a hash of it. That fails the moment the file moves, and a hash of a file you no longer have is decoration. Cost: a case directory is as large as its inputs.
+2. **The ledger is a hash chain, not a signature.** A signature needs a key, and a key the analyst holds proves nothing to a third party. A chain proves that nothing was removed or reordered after the fact, which is the claim actually being made. Cost: it cannot prove who produced the pack, only that it is intact.
+3. **The manifest is sealed into the ledger at the end.** Otherwise the artefact list can be edited and re-hashed without touching the chain. Cost: the seal entry has to be the last write before verification, which shapes the order in `cli.py`.
+4. **Reports are hashed into the ledger too.** A verdict is the thing an attacker would most like to change, so `report.json`, `.md` and `.html` each get an entry. Cost: any later edit to a report, even a typo fix, breaks verification and needs a new case.
+5. **Findings carry offsets into a named layer.** "There is a Telegram token somewhere in this file" cannot be checked. "art-002, layer decoded-1, offset 4812" can. Cost: evidence has to be recomputed with the same decoder, so the decoder cannot change without breaking old packs; `verify` uses the decoder shipped with the version that wrote the pack.
+6. **A verdict needs a harvesting context.** Early versions scored a page 100/100 for having a password field, a cookie read and a redirect, which is what every real login page has. Now page hygiene can only reach 25/100; a verdict above that needs a brand mismatch, a cross-domain form target or a collection channel. Cost: on bare files with no host, the tool is deliberately quiet, and the detection table in the README shows that cost.
+7. **`--fetch` is opt-in and does one GET.** An analyser that follows links by itself is an analyser that touches a victim's harvesting endpoint. Cost: analysing a URL takes a second command.
+8. **Private address space is refused.** SSRF is the obvious way to abuse a URL argument in a security tool. Cost: a lab target on 10.0.0.0/8 needs a saved copy instead.
+9. **Stdlib only, no dependencies.** The tool has to run from a clone on a fresh Termux install. Cost: no BeautifulSoup, so the HTML parser is ours and handles the malformed markup kits ship by being forgiving rather than correct.
+10. **Marker rules are labelled as leads.** A string matching "tycoon" is evidence the page mentions the kit, not proof of who runs it. Cost: the output is less punchy than an attribution.
+11. **The top-100k domain list is bundled.** It is a megabyte of data in a small tool, but it lets the tool say "this password form is on a host that is not one of the web's common sites" without a network call.
+12. **The detection table is published even though it is unflattering.** The alternative is to tune the corpus until the number looks good, which is how accuracy claims become lies.

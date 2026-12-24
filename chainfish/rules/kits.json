@@ -1,0 +1,521 @@
+{
+  "schema": 1,
+  "updated": "2026-12-24",
+  "note": "Each rule names what it matches and why that matters. A 'marker' rule matches the kit's own name or a string its operators left behind: it is a lead, not a family attribution. A 'technique' rule matches a behaviour the page performs. Sources are public write-ups or the kits in the measurement corpus.",
+  "rules": [
+    {
+      "id": "kit-16shop",
+      "name": "16shop kit name in source",
+      "kind": "marker",
+      "severity": 4,
+      "patterns": [
+        "(?i)\\b16shop\\b"
+      ],
+      "why": "the kit's own name appears in the page or its paths",
+      "source": "https://www.group-ib.com/resources/research/16shop/"
+    },
+    {
+      "id": "kit-16shop-admin",
+      "name": "16shop admin path",
+      "kind": "marker",
+      "severity": 3,
+      "patterns": [
+        "(?i)/admin/(?:vendor|setting|panel)\\.php"
+      ],
+      "why": "16shop control-panel path left in the source",
+      "source": "https://www.zscaler.com/blogs/security-research/16shop-phishing-kit"
+    },
+    {
+      "id": "kit-bpl",
+      "name": "BulletProofLink marker",
+      "kind": "marker",
+      "severity": 4,
+      "patterns": [
+        "(?i)bulletproof\\s*link"
+      ],
+      "why": "phrase from the BulletProofLink phishing-as-a-service kit",
+      "source": "https://www.microsoft.com/en-us/security/blog/2021/10/28/bulletprooflink-phishing-as-a-service/"
+    },
+    {
+      "id": "kit-nakedpages",
+      "name": "NakedPages marker",
+      "kind": "marker",
+      "severity": 4,
+      "patterns": [
+        "(?i)naked\\s?pages"
+      ],
+      "why": "kit name written into the source",
+      "source": "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/nakedpages-and-the-evolution-of-phishing-kits/"
+    },
+    {
+      "id": "kit-tycoon",
+      "name": "Tycoon 2FA marker",
+      "kind": "marker",
+      "severity": 4,
+      "patterns": [
+        "(?i)\\btycoon\\b"
+      ],
+      "why": "adversary-in-the-middle kit name appears in the source",
+      "source": "https://blog.sekoia.io/tycoon-2fa-an-adversary-in-the-middle-solution-part-1/"
+    },
+    {
+      "id": "kit-mamba",
+      "name": "Mamba 2FA marker",
+      "kind": "marker",
+      "severity": 4,
+      "patterns": [
+        "(?i)\\bmamba\\b.{0,40}(?:2fa|panel|auth)"
+      ],
+      "why": "adversary-in-the-middle kit name appears in the source",
+      "source": "https://blog.sekoia.io/mamba-2fa-a-new-adversary-in-the-middle-phishing-kit/"
+    },
+    {
+      "id": "kit-greatness",
+      "name": "Greatness marker",
+      "kind": "marker",
+      "severity": 4,
+      "patterns": [
+        "(?i)\\bgreatness\\b"
+      ],
+      "why": "kit name written into the source",
+      "source": "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/greatness-phishing-kit/"
+    },
+    {
+      "id": "kit-unam",
+      "name": "Unam web panel marker",
+      "kind": "marker",
+      "severity": 4,
+      "patterns": [
+        "(?i)unam\\s*web\\s*panel",
+        "(?i)/unam/"
+      ],
+      "why": "panel name from the Unam phishing kit",
+      "source": "https://krebsonsecurity.com/2021/10/unpacking-the-mystery-of-the-unam-phishing-kit/"
+    },
+    {
+      "id": "kit-sneaky2fa",
+      "name": "Sneaky2FA marker",
+      "kind": "marker",
+      "severity": 4,
+      "patterns": [
+        "(?i)sneaky\\s?2fa"
+      ],
+      "why": "kit name written into the source",
+      "source": "https://blog.sekoia.io/sneaky-2fa-unmasking-a-new-phishing-kit/"
+    },
+    {
+      "id": "exfil-telegram",
+      "name": "Telegram bot used as the collection endpoint",
+      "kind": "exfil",
+      "severity": 5,
+      "patterns": [
+        "api\\.telegram\\.org/bot[0-9]{6,12}:[A-Za-z0-9_\\-]{30,}"
+      ],
+      "why": "credentials are posted to a Telegram bot; the bot token is the exfiltration channel",
+      "source": "https://www.microsoft.com/en-us/security/blog/2024/01/25/storm-0539-attacks-during-the-holidays/"
+    },
+    {
+      "id": "exfil-discord",
+      "name": "Discord webhook used as the collection endpoint",
+      "kind": "exfil",
+      "severity": 5,
+      "patterns": [
+        "discord(?:app)?\\.com/api/webhooks/[0-9]{6,25}/[A-Za-z0-9_\\-]{20,}"
+      ],
+      "why": "credentials are posted to a Discord webhook",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "exfil-php-mail",
+      "name": "PHP mail() sending collected fields",
+      "kind": "exfil",
+      "severity": 5,
+      "patterns": [
+        "mail\\s*\\(\\s*\\$_(?:POST|REQUEST|GET)",
+        "mail\\s*\\(\\s*\\$[a-z_]+\\s*,\\s*\\$[a-z_]+\\s*,\\s*\\$"
+      ],
+      "why": "the kit emails captured credentials to an address baked into the code",
+      "source": "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/"
+    },
+    {
+      "id": "exfil-php-logfile",
+      "name": "Collected fields appended to a file",
+      "kind": "exfil",
+      "severity": 4,
+      "patterns": [
+        "file_put_contents\\s*\\([^)]*(?:log|result|pass|cred|victim|data)\\.txt",
+        "fopen\\s*\\([^)]*(?:log|result|pass|cred)\\.txt\\s*,\\s*['\"]a"
+      ],
+      "why": "the kit stores captured credentials in a flat file on the same host",
+      "source": "https://www.microsoft.com/en-us/security/blog/2021/10/28/bulletprooflink-phishing-as-a-service/"
+    },
+    {
+      "id": "exfil-static-mailbox",
+      "name": "Hard-coded mailbox in the page",
+      "kind": "exfil",
+      "severity": 3,
+      "patterns": [
+        "mail\\s*\\(\\s*['\"][^'\"@]+@[^'\"]+['\"]"
+      ],
+      "why": "a fixed email address receives what the form collects",
+      "source": "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/"
+    },
+    {
+      "id": "exfil-php-endpoint",
+      "name": "Form posts to a PHP endpoint",
+      "kind": "exfil",
+      "severity": 2,
+      "patterns": [
+        "<form[^>]+action\\s*=\\s*[\"'][^\"']*\\.php"
+      ],
+      "why": "captured fields are sent to a server-side script, the usual kit collector",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "exfil-image-pixel",
+      "name": "Data sent as an image request",
+      "kind": "exfil",
+      "severity": 1,
+      "patterns": [
+        "new\\s+Image\\s*\\(\\s*\\)[^;]{0,120}\\.src\\s*=",
+        "\\.src\\s*=\\s*['\"][^'\"]*\\?(?:[a-z_]+=|email=)"
+      ],
+      "why": "captured fields are smuggled out in an image URL, which is easy to miss in a proxy log",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "exfil-xhr",
+      "name": "Form data posted with fetch or XMLHttpRequest",
+      "kind": "exfil",
+      "severity": 1,
+      "patterns": [
+        "fetch\\s*\\(\\s*['\"`][^'\"`]{4,}['\"`][^)]{0,200}(?:POST|post)",
+        "XMLHttpRequest[\\s\\S]{0,200}\\.open\\s*\\(\\s*['\"]POST",
+        "\\$\\.post\\s*\\("
+      ],
+      "why": "the page posts the form with script rather than a plain form submit",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-password-field",
+      "name": "Password field on the page",
+      "kind": "technique",
+      "severity": 1,
+      "patterns": [
+        "<input[^>]+type\\s*=\\s*[\"']?password"
+      ],
+      "why": "the page asks for a secret",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-otp-field",
+      "name": "One-time-code field on the page",
+      "kind": "technique",
+      "severity": 1,
+      "patterns": [
+        "<input[^>]+(?:name|id)\\s*=\\s*[\"'][^\"']*(?:otp|2fa|mfa|token|code)[^\"']*[\"']"
+      ],
+      "why": "the page asks for a second factor, which is how session-token theft works",
+      "source": "https://blog.sekoia.io/tycoon-2fa-an-adversary-in-the-middle-solution-part-1/"
+    },
+    {
+      "id": "tech-hidden-iframe",
+      "name": "Hidden iframe",
+      "kind": "evasion",
+      "severity": 3,
+      "patterns": [
+        "<iframe[^>]+(?:width\\s*=\\s*[\"']?0|height\\s*=\\s*[\"']?0|display\\s*:\\s*none|visibility\\s*:\\s*hidden)"
+      ],
+      "why": "content loaded where the victim cannot see it, a common cloaking step",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-rightclick-block",
+      "name": "Right-click disabled",
+      "kind": "evasion",
+      "severity": 1,
+      "patterns": [
+        "oncontextmenu\\s*=\\s*[\"']?return\\s+false",
+        "addEventListener\\s*\\(\\s*['\"]contextmenu['\"]"
+      ],
+      "why": "the page stops the victim inspecting it",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-devtools-block",
+      "name": "Developer tools trap",
+      "kind": "evasion",
+      "severity": 3,
+      "patterns": [
+        "debugger\\s*;",
+        "devtools\\s*detect",
+        "function\\s+detectDevtools"
+      ],
+      "why": "anti-analysis code aimed at researchers",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-key-block",
+      "name": "Keyboard shortcuts blocked",
+      "kind": "evasion",
+      "severity": 1,
+      "patterns": [
+        "keydown[\\s\\S]{0,120}preventDefault",
+        "e\\.keyCode\\s*==\\s*123"
+      ],
+      "why": "F12 and friends are disabled to slow down analysis",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-geo-block",
+      "name": "Country filter",
+      "kind": "evasion",
+      "severity": 3,
+      "patterns": [
+        "(?:blocked_countries|blocked_country|allowed_countries|allowed_country)\\s*[:=]",
+        "geoip[\\s\\S]{0,40}(?:block|allow)"
+      ],
+      "why": "the kit hides from researchers and from the victim's own country",
+      "source": "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/"
+    },
+    {
+      "id": "tech-antibot",
+      "name": "Anti-bot gate",
+      "kind": "evasion",
+      "severity": 3,
+      "patterns": [
+        "function\\s+antibot",
+        "\\bantibot\\s*=",
+        "(?i)bot\\s+detected"
+      ],
+      "why": "automated visitors get a different page than victims",
+      "source": "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/"
+    },
+    {
+      "id": "tech-ua-block",
+      "name": "User-agent check",
+      "kind": "evasion",
+      "severity": 2,
+      "patterns": [
+        "navigator\\.userAgent[\\s\\S]{0,80}(?:headless|bot|crawl|python|curl)"
+      ],
+      "why": "the page serves a decoy to scanners",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-js-redirect",
+      "name": "Script redirect after capture",
+      "kind": "technique",
+      "severity": 1,
+      "patterns": [
+        "(?:window\\.)?location(?:\\.href)?\\s*=\\s*['\"]https?://",
+        "location\\.replace\\s*\\(\\s*['\"]https?://"
+      ],
+      "why": "the victim is bounced to a real brand page so nothing looks wrong",
+      "source": "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/"
+    },
+    {
+      "id": "tech-meta-refresh",
+      "name": "Meta refresh redirect",
+      "kind": "technique",
+      "severity": 1,
+      "patterns": [
+        "http-equiv\\s*=\\s*[\"']?refresh[^>]*url\\s*="
+      ],
+      "why": "an HTML-level redirect, often to the page that really collects the password",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-eval-atob",
+      "name": "eval of a decoded payload",
+      "kind": "evasion",
+      "severity": 3,
+      "patterns": [
+        "eval\\s*\\(\\s*(?:atob|unescape|String\\.fromCharCode)"
+      ],
+      "why": "the page hides its logic from a plain text search",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-docwrite-unescape",
+      "name": "document.write of an escaped payload",
+      "kind": "evasion",
+      "severity": 3,
+      "patterns": [
+        "document\\.write\\s*\\(\\s*unescape\\("
+      ],
+      "why": "the visible page is assembled at run time from escaped text",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-cookie-capture",
+      "name": "Cookie read in page script",
+      "kind": "technique",
+      "severity": 1,
+      "patterns": [
+        "document\\.cookie"
+      ],
+      "why": "session material is read by the page itself",
+      "source": "https://blog.sekoia.io/tycoon-2fa-an-adversary-in-the-middle-solution-part-1/"
+    },
+    {
+      "id": "tech-localstorage-capture",
+      "name": "Browser storage read in page script",
+      "kind": "technique",
+      "severity": 1,
+      "patterns": [
+        "localStorage\\.(?:getItem|setItem)",
+        "sessionStorage\\.(?:getItem|setItem)"
+      ],
+      "why": "tokens are read from or written to browser storage",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-autocomplete-off",
+      "name": "Autocomplete disabled on credential fields",
+      "kind": "technique",
+      "severity": 1,
+      "patterns": [
+        "autocomplete\\s*=\\s*[\"']off[\"']"
+      ],
+      "why": "common in kits that capture keystrokes rather than rely on the browser",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-wp-upload",
+      "name": "WordPress upload path",
+      "kind": "technique",
+      "severity": 1,
+      "patterns": [
+        "/wp-content/(?:uploads|plugins)/[^\\s\"'<>]*\\.(?:php|txt)"
+      ],
+      "why": "the kit is hosted on a compromised WordPress site, a very common host for these pages",
+      "source": "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/"
+    },
+    {
+      "id": "tech-phpmyadmin",
+      "name": "Database panel path",
+      "kind": "technique",
+      "severity": 1,
+      "patterns": [
+        "(?i)/(?:phpmyadmin|pma|mysql)/"
+      ],
+      "why": "a database tool path suggests the page sits on a compromised hosting account",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-viewsource-block",
+      "name": "View-source block",
+      "kind": "evasion",
+      "severity": 1,
+      "patterns": [
+        "(?i)view-source",
+        "(?i)press\\s+ctrl\\s*\\+\\s*u"
+      ],
+      "why": "text that tries to talk the victim out of looking at the source",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-password-toggle",
+      "name": "Show-password control",
+      "kind": "technique",
+      "severity": 1,
+      "patterns": [
+        "togglePassword",
+        "(?i)show\\s*password"
+      ],
+      "why": "a normal login-page behaviour, which is why it is weighted low",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-credential-autofill",
+      "name": "Keystroke capture on credential fields",
+      "kind": "technique",
+      "severity": 2,
+      "patterns": [
+        "addEventListener\\s*\\(\\s*['\"]input['\"][\\s\\S]{0,200}(?:fetch|XMLHttpRequest|\\.src)"
+      ],
+      "why": "fields are captured as they are typed rather than on submit, so an abandoned login still leaks",
+      "source": "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/"
+    },
+    {
+      "id": "tech-php-session",
+      "name": "Server-side session handling in the page",
+      "kind": "technique",
+      "severity": 1,
+      "patterns": [
+        "session_start\\s*\\(",
+        "\\$_SESSION\\["
+      ],
+      "why": "the page is a server-side script that keeps state, as relay kits do",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-header-injection",
+      "name": "Mail header built from a form field",
+      "kind": "technique",
+      "severity": 2,
+      "patterns": [
+        "\\$headers\\s*\\.?=\\s*[\"']From:\\s*[\"']\\s*\\.\\s*\\$"
+      ],
+      "why": "the captured address becomes the sender of the exfiltration mail, so the operator sees it at a glance",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-base64-page",
+      "name": "Page body carried as base64",
+      "kind": "evasion",
+      "severity": 1,
+      "patterns": [
+        "[A-Za-z0-9+/]{120,}={0,2}"
+      ],
+      "why": "long base64 run in the source; the real page is assembled from it",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-iframe-chain",
+      "name": "Page nested in an iframe",
+      "kind": "technique",
+      "severity": 1,
+      "patterns": [
+        "<iframe[^>]+src\\s*=\\s*[\"']https?://[^\"']+[\"'][^>]*>\\s*</iframe>"
+      ],
+      "why": "the visible form is loaded from another host, so the URL bar and the form do not share an origin",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-form-no-action",
+      "name": "Form with no action attribute",
+      "kind": "technique",
+      "severity": 1,
+      "patterns": [
+        "<form(?![^>]*action)[^>]*>"
+      ],
+      "why": "the form posts back to whatever page it is served from, which is how single-file kits work",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-mailto-form",
+      "name": "Form submits by email",
+      "kind": "exfil",
+      "severity": 3,
+      "patterns": [
+        "action\\s*=\\s*[\"']mailto:"
+      ],
+      "why": "captured fields leave through the victim's own mail client",
+      "source": "https://phish.report/IOK"
+    },
+    {
+      "id": "tech-redirect-param",
+      "name": "Open redirect in a link",
+      "kind": "technique",
+      "severity": 2,
+      "patterns": [
+        "[?&](?:url|redirect|next|continue|return|dest|goto)=https?%3A",
+        "[?&](?:url|redirect|next|continue|return|dest|goto)=https?://"
+      ],
+      "why": "a real domain is used as a hop so the link looks legitimate",
+      "source": "https://phish.report/IOK"
+    }
+  ]
+}

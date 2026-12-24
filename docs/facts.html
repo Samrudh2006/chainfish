@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>ChainFish facts</title>
+<style>body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#0b1220;background:#f7f9fc}
+.wrap{max-width:880px;margin:0 auto;padding:48px 22px 80px}h1{font-size:32px;margin:0 0 8px}h2{font-size:20px;margin:32px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 18px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e3e8ef;vertical-align:top}th{background:#eef2f8}
+code{background:#eef2f8;padding:1px 5px;border-radius:4px;font-size:13px}a{color:#0b5fff}.small{color:#5b6675;font-size:13px}</style>
+</head><body><div class="wrap">
+<h1>Facts page</h1>
+<p class="small">Every claim on the front page, with the sample it came from and the command that produced it. If a number here has no method beside it, treat it as a bug and open an issue.</p>
+
+<h2>1. "Every artefact is hashed at capture"</h2>
+<table><tr><th>Claim</th><th>Method</th><th>Result</th></tr>
+<tr><td>Artefacts hash to their recorded SHA-256</td><td><code>chainfish verify</code> recomputes SHA-256 over every stored object and compares with <code>manifest.json</code></td><td>20 of 20 cases</td></tr>
+<tr><td>The manifest cannot be swapped</td><td>the manifest hash is written into the ledger as a seal entry; <code>verify</code> recomputes it</td><td>20 of 20 cases</td></tr>
+</table>
+
+<h2>2. "Every finding can be re-derived"</h2>
+<table><tr><th>Claim</th><th>Method</th><th>Result</th></tr>
+<tr><td>Evidence excerpts exist at the recorded offset</td><td><code>verify</code> decodes the stored bytes into the same layers, then compares <code>text[excerpt_offset:...]</code> with the excerpt in the report</td><td>87 of 87 evidence items</td></tr>
+</table>
+
+<h2>3. "Tampering is caught"</h2>
+<table><tr><th>Tamper</th><th>What is changed</th><th>Caught</th></tr>
+<tr><td>Object byte flip</td><td>one byte in <code>objects/&lt;sha256&gt;</code></td><td>20 of 20</td></tr>
+<tr><td>Ledger edit</td><td>the action field of the first ledger entry</td><td>20 of 20</td></tr>
+<tr><td>Ledger truncation</td><td>the last entry removed</td><td>20 of 20</td></tr>
+<tr><td>Report edit</td><td>the score in <code>report.json</code> set to 0</td><td>20 of 20</td></tr>
+</table>
+
+<h2>4. Detection numbers</h2>
+<p>Sample: 29 real phishing kit pages from the APWG eCrime 2022 leaky-kits release (one page per kit, kept only when the page has a password input), and 41 real login pages fetched once each from the Tranco top 800. Script: <code>eval/run.py</code>. Baselines were run on the same bytes in the same process.</p>
+<table><tr><th>Tool</th><th>Kits flagged</th><th>Legit pages flagged</th></tr>
+<tr><td>password-input grep</td><td>29/29</td><td>41/41</td></tr>
+<tr><td>phishkit-analyzer</td><td>12/29</td><td>9/41</td></tr>
+<tr><td>ChainFish at threshold 40</td><td>9/29</td><td>9/41</td></tr>
+</table>
+<p class="small">What this does not show: whether ChainFish is better at detection. On this corpus it is not, and the front page says so.</p>
+
+<h2>5. What was not measured</h2>
+<ul>
+<li>Live phishing pages over the network. The corpus is saved bytes; <code>--fetch</code> is implemented and unit-tested but no live page was fetched for these numbers.</li>
+<li>Speed at scale beyond 70 files in 10.6 seconds.</li>
+<li>Kit-family attribution accuracy. Marker rules are not scored as attributions.</li>
+</ul>
+<p class="small">Reproduce everything: <code>python3 eval/run.py</code> and <code>python3 eval/custody.py</code>. Inputs are listed in <code>eval/corpus-manifest.json</code>.</p>
+</div></body></html>

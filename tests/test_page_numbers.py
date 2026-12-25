@@ -53,6 +53,49 @@ class PageNumberTests(unittest.TestCase):
     def test_the_guard_fails_on_a_number_no_committed_file_produces(self):
         self.assert_fails(self.page.replace("ledger sealed", "ledger sealed 412", 1), "412")
 
+    # --- the browser console, the run card and the sample behind them ----------------
+
+    def test_the_guard_fails_when_use_now_is_gone(self):
+        """A page whose only call to action was deleted must not pass."""
+        broken = self.page.replace('href="./console.html?run=1">Use now', 'href="./console.html?run=1">Open', 1)
+        self.assert_fails(broken, "no Use now button")
+
+    def test_the_guard_fails_when_use_now_stops_pointing_at_the_console(self):
+        broken = self.page.replace('href="./console.html?run=1"', 'href="./facts.html"', 1)
+        self.assert_fails(broken, "not the console")
+
+    def test_the_guard_fails_when_the_run_card_score_drifts(self):
+        """The card shows 81/100 because eval/demo-run.json records 81."""
+        self.assertIn("MALICIOUS  (81/100)", self.page)
+        broken = self.page.replace("MALICIOUS  (81/100)", "MALICIOUS  (91/100)", 1)
+        self.assert_fails(broken, "eval/demo-run.json records")
+
+    def test_the_guard_fails_when_a_finding_offset_is_dropped_from_the_card(self):
+        broken = self.page.replace("art-001 @397", "art-001", 1)
+        self.assert_fails(broken, "@397")
+
+    def test_the_guard_fails_on_a_second_yellow_limits_block(self):
+        broken = self.page.replace('<div class="weak">', '<div class="limits">', 1)
+        self.assert_fails(broken, "yellow limits blocks")
+
+    def test_the_guard_fails_when_the_page_says_there_is_no_browser_analyser(self):
+        broken = self.page.replace("What this page does not do",
+                                   "There is no browser analyser. What this page does not do", 1)
+        self.assert_fails(broken, "no browser analyser")
+
+    def test_the_guard_fails_when_the_readme_points_at_a_sample_that_is_not_there(self):
+        readme = os.path.join(self.root, "README.md")
+        original = open(readme, encoding="utf-8").read()
+        try:
+            with open(readme, "w", encoding="utf-8") as fh:
+                fh.write(original.replace("samples/office365-demo.html", "samples/office365-kit.html", 1))
+            result = self.guard()
+        finally:
+            with open(readme, "w", encoding="utf-8") as fh:
+                fh.write(original)
+        self.assertNotEqual(result.returncode, 0, "a README pointing at a missing file passed")
+        self.assertIn("the repo does not carry", result.stdout + result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

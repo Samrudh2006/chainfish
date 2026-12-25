@@ -1,0 +1,22 @@
+name: rewrite-identity
+
+# One-off: replay the branch so every commit carries one author and one committer.
+# Delete this file and .github/rewrite_identity.py once it has run.
+
+on:
+  push:
+    paths:
+      - ".github/workflows/rewrite-identity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rewrite:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Replay history with one identity
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -c "import urllib.request;urllib.request.urlretrieve('https://raw.githubusercontent.com/Samrudh2006/chainfish/main/.github/rewrite_identity.py','/tmp/r.py')" && python3 /tmp/r.py

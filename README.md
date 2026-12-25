@@ -23,22 +23,33 @@ No dependencies outside the Python standard library. Python 3.8 or newer. The te
 ## What it does
 
 ```console
-$ chainfish analyze samples/office365-kit.html --page-url https://login-office365.example/
+$ chainfish analyze samples/office365-demo.html --page-url https://login-office365.example/
 chainfish 1.0.0  ·  phishing kit analysis with chain of custody
 ==========================================================================
-verdict     MALICIOUS  (86/100)
-input       samples/office365-kit.html
-case        ./case-20261224T071500Z
+verdict     MALICIOUS  (81/100)
+input       samples/office365-demo.html
+case        ./case-20261225T050125Z
 evidence    1 artefacts, all hashed at capture
 
 Findings
-  [5] Telegram bot used as the collection endpoint          art-001 @4812
-      credentials are posted to a Telegram bot; the bot token is the exfiltration channel
-  [4] Credential-harvesting form                            art-001 @1901
-      the page collects a password or a second factor and sends it to https://collect.example/send.php (http-post-php)
-  [4] Form sends credentials to a different domain          art-001 @1901
+  [4] Credential-harvesting form                           art-001 @255
+      the page collects a password or a second factor and sends it to https://collect.example/send.php (telegram)
+  [4] Form sends credentials to a different domain         art-001 @255
       the page is served from login-office365.example but posts the password to collect.example
-  ...
+  [3] Password form on a host outside the top 100k sites   art-001 @0
+      login-office365.example is not in the Tranco top 100k, and the page asks for a password
+  [2] Form posts to a PHP endpoint                         art-001 @255
+      captured fields are sent to a server-side script, the usual kit collector
+  [1] Password field on the page                           art-001 @397
+      the page asks for a secret
+
+Where the credentials go
+  form 1  POST   -> https://collect.example/send.php                           cross-domain
+
+Indicators
+  domains              api.telegram.org
+
+  verify.txt     ./case-20261225T050125Z/verify.txt
 ```
 
 - **Sender infrastructure** from a message: `From`, `Return-Path`, `Reply-To`, `Message-ID` domains, the `Received` chain with hop IPs, and the SPF/DKIM/DMARC verdicts the receiving server recorded. Mismatches are findings, not footnotes.

@@ -29,6 +29,8 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Run the test suite
         run: python -m unittest discover -s tests -v
+      - name: The page states only what the committed results produce
+        run: python scripts/check_page.py
       - name: Run the CLI on a real message
         shell: bash
         run: |

@@ -1,0 +1,93 @@
+{
+  "cases": [
+    {
+      "artefacts": 1,
+      "findings": [
+        {
+          "artefact": "art-001",
+          "offset": 255,
+          "severity": 4,
+          "title": "Credential-harvesting form"
+        },
+        {
+          "artefact": "art-001",
+          "offset": 255,
+          "severity": 4,
+          "title": "Form sends credentials to a different domain"
+        },
+        {
+          "artefact": "art-001",
+          "offset": 0,
+          "severity": 3,
+          "title": "Password form on a host outside the top 100k sites"
+        },
+        {
+          "artefact": "art-001",
+          "offset": 255,
+          "severity": 2,
+          "title": "Form posts to a PHP endpoint"
+        },
+        {
+          "artefact": "art-001",
+          "offset": 397,
+          "severity": 1,
+          "title": "Password field on the page"
+        }
+      ],
+      "harvest_targets": [
+        {
+          "action": "https://collect.example/send.php",
+          "cross_origin": true,
+          "method": "post"
+        }
+      ],
+      "input": "samples/office365-demo.html",
+      "key": "malicious",
+      "page_url": "https://login-office365.example/",
+      "score": 81,
+      "sha256": "0910a14672d68cf395417978d21ea1ddd3b6e8fb8bf25a2ac9c30f7f2b5c689b",
+      "verdict": "malicious",
+      "verify": "PASS",
+      "verify_checks": 5
+    },
+    {
+      "artefacts": 1,
+      "findings": [
+        {
+          "artefact": "art-001",
+          "offset": 250,
+          "severity": 1,
+          "title": "Password field on the page"
+        },
+        {
+          "artefact": "art-001",
+          "offset": 130,
+          "severity": 1,
+          "title": "Credential-harvesting form"
+        },
+        {
+          "artefact": null,
+          "offset": null,
+          "severity": 0,
+          "title": "No harvesting context"
+        }
+      ],
+      "harvest_targets": [
+        {
+          "action": "https://github.com/session",
+          "cross_origin": false,
+          "method": "post"
+        }
+      ],
+      "input": "samples/legit-login-demo.html",
+      "key": "legit",
+      "page_url": "https://github.com/login",
+      "score": 8,
+      "sha256": "884043fd095970fe00a47f29d6522b3da9b14a3915146ed3486768e54d8f0c8e",
+      "verdict": "no-signal",
+      "verify": "PASS",
+      "verify_checks": 5
+    }
+  ],
+  "tool": "chainfish"
+}

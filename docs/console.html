@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chainfish console - analyse a kit in this tab</title>
+<meta name="description" content="Run chainfish's analyser on a real sample page in this tab. Pyodide loads the same package that ships in the repo; the file never leaves the browser.">
+<link rel="icon" href="favicon.svg">
+<style>
+  :root{--bg:#faf7f0;--panel:#fffdf8;--fg:#14140e;--soft:rgba(20,20,14,.78);--muted:rgba(20,20,14,.66);
+    --rule:rgba(20,20,14,.13);--rule2:rgba(20,20,14,.26);--accent:#E2542B;--amber:#E9B23C;--ok:#63B08A;
+    --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sans:'Archivo',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans)}
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px}
+  header{border-bottom:1px solid var(--rule);background:var(--panel)}
+  .hrow{display:flex;align-items:center;gap:14px;padding:14px 0}
+  .brand{font-weight:700;letter-spacing:-.01em;color:var(--fg);text-decoration:none;font-size:17px}
+  .brand span{color:var(--accent)}
+  .hrow .back{margin-left:auto;font-size:14px;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--rule2);padding-bottom:1px}
+  h1{font-size:clamp(24px,3.4vw,34px);line-height:1.15;letter-spacing:-.02em;margin:26px 0 10px}
+  .lede{font-size:17px;color:var(--soft);margin:0 0 6px;max-width:66ch}
+  .status{display:inline-flex;align-items:center;gap:8px;font:500 13px var(--mono);border:1px solid var(--rule2);
+    border-radius:999px;padding:5px 12px;color:var(--muted);margin:16px 0 0}
+  .status.ready{color:#1f6b4f;border-color:rgba(31,107,79,.35);background:rgba(99,176,138,.12)}
+  .status.failed{color:#8f1d1d;border-color:rgba(143,29,29,.35);background:rgba(143,29,29,.07)}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 12px}
+  select,button{font:inherit;font-size:15px;padding:10px 14px;border-radius:6px;border:1px solid var(--rule2);
+    background:var(--panel);color:var(--fg);cursor:pointer}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button:disabled{opacity:.5;cursor:default}
+  .hint{font-size:13px;color:var(--muted)}
+  .verdict{display:none;gap:22px;flex-wrap:wrap;align-items:baseline;border:1px solid var(--rule);border-radius:6px;
+    background:var(--panel);padding:14px 16px;margin:16px 0}
+  .verdict.on{display:flex}
+  .verdict b{font:600 22px/1 var(--mono);letter-spacing:-.02em}
+  .verdict .lab{font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:block;margin-bottom:5px}
+  .verdict .mal b{color:#a3271c}
+  .verdict .quiet b{color:#1f6b4f}
+  .term{border:1px solid var(--rule2);border-radius:8px;overflow:hidden;background:#14140e;margin:0 0 40px}
+  .term .bar{display:flex;gap:12px;align-items:center;padding:9px 14px;background:#1d1d15;border-bottom:1px solid rgba(255,255,255,.08);
+    font:500 12.5px var(--mono);color:rgba(250,247,240,.62)}
+  .term .bar .spacer{margin-left:auto}
+  .term pre{margin:0;padding:16px 18px;font:12.5px/1.6 var(--mono);color:#e8e4da;white-space:pre-wrap;
+    max-height:68vh;overflow:auto}
+  .term pre .v-mal{color:#ff8a6b;font-weight:600}
+  .term pre .v-quiet{color:#7fd6ab;font-weight:600}
+  .term pre .sev{color:#ffb37a}
+  .term pre .dim{color:rgba(232,228,218,.55)}
+  @media(max-width:560px){
+    .term .bar{flex-wrap:wrap;gap:4px}.term .bar .spacer{margin-left:0;width:100%}
+    .controls select,.controls button{width:100%}
+    .verdict{gap:14px}
+  }
+</style>
+</head>
+<body>
+<header><div class="wrap hrow">
+  <a class="brand" href="./index.html">Chain<span>Fish</span></a>
+  <a class="back" href="./index.html">&larr; back to the page</a>
+</div></header>
+<main class="wrap">
+  <h1>Analyse a kit in this tab</h1>
+  <p class="lede">The same package that ships in the repository, loaded into Pyodide and run here. Pick a sample,
+    press run, and read the findings, the harvest target and the case files it writes. Nothing is uploaded: the
+    page is read in the browser and never leaves it.</p>
+  <span class="status" id="status">loading the engine...</span>
+  <div class="controls">
+    <select id="sample">
+      <option value="malicious">samples/office365-demo.html &middot; a fake Office 365 login posting off-domain</option>
+      <option value="legit">samples/legit-login-demo.html &middot; a real GitHub login, same shape, honest negative</option>
+    </select>
+    <button class="primary" id="run" disabled>Run the analysis</button>
+    <span class="hint" id="hint">first load downloads the Python runtime (~10 MB), then it is cached</span>
+  </div>
+  <div class="verdict" id="verdict"></div>
+  <div class="term">
+    <div class="bar"><span id="cmd">python3 -m chainfish analyze samples/office365-demo.html</span><span class="spacer" id="timing"></span></div>
+    <pre id="out">waiting for the engine...</pre>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+(function () {
+  "use strict";
+  var SAMPLES = {
+    malicious: { file: "samples/office365-demo.html", url: "https://login-office365.example/", label: "office365-demo.html" },
+    legit:     { file: "samples/legit-login-demo.html", url: "https://github.com/login",            label: "legit-login-demo.html" }
+  };
+  // The engine is read from the repository at run time, so this page can never serve a
+  // stale copy of it: what runs here is what the repository holds on main.
+  var ENGINE_BASE = "https://raw.githubusercontent.com/Samrudh2006/chainfish/main/";
+  var ENGINE = ["chainfish/__init__.py", "chainfish/__main__.py", "chainfish/analyze.py", "chainfish/brands.py",
+                "chainfish/case.py", "chainfish/cli.py", "chainfish/deobf.py", "chainfish/extract.py",
+                "chainfish/fetch.py", "chainfish/ingest.py", "chainfish/report.py", "chainfish/verify.py",
+                "chainfish/rules/kits.json", "chainfish/data/popular-domains-top100k.txt"];
+  var statusEl = document.getElementById("status"), out = document.getElementById("out");
+  var runBtn = document.getElementById("run"), sel = document.getElementById("sample");
+  var cmdEl = document.getElementById("cmd"), timing = document.getElementById("timing");
+  var verdictEl = document.getElementById("verdict");
+  var pyodide = null;
+
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function colour(text) {
+    return text.split("\n").map(function (line) {
+      var e = esc(line);
+      if (/^verdict\s+MALICIOUS/.test(line)) return '<span class="v-mal">' + e + "</span>";
+      if (/^verdict\s+NO-SIGNAL/.test(line)) return '<span class="v-quiet">' + e + "</span>";
+      if (/^\s+\[\d+\]/.test(line)) return '<span class="sev">' + e + "</span>";
+      if (/^(input|case|evidence|Files|Indicators|Where the|Findings)/.test(line)) return '<span class="dim">' + e + "</span>";
+      return e;
+    }).join("\n");
+  }
+  async function put(path, text) {
+    var parts = path.split("/");
+    if (parts.length > 1) pyodide.FS.mkdirTree("/" + parts.slice(0, -1).join("/"));
+    pyodide.FS.writeFile("/" + path, text);
+  }
+  async function boot() {
+    // ENGINE_BASE is the repository; ?engine= points the console at a local checkout
+    // so the same file can be tested before it is published.
+    var base = new URLSearchParams(location.search).get("engine") || ENGINE_BASE;
+    if (base.slice(-1) !== "/") base += "/";
+    try {
+      pyodide = await loadPyodide();
+      pyodide.FS.mkdirTree("/chainfish");
+      pyodide.FS.mkdirTree("/samples");
+      pyodide.FS.mkdirTree("/work");
+      for (var i = 0; i < ENGINE.length; i++) {
+        var res = await fetch(base + ENGINE[i]);
+        if (!res.ok) throw new Error("cannot fetch " + base + ENGINE[i]);
+        await put(ENGINE[i], await res.text());
+      }
+      for (var key in SAMPLES) {
+        var r2 = await fetch(base + SAMPLES[key].file);
+        if (!r2.ok) throw new Error("cannot fetch " + base + SAMPLES[key].file);
+        await put(SAMPLES[key].file, await r2.text());
+      }
+      pyodide.runPython('import sys, os\nos.chdir("/work")\nsys.path.insert(0, "/")\nimport chainfish');
+      statusEl.textContent = "engine ready - chainfish " + pyodide.runPython("chainfish.__version__");
+      statusEl.className = "status ready";
+      runBtn.disabled = false;
+      out.textContent = "ready. press Run the analysis.";
+    } catch (err) {
+      statusEl.textContent = "the engine did not load: " + (err && err.message || err);
+      statusEl.className = "status failed";
+      out.textContent = String(err && err.stack || err);
+    }
+  }
+  function showVerdict(text) {
+    var m = text.match(/^verdict\s+([A-Z-]+)\s+\((\d+)\/100\)/m);
+    if (!m) { verdictEl.className = "verdict"; return; }
+    var findings = (text.match(/^\s+\[\d+\]/gm) || []).length;
+    var cls = m[1] === "MALICIOUS" ? "mal" : "quiet";
+    verdictEl.className = "verdict on";
+    verdictEl.innerHTML =
+      '<div class="' + cls + '"><span class="lab">verdict</span><b>' + esc(m[1]) + "</b></div>" +
+      '<div><span class="lab">score</span><b>' + m[2] + "/100</b></div>" +
+      '<div><span class="lab">findings</span><b>' + findings + "</b></div>" +
+      '<div><span class="lab">runtime</span><b>' + (timing.textContent || "-") + "</b></div>";
+  }
+  runBtn.addEventListener("click", function () {
+    if (!pyodide) return;
+    var s = SAMPLES[sel.value];
+    cmdEl.textContent = "python3 -m chainfish analyze " + s.file + " --page-url " + s.url;
+    runBtn.disabled = true;
+    statusEl.textContent = "analysing...";
+    statusEl.className = "status";
+    out.textContent = "";
+    verdictEl.className = "verdict";
+    var started = performance.now();
+    setTimeout(function () {
+      try {
+        pyodide.globals.set("sample_path", "/" + s.file);
+        pyodide.globals.set("sample_url", s.url);
+        var text = pyodide.runPython([
+          "import io, contextlib, shutil, os",
+          "shutil.rmtree('/work/case', ignore_errors=True)",
+          "from chainfish import cli",
+          "buf = io.StringIO()",
+          "with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):",
+          "    code = cli.main(['analyze', sample_path, '--page-url', sample_url, '--out', '/work/case'])",
+          "buf.getvalue() + ('\\nexit %d' % code)"
+        ].join("\n"));
+        timing.textContent = Math.round(performance.now() - started) + " ms in this tab";
+        out.innerHTML = colour(text);
+        showVerdict(text);
+        statusEl.textContent = "analysis finished";
+        statusEl.className = "status ready";
+      } catch (err) {
+        out.textContent = String(err && err.stack || err);
+        statusEl.textContent = "the analysis failed";
+        statusEl.className = "status failed";
+      }
+      runBtn.disabled = false;
+    }, 30);
+  });
+  var params = new URLSearchParams(location.search);
+  if (params.get("sample") && SAMPLES[params.get("sample")]) sel.value = params.get("sample");
+  var booted = boot();
+  if (params.get("run") === "1") booted.then(function () { if (!runBtn.disabled) runBtn.click(); });
+})();
+</script>
+</body>
+</html>

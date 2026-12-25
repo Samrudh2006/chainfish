@@ -30,6 +30,9 @@ PAGE = os.path.join(ROOT, "docs", "index.html")
 RESULTS = os.path.join(ROOT, "eval", "results.json")
 CUSTODY = os.path.join(ROOT, "eval", "custody.json")
 PER_CORPUS = os.path.join(ROOT, "eval", "labelled-eml-summary.json")
+DEMO = os.path.join(ROOT, "eval", "demo-run.json")
+CONSOLE = os.path.join(ROOT, "docs", "console.html")
+README = os.path.join(ROOT, "README.md")
 
 # Numbers on the page that no committed result produces because they are not
 # measurements. Each one has to say what it is.
@@ -38,6 +41,8 @@ ALLOWED = {
     "256": "SHA-256 in prose",
     "1.0": "the tool's own version, 1.0.0",
     "2026": "the year in the footer and in capture dates",
+    "365": "Office 365, the product the sample page impersonates",
+    "100": "the Tranco top 100k, the list the tool ships",
 }
 
 TOKEN = re.compile(r"(?<![\w.])[-+]?\d[\d,]*(?:\.\d+)?%?(?![\w])")
@@ -172,9 +177,67 @@ def main(argv: list[str] | None = None) -> int:
             problems.append("the page states %d of %d, which no committed result produces"
                             % pair)
 
+
+    # --- the run card, the console it links to, and the sample behind both -----------
+    with open(DEMO) as fh:
+        demo = json.load(fh)
+    cases = {c["key"]: c for c in demo["cases"]}
+    mal, quiet = cases["malicious"], cases["legit"]
+
+    card = re.search(r'<div class="panel rcard">.*?</div>\s*</div>', page, re.S)
+    if not card:
+        problems.append("the hero run card is gone from the page")
+    else:
+        shown = visible_text(card.group(0))
+        if "%s (%d/100)" % (mal["verdict"].upper(), mal["score"]) not in shown:
+            problems.append("the run card does not state %s %d/100, which is what "
+                            "eval/demo-run.json records" % (mal["verdict"].upper(), mal["score"]))
+        if "%d artefacts" % mal["artefacts"] not in shown:
+            problems.append("the run card does not state the artefact count")
+        for f in mal["findings"]:
+            if f["offset"] is not None and "@%d" % f["offset"] not in shown:
+                problems.append("the run card is missing finding %r at @%d"
+                                % (f["title"][:40], f["offset"]))
+        if mal["verify"] != "PASS" or "PASS" not in shown:
+            problems.append("the run card does not carry the verification result")
+        for t in mal["harvest_targets"]:
+            if t["action"] and t["action"] not in shown:
+                problems.append("the run card does not state where the credentials go")
+
+    # "Use now" has to land on something that runs.
+    use_now = re.search(r'<a class="btn" href="([^"]*)"[^>]*>\s*Use now', page)
+    if not use_now:
+        problems.append("the page has no Use now button")
+    elif not use_now.group(1).startswith("./console.html"):
+        problems.append("Use now points at %r, not the console" % use_now.group(1))
+    if not os.path.exists(CONSOLE):
+        problems.append("docs/console.html is missing, so Use now cannot run anything")
+    else:
+        console = open(CONSOLE, encoding="utf-8").read()
+        for rel in re.findall(r'"(chainfish/[\w./-]+)"', console):
+            if not os.path.exists(os.path.join(ROOT, rel)):
+                problems.append("the console loads %s, which the repository does not carry" % rel)
+        for sample in (mal["input"], quiet["input"]):
+            if os.path.basename(sample) not in console:
+                problems.append("the console does not offer %s" % sample)
+        if "There is no browser analyser" in page:
+            problems.append("the page still says there is no browser analyser")
+    if page.count('class="limits"') != 1:
+        problems.append("the page has %d yellow limits blocks; the rule is one"
+                        % page.count('class="limits"'))
+
+    # A README example must point at a file the repo carries, and state the run it gives.
+    readme = open(README, encoding="utf-8").read()
+    for path in set(re.findall(r"(?:samples|eval)/[\w.\-/]+\.(?:html|json|csv|eml)", readme)):
+        if not os.path.exists(os.path.join(ROOT, path)):
+            problems.append("the README points at %s, which the repo does not carry" % path)
+    if "MALICIOUS  (%d/100)" % mal["score"] not in readme:
+        problems.append("the README example does not show the %d/100 the sample actually scores"
+                        % mal["score"])
+
     # Every other number on the page must come from one of the committed files.
     values: list = []
-    for path in (RESULTS, CUSTODY, PER_CORPUS):
+    for path in (RESULTS, CUSTODY, PER_CORPUS, DEMO):
         with open(path) as fh:
             numbers_in(json.load(fh), values)
     accounted = set()

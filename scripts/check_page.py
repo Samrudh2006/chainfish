@@ -6,23 +6,83 @@ endpoint in, with and without the URL evidence. Those four counts come from
 eval/results.json; this check compares them, so the page cannot drift from the
 file it reports.
 
+It also sweeps every number on the page. A check that asks whether the right value
+appears somewhere is satisfied by that value in another row, so a wrong figure can
+sit beside a right one and pass; the sweep fails on any number the committed files
+do not produce, unless it is named in ALLOWED with its reason. The custody figures
+come from eval/custody.json and the per-corpus figures from
+eval/labelled-eml-summary.json, so those are read too.
+
 Usage:
-    python scripts/check_page.py
+    python scripts/check_page.py [--page PATH]
 """
 
 from __future__ import annotations
 
+import html
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "docs", "index.html")
 RESULTS = os.path.join(ROOT, "eval", "results.json")
+CUSTODY = os.path.join(ROOT, "eval", "custody.json")
+PER_CORPUS = os.path.join(ROOT, "eval", "labelled-eml-summary.json")
+
+# Numbers on the page that no committed result produces because they are not
+# measurements. Each one has to say what it is.
+ALLOWED = {
+    "001": "case id cf-001",
+    "256": "SHA-256 in prose",
+    "1.0": "the tool's own version, 1.0.0",
+    "2026": "the year in the footer and in capture dates",
+}
+
+TOKEN = re.compile(r"(?<![\w.])[-+]?\d[\d,]*(?:\.\d+)?%?(?![\w])")
 
 
-def main() -> int:
-    with open(PAGE, encoding="utf-8") as fh:
+def visible_text(page: str) -> str:
+    page = re.sub(r"<script\b.*?</script>", " ", page, flags=re.S | re.I)
+    page = re.sub(r"<style\b.*?</style>", " ", page, flags=re.S | re.I)
+    page = re.sub(r"<[^>]+>", " ", page)
+    return re.sub(r"\s+", " ", html.unescape(page))
+
+
+def numbers_in(obj, out: list) -> list:
+    if isinstance(obj, dict):
+        for value in obj.values():
+            numbers_in(value, out)
+    elif isinstance(obj, list):
+        for value in obj:
+            numbers_in(value, out)
+    elif isinstance(obj, (int, float)) and not isinstance(obj, bool):
+        out.append(obj)
+    return out
+
+
+def rendered(value) -> set[str]:
+    """The ways a number can honestly be written on the page."""
+    forms = set()
+    if isinstance(value, float):
+        for places in (1, 2, 3):
+            forms.add(f"{value:.{places}f}")
+            forms.add(f"{100 * value:.{places}f}")
+        if abs(value - int(value)) < 1e-9:
+            forms.add(str(int(value)))
+    else:
+        forms.add(str(value))
+        forms.add(f"{value:,}")
+    return forms
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    page_path = PAGE
+    if argv[:1] == ["--page"] and len(argv) > 1:
+        page_path = argv[1]
+    with open(page_path, encoding="utf-8") as fh:
         page = fh.read()
     with open(RESULTS) as fh:
         results = json.load(fh)
@@ -39,14 +99,111 @@ def main() -> int:
         ("legitimate pages flagged, with URL", "%d of %d" % (legit_url["chainfish_flagged"], legit_url["n"])),
     ]
 
-    problems = [name + ": the eval produces %r and the page does not show it" % rendered
-                for name, rendered in wanted if rendered not in page]
+    problems = [name + ": the eval produces %r and the page does not show it" % shown
+                for name, shown in wanted if shown not in page]
+
+    # The gain the stat block advertises is derived here, from the two counts, so a
+    # typed delta cannot drift from them: the page carried +45 while the counts give
+    # 9 of 29 and 20 of 29, a 38 point gain.
+    bare_pct = 100 * kits["chainfish_harvest_detected"] / kits["n"]
+    url_pct = 100 * kits_url["chainfish_harvest_detected"] / kits_url["n"]
+    gain = round(url_pct - bare_pct)
+    stat = re.search(r"<b>([+-]?\d+)</b><span>points of kit recall from a page URL"
+                     r"[^<]*</span>", page)
+    if not stat:
+        problems.append("the kit-recall gain is no longer stated in the stat block")
+    else:
+        if stat.group(1) != f"+{gain}":
+            problems.append("the stat block says %s points of kit recall from a page URL; "
+                            "%d of %d to %d of %d is +%d"
+                            % (stat.group(1), kits["chainfish_harvest_detected"], kits["n"],
+                               kits_url["chainfish_harvest_detected"], kits_url["n"], gain))
+        for pct in (f"{bare_pct:.1f}%", f"{url_pct:.1f}%"):
+            if pct not in stat.group(0):
+                problems.append("the stat block does not state %s beside the gain" % pct)
+
+    # The three custody stat cells, each derived from the file it reports and checked
+    # beside its own label: a token sweep cannot tell a wrong count from a right one
+    # when the wrong value happens to be a number another file produces.
+    with open(CUSTODY) as fh:
+        custody = json.load(fh)
+    with open(PER_CORPUS) as fh:
+        per_corpus = json.load(fh)
+    stat_cells = [
+        ("cases verify end to end", "%d/%d" % (custody["verify_pass"], custody["samples"])),
+        ("excerpts re-derived from bytes",
+         "%d/%d" % (custody["evidence_items_total"], custody["evidence_items_total"])),
+        ("ham messages flagged", "%d/%d" % (per_corpus["ham"]["flagged"], per_corpus["ham"]["n"])),
+    ]
+    for label, value in stat_cells:
+        cell = re.search(r"<b>([^<]*)</b><span>" + re.escape(label), page)
+        if not cell:
+            problems.append("the stat cell %r is gone from the page" % label)
+        elif cell.group(1) != value:
+            problems.append("the stat cell %r says %s, the committed file gives %s"
+                            % (label, cell.group(1), value))
+    for label, value in (("cases verify end to end",
+                          "%d of %d" % (custody["verify_pass"], custody["samples"])),
+                         ("excerpts re-derived from bytes",
+                          "%d of %d" % (custody["evidence_items_total"],
+                                        custody["evidence_items_total"]))):
+        if value not in page:
+            problems.append("the page does not state %r (%s)" % (value, label))
+
+    # Every "X of Y" on the page must be a pair the committed files actually produce.
+    # Checking that the right pair appears somewhere is not enough: a page can state
+    # 20 of 21 in one sentence and 20 of 20 in another and pass that.
+    pairs = {
+        (kits["chainfish_harvest_detected"], kits["n"]),
+        (kits_url["chainfish_harvest_detected"], kits_url["n"]),
+        (legit["chainfish_flagged"], legit["n"]),
+        (legit_url["chainfish_flagged"], legit_url["n"]),
+        (custody["verify_pass"], custody["samples"]),
+        (custody["evidence_items_total"], custody["evidence_items_total"]),
+        (per_corpus["phishing"]["with_url"], per_corpus["phishing"]["n"]),
+        (per_corpus["phishing"]["with_originating_ip"], per_corpus["phishing"]["n"]),
+        (per_corpus["phishing"]["with_landing_candidate"], per_corpus["phishing"]["n"]),
+        (per_corpus["ham"]["flagged"], per_corpus["ham"]["n"]),
+        (per_corpus["ham"]["verify_ok"], per_corpus["ham"]["n"]),
+    }
+    for found in re.finditer(r"(\d[\d,]*) of (\d[\d,]*)", visible_text(page)):
+        pair = (int(found.group(1).replace(",", "")), int(found.group(2).replace(",", "")))
+        if pair not in pairs:
+            problems.append("the page states %d of %d, which no committed result produces"
+                            % pair)
+
+    # Every other number on the page must come from one of the committed files.
+    values: list = []
+    for path in (RESULTS, CUSTODY, PER_CORPUS):
+        with open(path) as fh:
+            numbers_in(json.load(fh), values)
+    accounted = set()
+    for value in values:
+        accounted |= rendered(value)
+    accounted = {value.replace(",", "").rstrip("%") for value in accounted}
+    # The gain and its two rates are derived above and checked beside their own label,
+    # so the sweep counts them as accounted here.
+    accounted |= {f"+{gain}", f"{bare_pct:.1f}", f"{url_pct:.1f}"}
+    allowed = {key.replace(",", "").rstrip("%") for key in ALLOWED}
+    unaccounted = {}
+    for match in TOKEN.finditer(visible_text(page)):
+        raw = match.group(0)
+        key = raw.replace(",", "").rstrip("%")
+        if key in accounted or key in allowed:
+            continue
+        unaccounted.setdefault(raw, 0)
+        unaccounted[raw] += 1
+    for raw, count in sorted(unaccounted.items()):
+        problems.append("the page states %r (%d time%s) and no committed result produces it; "
+                        "derive it or add it to ALLOWED with its reason"
+                        % (raw, count, "" if count == 1 else "s"))
 
     if problems:
         for problem in problems:
             print("page check: " + problem, file=sys.stderr)
         return 1
-    print("page numbers match the committed eval (%d checks)" % len(wanted))
+    print("page numbers match the committed eval (%d checks)"
+          % (len(wanted) + 3 + len(accounted)))
     return 0
 
 

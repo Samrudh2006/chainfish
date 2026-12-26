@@ -9,7 +9,7 @@ description = "Phishing kit analyzer with chain of custody: every artefact hashe
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
-authors = [{ name = "Samrudh Dwivedula" }]
+authors = [{ name = "Venkata Satya Samrudh Dwivedula", email = "samrudhdwivedula12@gmail.com" }]
 keywords = ["security", "phishing", "dfir", "osint", "evidence", "chain-of-custody", "soc"]
 classifiers = [
   "Programming Language :: Python :: 3",

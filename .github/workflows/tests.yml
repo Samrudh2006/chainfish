@@ -65,6 +65,7 @@ jobs:
         run: |
           python scripts/check_commit_identity.py
           python scripts/check_cited_sources.py
+          python scripts/check_assets.py
       - name: the README test count matches the suite
         run: python3 scripts/check_test_count.py
       - name: the README corpus counts match the manifest

@@ -9,6 +9,7 @@ code{background:#eef2f8;padding:1px 5px;border-radius:4px;font-size:13px}a{color
 <p class="small">Every claim on the front page, with the sample it came from and the command that produced it. If a number here has no method beside it, treat it as a bug and open an issue.</p>
 
 <h2>1. "Every artefact is hashed at capture"</h2>
+<p class="small">The hash-chain scheme is the same one dastavej uses: dastavej is the general-purpose evidence packer, and chainfish applies it to a kit at capture.</p>
 <table><tr><th>Claim</th><th>Method</th><th>Result</th></tr>
 <tr><td>Artefacts hash to their recorded SHA-256</td><td><code>chainfish verify</code> recomputes SHA-256 over every stored object and compares with <code>manifest.json</code></td><td>20 of 20 cases</td></tr>
 <tr><td>The manifest cannot be swapped</td><td>the manifest hash is written into the ledger as a seal entry; <code>verify</code> recomputes it</td><td>20 of 20 cases</td></tr>

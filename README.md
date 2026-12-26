@@ -138,7 +138,7 @@ Giving the analyser a host is worth **38 points of recall for one extra false po
 
 Baselines on the same files: a password-input grep flags 29/29 kits and 41/41 login pages, which is a detector with no information in it; `phishkit-analyzer` flags 12/29 kits and 9/41 login pages.
 
-**On bare files our separation is poor and not better than the baselines at the useful operating point.** With `--page-url` it is not: 69.0% of kits against 24.4% of real login pages. The claim this tool makes is the chain of custody; the detection claim is the one in the table above, with its sample and its caveat attached.
+**On bare files our separation is poor and not better than the baselines at the useful operating point.** With `--page-url` it is not: 69.0% of kits against 24.4% of real login pages. The differentiator is the kit analysis - what the page does, at byte level - which no free tool in this category does. The hash-chain scheme is the same one dastavej uses: dastavej is the general-purpose evidence packer, and chainfish applies it to a kit at capture. The detection claim is the one in the table above, with its sample and its caveat attached.
 
 ## Honest limits
 

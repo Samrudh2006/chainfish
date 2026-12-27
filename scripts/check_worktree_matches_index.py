@@ -23,12 +23,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def index_entries():
-    out = subprocess.run(["git", "-C", ROOT, "ls-files", "-s", "-z"],
-                         capture_output=True, text=True)
+    out = subprocess.run(["git", "-C", ROOT, "ls-files", "-s", "-z"], capture_output=True)
     if out.returncode != 0:
-        raise SystemExit("worktree: git ls-files failed: %s" % out.stderr.strip())
+        raise SystemExit("worktree: git ls-files failed: %s" % out.stderr.decode("utf-8", "replace").strip())
     entries = {}
-    for record in out.stdout.split("\0"):
+    for record in out.stdout.decode("utf-8", "replace").split("\0"):
         if not record:
             continue
         meta, path = record.split("\t", 1)
@@ -43,22 +42,31 @@ def disk_hashes(paths):
     """Blob hashes computed from the bytes on disk, one git process for the batch."""
     if not paths:
         return {}
-    payload = "\n".join(paths) + "\n"
+    # Bytes on stdin, not text: a text-mode pipe translates "\n" to "\r\n" on Windows,
+    # and git then looks for "README.md\r" and fails. The same translation would corrupt
+    # the status parsing below, so both sides are handled as bytes.
+    payload = ("\n".join(paths) + "\n").encode("utf-8")
     out = subprocess.run(["git", "-C", ROOT, "hash-object", "--stdin-paths"],
-                         input=payload, capture_output=True, text=True)
+                         input=payload, capture_output=True)
     if out.returncode != 0:
-        raise SystemExit("worktree: git hash-object failed: %s" % out.stderr.strip())
-    return dict(zip(paths, out.stdout.split()))
+        raise SystemExit("worktree: git hash-object failed: %s" % out.stderr.decode("utf-8", "replace").strip())
+    hashes = out.stdout.decode("utf-8", "replace").split()
+    if len(hashes) != len(paths):
+        # On Windows a text-mode pipe turned "README.md\n" into "README.md\r\n" and git
+        # answered with no hashes at all, which made every tracked file look changed. A
+        # short answer is a broken question, not a verdict.
+        raise SystemExit("worktree: git hash-object answered %d hashes for %d paths"
+                         % (len(hashes), len(paths)))
+    return dict(zip(paths, hashes))
 
 
 def git_calls_modified():
     """Paths git itself reports as changed, computed from its stat cache."""
-    out = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "-z"],
-                         capture_output=True, text=True)
+    out = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "-z"], capture_output=True)
     if out.returncode != 0:
-        raise SystemExit("worktree: git status failed: %s" % out.stderr.strip())
+        raise SystemExit("worktree: git status failed: %s" % out.stderr.decode("utf-8", "replace").strip())
     paths = set()
-    for record in out.stdout.split("\0"):
+    for record in out.stdout.decode("utf-8", "replace").split("\0"):
         if len(record) > 3:
             paths.add(record[3:])
     return paths

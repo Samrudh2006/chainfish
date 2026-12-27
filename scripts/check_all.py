@@ -109,7 +109,8 @@ def run_all(verbose: bool = True) -> int:
             print("     " + line, file=sys.stderr)
     elif verbose:
         ran = re.search(r"Ran (\d+) test", tests.stderr or "")
-        print("ok   the test suite  %s tests" % (ran.group(1) if ran else ""))
+        print("ok   the test suite  %s tests (unittest, the runner CI uses)"
+              % (ran.group(1) if ran else "?"))
     after = _tree_state()
     if after != before:
         changed = sorted({line[3:] for line in after.splitlines()} -

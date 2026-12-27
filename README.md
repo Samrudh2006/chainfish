@@ -209,7 +209,7 @@ Giving the analyser a host is worth **38 points of recall for one extra false po
 | 40 (default "suspicious") | 9/29 (31.0%) | 9/41 (22.0%) |
 | 55 | 2/29 (6.9%) | 0/41 (0.0%) |
 
-Baselines on the same files: a password-input grep flags 29/29 kits and 41/41 login pages, which is a detector with no information in it; `phishkit-analyzer` flags 12/29 kits and 9/41 login pages.
+Baselines on the same files: a password-input grep flags 29/29 kits and 41/41 login pages, which is a detector with no information in it; `phishkit-analyzer` flags 12/29 kits and 9/41 login pages (`eval/baselines.json`, which keeps that run because the current `eval/results.json` recorded a phishkit error for every file instead).
 
 **On bare files our separation is poor and not better than the baselines at the useful operating point.** With `--page-url` it is not: 69.0% of kits against 24.4% of real login pages. The differentiator is the kit analysis - what the page does, at byte level - which no free tool in this category does. The hash-chain scheme is the same one dastavej uses: dastavej is the general-purpose evidence packer, and chainfish applies it to a kit at capture. The detection claim is the one in the table above, with its sample and its caveat attached.
 
@@ -236,7 +236,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 40 tests
+python3 -m unittest discover -s tests -v   # 44 tests
 ```
 
 ## Licence

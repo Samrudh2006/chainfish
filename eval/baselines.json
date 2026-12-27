@@ -1,0 +1,19 @@
+{
+  "note": "The two baselines the detection table compares against, kept as their own record because the current eval/results.json cannot carry them: in that run phishkit-analyzer was not installed (phishkit_errors 29 and 41), so it recorded 0 flagged rather than a number. The figures below are the ones the first full run produced, at commit 65f969a, generated 2026-12-24T07:27:28Z.",
+  "password_grep": {
+    "kits_flagged": 29,
+    "kits_n": 29,
+    "legit_flagged": 41,
+    "legit_n": 41,
+    "method": "grep for a password input over the same bytes; a detector with no information in it",
+    "source": "eval/results.json password_grep, current run"
+  },
+  "phishkit_analyzer": {
+    "kits_flagged": 12,
+    "kits_n": 29,
+    "legit_flagged": 9,
+    "legit_n": 41,
+    "method": "phishkit-analyzer run over the same files in the same process",
+    "source": "eval/results.json as generated 2026-12-24T07:27:28Z (commit 65f969a)"
+  }
+}

@@ -34,7 +34,7 @@ code{background:#eef2f8;padding:1px 5px;border-radius:4px;font-size:13px}a{color
 <p class="small">The anchor is written at capture to a file outside the pack, one line per case, and that file is itself a hash chain. Method: <code>eval/anchor.py</code>, over the pages committed in <code>samples/</code>. What it cannot do: an attacker who controls the anchor file too is out of scope, and the README says so.</p>
 
 <h2>4. Detection numbers</h2>
-<p>Sample: 29 real phishing kit pages from the APWG eCrime 2022 leaky-kits release (one page per kit, kept only when the page has a password input), and 41 real login pages fetched once each from the Tranco top 800. Script: <code>eval/run.py</code>. Baselines were run on the same bytes in the same process.</p>
+<p>Sample: 29 real phishing kit pages from the APWG eCrime 2022 leaky-kits release (one page per kit, kept only when the page has a password input), and 41 real login pages fetched once each from the Tranco top 800. Script: <code>eval/run.py</code>. Baselines were run on the same bytes in the same process, and are recorded in <code>eval/baselines.json</code>: the phishkit-analyzer figure comes from the generation where that tool was installed, because the current <code>eval/results.json</code> records <code>phishkit_errors</code> for every file instead and cannot carry it.</p>
 <div class="tscroll"><table><tr><th>Tool</th><th>Kits flagged</th><th>Legit pages flagged</th></tr>
 <tr><td>password-input grep</td><td>29/29</td><td>41/41</td></tr>
 <tr><td>phishkit-analyzer</td><td>12/29</td><td>9/41</td></tr>

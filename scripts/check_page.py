@@ -32,6 +32,10 @@ CUSTODY = os.path.join(ROOT, "eval", "custody.json")
 PER_CORPUS = os.path.join(ROOT, "eval", "labelled-eml-summary.json")
 DEMO = os.path.join(ROOT, "eval", "demo-run.json")
 ANCHOR = os.path.join(ROOT, "eval", "anchor.json")
+THRESHOLDS = os.path.join(ROOT, "eval", "thresholds.json")
+CONSOLE_INPUTS = os.path.join(ROOT, "eval", "console-inputs.json")
+BASELINES = os.path.join(ROOT, "eval", "baselines.json")
+FACTS = os.path.join(ROOT, "docs", "facts.html")
 CONSOLE = os.path.join(ROOT, "docs", "console.html")
 README = os.path.join(ROOT, "README.md")
 
@@ -83,11 +87,140 @@ def rendered(value) -> set[str]:
     return forms
 
 
+
+# The facts page states a number for every claim. These are the figures on it that
+# are not measurements: headings, the year, and the two numbers in the note about
+# speed, which is a statement about what was not measured rather than a result.
+ALLOWED_FACTS = {
+    "1": "section heading",
+    "2": "section heading",
+    "3": "section heading",
+    "4": "section heading and 4b",
+    "5": "section heading",
+    "2026": "the year in the capture dates",
+    "256": "SHA-256, the algorithm named in prose",
+    "2022": "the APWG eCrime 2022 release the kit corpus comes from",
+    "800": "the Tranco top 800 the login pages were fetched from",
+    "10.6": "the speed note: 70 files in 10.6 seconds, stated as not measured at scale",
+    "70": "the speed note: the sample it timed",
+}
+
+
+def known_pairs() -> set:
+    """Every (count, total) pair the committed measurement files actually contain."""
+    pairs = set()
+    with open(RESULTS) as fh:
+        results = json.load(fh)
+    with open(CUSTODY) as fh:
+        custody = json.load(fh)
+    with open(PER_CORPUS) as fh:
+        per_corpus = json.load(fh)
+    with open(ANCHOR) as fh:
+        anchored = json.load(fh)
+    with open(THRESHOLDS) as fh:
+        thresholds = json.load(fh)
+    with open(BASELINES) as fh:
+        baselines = json.load(fh)
+    for key in ("kits", "kits_with_url"):
+        pairs.add((results[key]["chainfish_harvest_detected"], results[key]["n"]))
+    for key in ("legit", "legit_with_url"):
+        pairs.add((results[key]["chainfish_flagged"], results[key]["n"]))
+    for key in ("kits", "legit"):
+        for name in ("password_grep", "phishkit"):
+            value = results[key].get(name)
+            if isinstance(value, list) and len(value) == 2:
+                pairs.add((int(value[0]), results[key]["n"]))
+    pairs.add((custody["verify_pass"], custody["samples"]))
+    pairs.add((custody["evidence_items_total"], custody["evidence_items_total"]))
+    for count in custody["tamper_caught"].values():
+        pairs.add((count, custody["samples"]))
+    for key in ("anchored_at_capture_pass", "resealed_pack_passes_chain_alone",
+                "resealed_pack_caught_by_anchor", "anchor_entry_removed_caught",
+                "anchor_entry_edited_caught"):
+        pairs.add((anchored[key], anchored["samples"]))
+    for key in ("with_url", "with_originating_ip", "with_landing_candidate"):
+        pairs.add((per_corpus["phishing"][key], per_corpus["phishing"]["n"]))
+    pairs.add((per_corpus["ham"]["flagged"], per_corpus["ham"]["n"]))
+    pairs.add((per_corpus["ham"]["verify_ok"], per_corpus["ham"]["n"]))
+    for name in ("password_grep", "phishkit_analyzer"):
+        entry = baselines[name]
+        pairs.add((entry["kits_flagged"], entry["kits_n"]))
+        pairs.add((entry["legit_flagged"], entry["legit_n"]))
+    for row in thresholds["rows"]:
+        pairs.add((row["kits_flagged"], row["kits_n"]))
+        pairs.add((row["legit_flagged"], row["legit_n"]))
+    return pairs
+
+
+def check_facts(path: str) -> list:
+    """The facts page claims a number for every row. Check each one against the file."""
+    problems = []
+    with open(path, encoding="utf-8") as fh:
+        text = visible_text(fh.read())
+    pairs = known_pairs()
+    rates = set()
+    for count, total in pairs:
+        if total:
+            rates.add(round(100 * count / total, 1))
+    gaps = {abs(round(a - b)) for a in rates for b in rates}
+
+    for found in re.finditer(r"(\d[\d,]*) of (\d[\d,]*)", text):
+        pair = (int(found.group(1).replace(",", "")), int(found.group(2).replace(",", "")))
+        if pair not in pairs:
+            problems.append("facts: states %d of %d, which no committed result produces" % pair)
+    for found in re.finditer(r"(?<![\d./])(\d[\d,]*)/(\d[\d,]*)", text):
+        pair = (int(found.group(1).replace(",", "")), int(found.group(2).replace(",", "")))
+        if pair not in pairs:
+            problems.append("facts: states %d/%d, which no committed result produces" % pair)
+    # A rate written beside its own count has to be that count's rate. Checking only
+    # that some pair produces the percentage is not enough: with this many pairs, most
+    # wrong percentages are also some other pair's rate.
+    for found in re.finditer(r"(\d[\d,]*)/(\d[\d,]*)\s*\(\s*([\d.]+)%\s*\)", text):
+        count = int(found.group(1).replace(",", ""))
+        total = int(found.group(2).replace(",", ""))
+        if not total:
+            continue
+        expected = round(100 * count / total, 1)
+        if abs(expected - float(found.group(3))) > 0.05:
+            problems.append("facts: %d/%d is %.1f%%, and the page says %s%%"
+                            % (count, total, expected, found.group(3)))
+    for found in re.finditer(r"([\d.]+)%", text):
+        if round(float(found.group(1)), 1) not in rates:
+            problems.append("facts: states %s%%, which no committed count produces" % found.group(1))
+    for found in re.finditer(r"\+(\d+) points", text):
+        if int(found.group(1)) not in gaps:
+            problems.append("facts: states +%s points, which no pair of committed rates produces"
+                            % found.group(1))
+
+    values = []
+    for measurement in (RESULTS, CUSTODY, PER_CORPUS, DEMO, ANCHOR, THRESHOLDS, CONSOLE_INPUTS, BASELINES):
+        with open(measurement) as fh:
+            numbers_in(json.load(fh), values)
+    accounted = set()
+    for value in values:
+        accounted |= rendered(value)
+    accounted = {value.replace(",", "").rstrip("%") for value in accounted}
+    accounted |= {"%.1f" % rate for rate in rates}
+    accounted |= {"+%d" % gap for gap in gaps}
+    allowed = {key.replace(",", "").rstrip("%") for key in ALLOWED_FACTS}
+    for match in TOKEN.finditer(text):
+        raw = match.group(0)
+        key = raw.replace(",", "").rstrip("%")
+        if key in accounted or key in allowed:
+            continue
+        problems.append("facts: states %r and no committed result produces it; derive it or "
+                        "add it to ALLOWED_FACTS with its reason" % raw)
+    return problems
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     page_path = PAGE
+    facts_path = FACTS
     if argv[:1] == ["--page"] and len(argv) > 1:
         page_path = argv[1]
+    if argv[:1] == ["--facts"] and len(argv) > 1:
+        facts_path = argv[1]
     with open(page_path, encoding="utf-8") as fh:
         page = fh.read()
     with open(RESULTS) as fh:
@@ -268,11 +401,13 @@ def main(argv: list[str] | None = None) -> int:
                         "derive it or add it to ALLOWED with its reason"
                         % (raw, count, "" if count == 1 else "s"))
 
+    problems += check_facts(facts_path)
+
     if problems:
         for problem in problems:
             print("page check: " + problem, file=sys.stderr)
         return 1
-    print("page numbers match the committed eval (%d checks)"
+    print("page and facts numbers match the committed eval (%d checks)"
           % (len(wanted) + 3 + len(accounted)))
     return 0
 

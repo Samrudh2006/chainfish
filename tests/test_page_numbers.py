@@ -97,5 +97,47 @@ class PageNumberTests(unittest.TestCase):
         self.assertIn("the repo does not carry", result.stdout + result.stderr)
 
 
+    # -- the facts page -------------------------------------------------------
+    # docs/facts.html states a number for every claim on the landing page. It had
+    # no guard at all until now, so the one page whose job is "show the method
+    # beside the figure" was the page where a figure could drift unnoticed.
+    def facts_guard(self, facts_text):
+        handle = tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8")
+        with handle:
+            handle.write(facts_text)
+        try:
+            return subprocess.run(
+                [sys.executable, os.path.join(self.root, "scripts", "check_page.py"),
+                 "--facts", handle.name],
+                cwd=self.root, capture_output=True, text=True)
+        finally:
+            os.unlink(handle.name)
+
+    def facts_text(self):
+        with open(os.path.join(self.root, "docs", "facts.html"), encoding="utf-8") as fh:
+            return fh.read()
+
+    def assert_facts_fails(self, broken, expected):
+        original = self.facts_text()
+        self.assertNotEqual(broken, original, "the break changed nothing: the check is untested")
+        result = self.facts_guard(broken)
+        self.assertNotEqual(result.returncode, 0, "a broken facts page passed: " + expected)
+        self.assertIn(expected, result.stdout + result.stderr)
+
+    def test_the_facts_page_numbers_match_the_committed_eval(self):
+        result = self.facts_guard(self.facts_text())
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_the_facts_guard_fails_on_a_pair_no_result_produces(self):
+        self.assert_facts_fails(self.facts_text().replace("20 of 20", "20 of 21", 1),
+                                "20 of 21")
+
+    def test_the_facts_guard_fails_on_a_count_no_result_produces(self):
+        self.assert_facts_fails(self.facts_text().replace("41/41", "40/41", 1), "40/41")
+
+    def test_the_facts_guard_fails_on_a_rate_no_result_produces(self):
+        self.assert_facts_fails(self.facts_text().replace("69.0%", "69.1%", 1), "69.1%")
+
+
 if __name__ == "__main__":
     unittest.main()

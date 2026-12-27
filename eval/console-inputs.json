@@ -66,5 +66,17 @@
     "bytes": 7614,
     "files": 7,
     "verified_after_download_with_cli": "PASS - 1 of 1 artefacts, ledger chain intact across 4 entries, sealed manifest matched, 5 of 5 evidence excerpts re-derived"
+  },
+  "host_comparison": {
+    "input": "the windows-1252 test page, the same bytes run twice in one click",
+    "with_page_url": {
+      "verdict": "MALICIOUS",
+      "score": 81
+    },
+    "without_page_url": {
+      "verdict": "WEAK-SIGNAL",
+      "score": 22
+    },
+    "note": "the console shows the pair whenever the visitor supplies a host: the host is the fact that decides impersonation, and this makes that visible on the visitor's own file"
   }
 }

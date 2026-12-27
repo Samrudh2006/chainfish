@@ -41,6 +41,10 @@ the hop count with the originating IP, and the SPF/DKIM/DMARC verdicts the recei
 not recomputed. On that real sample: From `atendimento.com.br` while bounces go to a bare Ubuntu host, DKIM none,
 5 hops from 137.184.34.4.
 
+With a page URL supplied, the console runs the same bytes a second time without it and shows the pair - the
+host is the fact that decides impersonation, so the claim becomes something the visitor can see on their own
+file. On the windows-1252 test page: 81/100 MALICIOUS with the host, 22/100 WEAK-SIGNAL without it.
+
 The case is not thrown away either: the console zips the directory it wrote in the tab and offers it as a
 download. Downloading that pack and running `chainfish verify` on it outside the browser gives 1 of 1 artefacts,
 a 4-entry ledger chain, the sealed manifest and 5 of 5 evidence excerpts re-derived - the pack the browser wrote is

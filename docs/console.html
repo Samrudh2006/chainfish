@@ -39,6 +39,7 @@
   .own textarea{width:100%;margin-top:10px;font:12.5px/1.5 var(--mono);padding:10px 12px;border-radius:6px;border:1px solid var(--rule2);background:#fff;resize:vertical}
   @media(max-width:560px){.own .row button{width:100%}}
   .dl{margin:0 0 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+  .cmp{margin:0 0 14px;font:500 13.5px var(--mono);color:var(--soft)}
   #dllink{display:inline-block;padding:9px 14px;border:1px solid var(--rule2);border-radius:6px;background:var(--panel);
     color:var(--fg);text-decoration:none;font-weight:600}
   #dllink[href=""]{opacity:.5;pointer-events:none}
@@ -101,6 +102,7 @@
     </div>
   </div>
   <div class="verdict" id="verdict"></div>
+  <p class="cmp" id="cmp" hidden></p>
   <p class="dl" id="dl" hidden><a id="dllink" download href="">Download the case pack (.zip)</a><span class="hint" id="dlhint"></span></p>
   <div class="term">
     <div class="bar"><span id="cmd">python3 -m chainfish analyze samples/office365-demo.html</span><span class="spacer" id="timing"></span></div>
@@ -231,6 +233,7 @@
   var ownUrl = document.getElementById("ownurl"), ownBtn = document.getElementById("runown");
   var ownHint = document.getElementById("ownhint");
   var dl = document.getElementById("dl"), dlLink = document.getElementById("dllink"), dlHint = document.getElementById("dlhint");
+  var cmp = document.getElementById("cmp");
 
   // The console writes a real case directory in the tab. Zipping it and handing it
   // over is the point of the tool: the evidence goes with the verdict. zipfile is
@@ -301,6 +304,7 @@
       out.textContent = "";
       verdictEl.className = "verdict";
       dl.hidden = true;
+      cmp.hidden = true;
       var started = performance.now();
       setTimeout(function () {
         try {
@@ -327,6 +331,29 @@
           statusEl.textContent = "analysis finished";
           statusEl.className = "status ready";
           offerCase("/work/case-own");
+          // The tool's structural claim is that a host is what decides impersonation.
+          // With a URL in hand, run the same bytes again without it and show the pair:
+          // the claim becomes something the visitor can see on their own file.
+          cmp.hidden = true;
+          if (url) {
+            pyodide.globals.set("own_path2", ownPath);
+            var bare = pyodide.runPython([
+              "import io, contextlib, shutil",
+              "shutil.rmtree('/work/case-bare', ignore_errors=True)",
+              "from chainfish import cli",
+              "buf2 = io.StringIO()",
+              "with contextlib.redirect_stdout(buf2), contextlib.redirect_stderr(buf2):",
+              "    code2 = cli.main(['analyze', own_path2, '--out', '/work/case-bare'])",
+              "buf2.getvalue()"
+            ].join("\n"));
+            var withUrl = String(result).match(/^verdict\s+([A-Z-]+)\s+\((\d+)\/100\)/m);
+            var without = String(bare).match(/^verdict\s+([A-Z-]+)\s+\((\d+)\/100\)/m);
+            if (withUrl && without) {
+              cmp.textContent = "with the host: " + withUrl[1] + " " + withUrl[2] + "/100" +
+                "  \u00b7  same bytes without it: " + without[1] + " " + without[2] + "/100";
+              cmp.hidden = false;
+            }
+          }
         } catch (err) {
           out.textContent = String(err && err.stack || err);
           statusEl.textContent = "the analysis failed";

@@ -1,0 +1,40 @@
+{
+  "method": "headless Chrome (Playwright) against docs/console.html?engine=<local checkout>, Pyodide 0.26.4; one click of 'Analyse this page' or 'Run the analysis' per row, engine loaded from the repository at run time",
+  "captured": "2026-12-27",
+  "runs": [
+    {
+      "input": "samples/office365-demo.html",
+      "via": "paste box",
+      "page_url": "https://login-office365.example/",
+      "sha256": "0910a14672d68cf395417978d21ea1ddd3b6e8fb8bf25a2ac9c30f7f2b5c689b",
+      "bytes": 855,
+      "verdict": "MALICIOUS",
+      "score": 81,
+      "findings": 5,
+      "ms": 560
+    },
+    {
+      "input": "samples/legit-login-demo.html",
+      "via": "paste box",
+      "page_url": "https://github.com/login",
+      "sha256": "884043fd095970fe00a47f29d6522b3da9b14a3915146ed3486768e54d8f0c8e",
+      "bytes": 453,
+      "verdict": "NO-SIGNAL",
+      "score": 8,
+      "findings": 3,
+      "ms": 60
+    },
+    {
+      "input": "https://github.com/login - a saved copy the repository does not carry",
+      "via": "file input",
+      "page_url": "https://github.com/login",
+      "sha256": "41f5842483a8cff113857a78ce9c1183fdea481d73c1fabe76a166b00c408dd0",
+      "bytes": 45913,
+      "verdict": "WEAK-SIGNAL",
+      "score": 20,
+      "findings": 6,
+      "ms": 677
+    }
+  ],
+  "distinct": "3 of 3 rows differ in score; the file-input row's SHA-256 equals sha256sum of the same file on disk, so the verdict is a function of the bytes the visitor supplied"
+}

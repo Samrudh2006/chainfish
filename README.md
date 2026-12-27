@@ -15,7 +15,23 @@ Measured: **87 of 87** excerpts re-derived from the stored bytes across 20 cases
 
 ### Try it now
 
-**<https://samrudh2006.github.io/chainfish/>** - the analyser runs in the tab on the bundled case: run it, read the findings, and read the ledger that says the report has not been touched since it was written. No install, no account, no key.
+**<https://samrudh2006.github.io/chainfish/>** - the analyser runs in the tab on the bundled case, and on your own: choose a saved page or paste its source, and the verdict, the findings and the input's SHA-256 are computed from those bytes. No install, no account, no key.
+
+### Your own page, in the tab
+
+The console takes a file you choose or source you paste, runs the same package on it, and prints the SHA-256 of
+the bytes it read - so the score you see is a function of your input, not of a stored result. Three runs, recorded
+in `eval/console-inputs.json` and captured in a headless browser against the published console:
+
+| Input | SHA-256 (first 12) | Verdict | Findings |
+|---|---|---|---|
+| `samples/office365-demo.html`, a fake login posting off-domain | `0910a14672d6` | MALICIOUS 81/100 | 5 |
+| `samples/legit-login-demo.html`, a real GitHub login | `884043fd0959` | NO-SIGNAL 8/100 | 3 |
+| `github.com/login` fetched fresh and picked through the file input | `41f5842483a8` | WEAK-SIGNAL 20/100 | 6 |
+
+The third row is the one that matters: it is a page this repository does not carry, its SHA-256 matched
+`sha256sum` of the same file on disk, and the score came from those bytes. A real login page lands at weak-signal
+on page hygiene alone, which is the cost Decision 6 accepted rather than calling every password form malicious.
 
 ### Screenshots
 

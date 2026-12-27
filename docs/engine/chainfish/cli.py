@@ -26,13 +26,26 @@ BANNER = "chainfish %s  ·  phishing kit analysis with chain of custody" % __ver
 
 
 def _new_case_root(base: Optional[str]) -> str:
+    """A case directory nobody else is using.
+
+    The name was a whole-second timestamp and the directory was created with
+    exist_ok, so two analyses started in the same second shared one directory:
+    the second appended its ledger entries to the first pack and the mixed pack
+    failed its own verification. Analysis is fast enough that a batch of pages
+    hits that every time. The name now has to be created, not found.
+    """
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     if base:
         os.makedirs(base, exist_ok=True)
         return base
-    root = os.path.join(os.getcwd(), "case-" + stamp)
-    os.makedirs(root, exist_ok=True)
-    return root
+    for n in range(1, 1000):
+        root = os.path.join(os.getcwd(), "case-" + stamp + ("" if n == 1 else "-%d" % n))
+        try:
+            os.makedirs(root, exist_ok=False)
+            return root
+        except FileExistsError:
+            continue
+    raise SystemExit("cannot create a case directory under %s: 999 names for this second are taken" % os.getcwd())
 
 
 def _print_summary(payload: Dict[str, object], case_root: str) -> None:
@@ -58,7 +71,7 @@ def _print_summary(payload: Dict[str, object], case_root: str) -> None:
         for t in res["harvest_targets"]:
             print("  form %d  %-6s -> %-58s %s" % (
                 t["form_index"], t["method"].upper(), (t["action_resolved"] or "(same page)")[:58],
-                "cross-domain" if t["cross_origin"] else t["transport"]))
+                "cross-domain" if t["cross_origin"] else ("to a named host, page address unknown" if t.get("origin_unknown") else t["transport"])))
     if res["indicators"] and any(res["indicators"].get(k) for k in res["indicators"]):
         print("")
         print("Indicators")
@@ -162,8 +175,19 @@ def cmd_analyze(args: argparse.Namespace) -> int:
         if not os.path.exists(target):
             print("no such file: %s" % target, file=sys.stderr)
             return 2
-        with open(target, "rb") as fh:
-            data = fh.read()
+        if os.path.isdir(target):
+            print("%s is a directory, not a file: pass a saved page, a saved message, or a URL with --fetch"
+                  % target, file=sys.stderr)
+            return 2
+        try:
+            with open(target, "rb") as fh:
+                data = fh.read()
+        except OSError as exc:
+            print("cannot read %s: %s" % (target, exc.strerror or exc), file=sys.stderr)
+            return 2
+        if not data:
+            print("%s is empty (0 bytes): there is nothing to analyse" % target, file=sys.stderr)
+            return 2
         art = case.add_bytes(data, source=os.path.abspath(target), method="read from disk", label="input document")
         source_label = os.path.abspath(target)
         page_url = args.page_url
@@ -172,7 +196,7 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     if kind == "eml":
         result = analyze.analyse_message(case, art, data)
     else:
-        text = data.decode("utf-8", "replace")
+        text, encoding = ingest.decode_text(data)
         result = analyze.analyse_document(case, art, text, page_url=page_url)
         result.input_kind = "html" if kind == "html" else "text"
     result = analyze.score_and_verdict(result)

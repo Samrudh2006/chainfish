@@ -46,13 +46,13 @@
       "threshold": 55,
       "phish_caught": 1,
       "phish_n": 40,
-      "benign_flagged": 2,
+      "benign_flagged": 3,
       "benign_n": 40
     },
     {
       "mode": "bare",
       "threshold": 70,
-      "phish_caught": 0,
+      "phish_caught": 1,
       "phish_n": 40,
       "benign_flagged": 0,
       "benign_n": 40
@@ -817,8 +817,8 @@
       "label": "phish",
       "bytes": 133972,
       "bare": {
-        "verdict": "suspicious",
-        "score": 61,
+        "verdict": "malicious",
+        "score": 73,
         "findings": 8,
         "harvest_form": true
       },
@@ -1214,7 +1214,7 @@
       "bytes": 48958,
       "bare": {
         "verdict": "suspicious",
-        "score": 45,
+        "score": 57,
         "findings": 7,
         "harvest_form": false
       },

@@ -7,6 +7,7 @@ so the tool installs anywhere Python runs and never executes what it reads.
 
 from __future__ import annotations
 
+import codecs
 import email
 import email.policy
 import re
@@ -15,6 +16,23 @@ from html.parser import HTMLParser
 from typing import Dict, List, Optional, Tuple
 
 from . import extract
+
+def decode_text(data: bytes) -> Tuple[str, str]:
+    """Bytes to text, honouring a byte-order mark and nothing else.
+
+    A kit saved out of a browser as UTF-16 used to be decoded as UTF-8 with
+    replacement characters, which turned every marker in it into noise and scored
+    the page zero. The BOM says what the file is; without one, the UTF-8 path is
+    kept, because guessing an encoding is how a detector starts seeing things.
+    """
+    if data.startswith(codecs.BOM_UTF8):
+        return data.decode("utf-8-sig", "replace"), "utf-8-sig"
+    if data.startswith(codecs.BOM_UTF16_LE) or data.startswith(codecs.BOM_UTF16_BE):
+        return data.decode("utf-16", "replace"), "utf-16"
+    if data.startswith(codecs.BOM_UTF32_LE) or data.startswith(codecs.BOM_UTF32_BE):
+        return data.decode("utf-32", "replace"), "utf-32"
+    return data.decode("utf-8", "replace"), "utf-8"
+
 
 RECEIVED_IP_RE = re.compile(r"\[?(\d{1,3}(?:\.\d{1,3}){3})\]?")
 

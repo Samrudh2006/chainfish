@@ -17,7 +17,7 @@ import json
 import os
 from typing import Dict, List, Tuple
 
-from . import deobf
+from . import deobf, ingest
 from .case import GENESIS, entry_hash, sha256_bytes, sha256_file
 
 
@@ -117,7 +117,11 @@ def verify_case(root: str) -> Tuple[bool, List[str]]:
                     ok = False
                     continue
                 with open(path, "rb") as fh:
-                    text = fh.read().decode("utf-8", "replace")
+                    # Decode the stored bytes the way the analyser decoded them. The
+                    # excerpt offsets index text, not bytes, so a UTF-16 page hashed
+                    # and re-read as UTF-8 could not reproduce its own evidence and
+                    # failed verification for being saved in a different encoding.
+                    text = ingest.decode_text(fh.read())[0]
                 layer_text = dict(deobf.layers(text)).get(str(ev.get("layer")), "")
                 offset = int(ev.get("excerpt_offset", ev.get("offset", 0)))
                 excerpt = str(ev.get("excerpt", ""))

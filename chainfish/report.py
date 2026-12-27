@@ -82,7 +82,9 @@ def write_markdown(root: str, payload: Dict[str, object]) -> str:
         for t in res["harvest_targets"]:
             lines.append("| %d | %s | %s | %s | %s | %s |" % (
                 t["form_index"], t["method"], ", ".join(t["fields"]) or "(none)",
-                t["action_resolved"] or "(same page)", "yes" if t["cross_origin"] else "no", t["transport"]))
+                t["action_resolved"] or "(same page)",
+                "yes" if t["cross_origin"] else ("unknown" if t.get("origin_unknown") else "no"),
+                t["transport"]))
         lines.append("")
     if res.get("landing_candidates"):
         lines.append("## Pages to analyse next")
@@ -231,7 +233,9 @@ def write_html(root: str, payload: Dict[str, object]) -> str:
         for t in res["harvest_targets"]:
             out.append("<tr><td>%d</td><td>%s</td><td>%s</td><td class=\"mono small\">%s</td><td>%s</td><td>%s</td></tr>" % (
                 t["form_index"], e(t["method"]), e(", ".join(t["fields"]) or "(none)"),
-                e(t["action_resolved"] or "(same page)"), "yes" if t["cross_origin"] else "no", e(t["transport"])))
+                e(t["action_resolved"] or "(same page)"),
+                "yes" if t["cross_origin"] else ("unknown" if t.get("origin_unknown") else "no"),
+                e(t["transport"])))
         out.append("</table></div>")
 
     if res.get("landing_candidates"):

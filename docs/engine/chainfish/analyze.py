@@ -89,6 +89,11 @@ class HarvestTarget:
     action_host: str
     cross_origin: bool
     transport: str
+    # True when the page's own address was not given, so "different host" cannot be
+    # answered: an action host we cannot compare to the page is not the same origin,
+    # it is an unknown one, and the difference decides whether credentials are seen
+    # leaving the page at all.
+    origin_unknown: bool = False
     evidence: Dict[str, object] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, object]:
@@ -103,6 +108,7 @@ class HarvestTarget:
             "page_host": self.page_host,
             "action_host": self.action_host,
             "cross_origin": self.cross_origin,
+            "origin_unknown": self.origin_unknown,
             "transport": self.transport,
             "evidence": self.evidence,
         }
@@ -243,6 +249,7 @@ def analyse_document(case: Case, art: Dict[str, object], text: str,
         action = _resolve(form.action, page_url, page.base)
         action_host = extract.host_of(action) if not action.startswith("mailto:") else ""
         cross = bool(action_host and host and extract.registrable(action_host) != extract.registrable(host))
+        origin_unknown = bool(action_host and not host)
         transport = _transport_for(action, form.method, text)
         interesting = form.has_password or form.has_otp or transport in {"email-client", "telegram", "discord-webhook"} or (
             form.method == "post" and extract.PHP_ENDPOINT_RE.search(action or ""))
@@ -259,6 +266,7 @@ def analyse_document(case: Case, art: Dict[str, object], text: str,
             page_host=host,
             action_host=action_host,
             cross_origin=cross,
+            origin_unknown=origin_unknown,
             transport=transport,
             evidence=_evidence(art, "raw", form.offset, text),
         )
@@ -270,6 +278,11 @@ def analyse_document(case: Case, art: Dict[str, object], text: str,
         severity = 1
         if primary.cross_origin:
             severity = 4
+        elif primary.origin_unknown and (primary.has_password or primary.has_otp):
+            # The page did not say where it was served from, so this form posting a
+            # password to a named host cannot be shown to be a same-site post. It is
+            # not as strong as a proven cross-domain post, and it is not nothing.
+            severity = 3
         elif primary.has_password and res.page.get("brands_claimed"):
             severity = 3
         elif primary.has_password and primary.transport.startswith("http-post-php"):
@@ -521,6 +534,8 @@ def _has_harvest_context(res: Result) -> bool:
     for target in res.harvest_targets:
         if target.cross_origin:
             return True
+        if target.origin_unknown and (target.has_password or target.has_otp):
+            return True
     return False
 
 
@@ -535,13 +550,21 @@ def score_and_verdict(res: Result) -> Result:
     if not _has_harvest_context(res):
         # No harvesting context: the page may still be odd, but it is not a kit.
         total = min(total, 25)
+        others = [f for f in res.findings if f.code != "no-harvest-context"]
+        why = (
+            "page-level signals were found but nothing shows credentials leaving for another party: "
+            "no brand mismatch, no cross-domain form target and no collection channel"
+            if others else
+            "nothing in this document asks for a secret or shows one leaving the page, so there is "
+            "no harvesting context to weigh: any other finding here is page hygiene that ordinary "
+            "login pages share"
+        )
         res.findings.append(Finding(
             code="no-harvest-context",
             title="No harvesting context",
             kind="technique",
             severity=0,
-            why="page-level signals were found but nothing shows credentials leaving for another party: "
-                "no brand mismatch, no cross-domain form target and no collection channel",
+            why=why,
             source="",
             evidence=[],
         ))
@@ -550,6 +573,16 @@ def score_and_verdict(res: Result) -> Result:
         if res.score >= floor:
             res.verdict, res.headline = name, headline
             break
+    # The bottom band's headline used to read "Nothing in this document looks like a
+    # phishing kit" whatever the findings were, including on a page that carried a
+    # password form and a named collection endpoint. Below the reporting bar is not
+    # the same statement as nothing found, and the headline has to say which one it is.
+    weighed = [f for f in res.findings if f.severity >= 1]
+    if res.verdict == "no-signal" and weighed:
+        res.headline = (
+            "%d signal%s recorded, together worth %d of the 15 points the weakest verdict needs: "
+            "below the bar this tool reports at, and not a clean bill."
+            % (len(weighed), "" if len(weighed) == 1 else "s", res.score))
     return res
 
 
@@ -563,6 +596,8 @@ def limits_for(res: Result, fetched: bool) -> List[str]:
         limits.append("The address and certificate are what the host presented at the moment of capture, recorded with the method that asked. A certificate that fails validation is kept and labelled as such; it is provenance, not an identity claim.")
     if not fetched:
         limits.append("Nothing was fetched over the network. If a URL was given, only the bytes on disk were analysed.")
+    if any(t.origin_unknown for t in res.harvest_targets):
+        limits.append("The page's own address was not given, so a form posting to a named host cannot be told apart from a same-site post. It is counted as leaving the page, which is the reading that does not silently clear a kit; give --page-url, or the address field in the console, to settle it.")
     if res.input_kind == "eml":
         limits.append("SPF, DKIM and DMARC verdicts are quoted from the receiving server's Authentication-Results header. They were not recomputed here.")
     return limits

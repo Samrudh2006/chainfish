@@ -29,13 +29,17 @@ in `eval/console-inputs.json` and captured in a headless browser against the pub
 | `samples/legit-login-demo.html`, a real GitHub login | `884043fd0959` | NO-SIGNAL 8/100 | 3 |
 | `github.com/login` fetched fresh and picked through the file input | `41f5842483a8` | WEAK-SIGNAL 20/100 | 6 |
 | a windows-1252 page (0xE9, not valid UTF-8), 272 bytes | `539dffdb04f7` | MALICIOUS 81/100 | 5 |
+| a real phishing message from `phishing_pot`, 15967 bytes | `35ef116a75e5` | WEAK-SIGNAL 25/100 | 3 |
 
 The third and fourth rows are the ones that matter: pages this repository does not carry, picked through the file
 input, whose SHA-256 matched `sha256sum` of the same file on disk. The file is read as bytes, not text, because a
 kit page is often windows-1252 and decoding it to a string and re-encoding would change the bytes the analyser
 hashes - and a printed hash that does not match the file is worse than no hash. A real login page lands at
 weak-signal on page hygiene alone, which is the cost Decision 6 accepted rather than calling every password form
-malicious.
+malicious. A message is analysed as a message: the sender block names the From and Return-Path domains,
+the hop count with the originating IP, and the SPF/DKIM/DMARC verdicts the receiving server recorded - quoted,
+not recomputed. On that real sample: From `atendimento.com.br` while bounces go to a bare Ubuntu host, DKIM none,
+5 hops from 137.184.34.4.
 
 The case is not thrown away either: the console zips the directory it wrote in the tab and offers it as a
 download. Downloading that pack and running `chainfish verify` on it outside the browser gives 1 of 1 artefacts,

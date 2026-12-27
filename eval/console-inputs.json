@@ -45,9 +45,21 @@
       "score": 81,
       "findings": 5,
       "ms": 577
+    },
+    {
+      "input": "a real phishing message from the public phishing_pot corpus (rf-peixoto/phishing_pot, email/sample-1.eml), picked as a file",
+      "via": "file input",
+      "page_url": null,
+      "sha256": "35ef116a75e5e46e6859b49b60a23b4ddfe5f91d1368e0fc67a16df698cb96e0",
+      "bytes": 15967,
+      "verdict": "WEAK-SIGNAL",
+      "score": 25,
+      "findings": 3,
+      "ms": 527,
+      "sender_block": "from BANCO DO BRADESCO LIVELO <banco.bradesco@atendimento.com.br>; return-path root@ubuntu-s-1vcpu-1gb-35gb-intel-sfo3-06; 5 hops, originating IP 137.184.34.4; spf=temperror dkim=none dmarc=temperror as the receiving server recorded it"
     }
   ],
-  "distinct": "three distinct scores across four inputs (81, 8, 20); every file-input row's SHA-256 equals sha256sum of that file on disk, including the windows-1252 page, so the verdict is a function of the bytes the visitor supplied and not of any decoding the browser chose",
+  "distinct": "four distinct scores across five inputs (81, 8, 20, 25); every file-input row's SHA-256 equals sha256sum of that file on disk, including the windows-1252 page, so the verdict is a function of the bytes the visitor supplied and not of any decoding the browser chose",
   "case_pack_from_the_tab": {
     "how": "windows-1252 input analysed in the tab, then 'Download the case pack' clicked in the same headless browser session",
     "file": "case-20261227T170921Z.zip",

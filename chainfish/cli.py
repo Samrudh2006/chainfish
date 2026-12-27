@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
@@ -64,6 +65,28 @@ def _print_summary(payload: Dict[str, object], case_root: str) -> None:
         for key, values in res["indicators"].items():
             if values:
                 print("  %-20s %s" % (key, ", ".join(str(v) for v in values[:6]) + ("…" if len(values) > 6 else "")))
+    sender = res.get("sender") if isinstance(res, dict) else None
+    if sender:
+        print("")
+        print("Sender infrastructure")
+        hops = sender.get("hops") or []
+        for label, value in (
+            ("from", sender.get("from") or "(none)"),
+            ("return-path", sender.get("return_path") or "(none)"),
+            ("reply-to", sender.get("reply_to") or "(none)"),
+            ("message-id domain", sender.get("message_id_domain") or "(none)"),
+            ("subject", (sender.get("subject") or "")[:58]),
+            ("received", "%d hops, originating IP %s" % (len(hops), sender.get("originating_ip") or "(none)")),
+        ):
+            print("  %-20s %s" % (label, value))
+        # Quoted, not recomputed: the receiving server's own verdicts are the claim.
+        auth = str(sender.get("authentication_results") or "")
+        verdicts = []
+        for mech in ("spf", "dkim", "dmarc"):
+            found = re.search(r"\b%s\s*=\s*([a-z]+)" % mech, auth, re.I)
+            verdicts.append("%s=%s" % (mech, found.group(1).lower() if found else "-"))
+        print("  %-20s %s" % ("authentication", " ".join(verdicts) + " - as the receiving server recorded it"))
+
     print("")
     print("Files")
     for name in ("report.html", "report.md", "report.json", "manifest.json", "ledger.jsonl", "verify.txt"):

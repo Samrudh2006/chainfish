@@ -240,9 +240,10 @@
     dlLink.removeAttribute("href");
     dlHint.textContent = "";
     try {
+      pyodide.globals.set("case_dir", dir);
       var meta = pyodide.runPython([
         "import zipfile, os, json",
-        "src = " + JSON.stringify(dir),
+        "src = case_dir",
         "out = src + '.zip'",
         "zf = zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED)",
         "count = 0",

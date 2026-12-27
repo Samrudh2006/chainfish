@@ -117,7 +117,6 @@
     <pre id="out">waiting for the engine...</pre>
   </div>
 </main>
-<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
 (function () {
   "use strict";
@@ -161,6 +160,40 @@
     if (parts.length > 1) pyodide.FS.mkdirTree("/" + parts.slice(0, -1).join("/"));
     pyodide.FS.writeFile("/" + path, text);
   }
+  // Pyodide is the one thing this page needs from outside itself. Two sources, tried
+  // in order, so a blocked or broken CDN is a slower start rather than a dead page.
+  var PYODIDE_SOURCES = [
+    { js: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js",
+      index: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" },
+    { js: "https://unpkg.com/pyodide@0.26.4/pyodide.js",
+      index: "https://unpkg.com/pyodide@0.26.4/" }
+  ];
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var tag = document.createElement("script");
+      tag.src = src;
+      tag.onload = function () { resolve(src); };
+      tag.onerror = function () { reject(new Error("cannot load " + src)); };
+      document.head.appendChild(tag);
+    });
+  }
+
+  async function bootPyodide() {
+    var lastError = null;
+    for (var i = 0; i < PYODIDE_SOURCES.length; i++) {
+      var source = PYODIDE_SOURCES[i];
+      try {
+        if (typeof loadPyodide !== "function") await loadScript(source.js);
+        return await loadPyodide({ indexURL: source.index });
+      } catch (err) {
+        lastError = err;
+        if (typeof loadPyodide === "function") break;
+      }
+    }
+    throw lastError || new Error("no Pyodide source could be loaded");
+  }
+
   async function boot() {
     // ENGINE_BASE is ./engine/ next to this page; ?engine= still points the console
     // at a checkout or at any other copy, which is how the page is tested
@@ -168,7 +201,7 @@
     var base = new URLSearchParams(location.search).get("engine") || ENGINE_BASE;
     if (base.slice(-1) !== "/") base += "/";
     try {
-      pyodide = await loadPyodide();
+      pyodide = await bootPyodide();
       pyodide.FS.mkdirTree("/chainfish");
       pyodide.FS.mkdirTree("/samples");
       pyodide.FS.mkdirTree("/work");

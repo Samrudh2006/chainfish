@@ -139,8 +139,29 @@ def _visible_numbers(page: str, limit: int = 8) -> list:
     return out
 
 
+def _visible_mask(page: str) -> str:
+    """The page with script and style bodies blanked, at the same length.
+
+    The self-test has to break a figure a reader can see. Breaking the same digits
+    where they sit in a script or an attribute changes nothing visible, so no page
+    guard could catch it and the self-test would score a guard down for a break it
+    never made.
+    """
+    def blank(match: "re.Match") -> str:
+        return " " * (match.end() - match.start())
+    masked = re.sub(r"<script\b.*?</script>", blank, page, flags=re.S | re.I)
+    masked = re.sub(r"<style\b.*?</style>", blank, masked, flags=re.S | re.I)
+    # tags too: a figure inside an attribute is markup, not something a reader sees,
+    # and the guards read visible text only
+    return re.sub(r"<[^>]*>", blank, masked)
+
+
 def _break(page: str, figure: str) -> str:
-    """Append a digit to the first place that figure is written in the markup."""
+    """Append a digit to the first place that figure is written in the visible text."""
+    for match in re.finditer(r"(?<![\w.])(\d{1,4})(?![\w])", _visible_mask(page)):
+        if match.group(1) == figure:
+            at = match.end(1)
+            return page[:at] + "9" + page[at:]
     at = page.find(">" + figure)
     insert = at + 1 + len(figure) if at != -1 else page.find(figure) + len(figure)
     return page[:insert] + "9" + page[insert:]

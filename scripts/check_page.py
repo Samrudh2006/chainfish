@@ -213,6 +213,15 @@ def check_facts(path: str) -> list:
     return problems
 
 
+
+def package_version() -> str:
+    """The version the package reports, read from the source rather than guessed."""
+    with open(os.path.join(ROOT, "chainfish", "__init__.py"), encoding="utf-8") as fh:
+        found = re.search(r'__version__\s*=\s*"([^"]+)"', fh.read())
+    return found.group(1) if found else ""
+
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     page_path = PAGE

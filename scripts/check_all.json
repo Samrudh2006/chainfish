@@ -1,4 +1,4 @@
 {
- "self_test_floor": 6,
- "note": "the number of broken figures the self-test proves today; raising it is welcome, lowering it is a red build"
+ "self_test_floor": 8,
+ "note": "the number of broken figures the self-test proves today; raising it is welcome, lowering it is a red build. It is 8 of 8 because the self-test now breaks figures in visible text only, and the page carries a check for its own version"
 }

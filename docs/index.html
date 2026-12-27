@@ -259,6 +259,10 @@ section.hero:before,section.hero:after{display:none}
 .casefile{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
 .casefile b{color:var(--accent);font-weight:500}
 html.mo-done .mo{opacity:1 !important;transform:none !important;transition:none !important}
+/* the section spine is a hairline in the left margin on a wide screen. On a phone
+   the margin is the 20px .wrap padding, so left:21px drew the line through the
+   first character of every line. Keep the hairline, move it into the gutter. */
+@media (max-width:820px){section:before{left:9px}}
 /* --- mechanisms: one technique, one consequence, one proof --- */
 #mechanisms{border-top:1px solid var(--line);padding:34px 0 6px}
 .mech-hud{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;position:sticky;top:var(--hud-top,0);z-index:15;
@@ -397,7 +401,7 @@ verify      <span class="g">PASS</span>  5 checks on this case</pre>
       Each case is a directory of bytes, a manifest and a report. One command re-checks all three, and a single
       flipped byte anywhere in them fails the pack. The append-only ledger that seals a case is dastavej's, and the
       checks that prove it are on that page.
-      The hash-chain scheme is the same one dastavej uses: dastavej is the general-purpose evidence packer, and chainfish applies it to a kit at capture.
+      dastavej is the general-purpose evidence packer; this page captures a kit's bytes and leaves the sealing to it.
     </div>
   </div>
 

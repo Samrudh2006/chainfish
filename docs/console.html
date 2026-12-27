@@ -33,6 +33,7 @@
   button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
   button:disabled{opacity:.5;cursor:default}
   .hint{font-size:13px;color:var(--muted)}
+  #retry{margin-left:10px;font-size:13px;padding:6px 11px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .own{border:1px solid var(--rule);border-radius:8px;background:var(--panel);padding:16px;margin:6px 0 18px}
   .own h2{font-size:16px;margin:0 0 4px}
@@ -86,6 +87,7 @@
     writes - every number comes from the bytes you gave it. Nothing is uploaded: the page is read in the browser
     and never leaves it.</p>
   <span class="status" id="status">the engine loads when you press run - about 10 MB, once</span>
+  <button id="retry" hidden>Try loading the engine again</button>
   <div class="controls">
     <select id="sample">
       <option value="malicious">samples/office365-demo.html &middot; a fake Office 365 login posting off-domain</option>
@@ -227,9 +229,28 @@
       ownBtn.disabled = false;
       out.textContent = "ready. press Run the analysis.";
     } catch (err) {
-      statusEl.textContent = "the engine did not load: " + (err && err.message || err);
+      // Name the cause and the consequence, not the exception. A visitor who is told
+      // what is missing can act; a visitor shown a stack trace cannot.
+      statusEl.textContent = "the Python runtime could not be loaded from either source";
       statusEl.className = "status failed";
-      out.textContent = String(err && err.stack || err);
+      out.textContent = [
+        "ChainFish runs entirely in your browser, and it needs the Python runtime to do that.",
+        "Neither source answered: cdn.jsdelivr.net first, then unpkg.com.",
+        "",
+        "A network or content blocker is the usual cause. A private window, or a different",
+        "network, will tell you which.",
+        "",
+        "Nothing can be scanned on this page until the runtime loads.",
+        "The command line tool does the same work and needs no network at all:",
+        "",
+        "  git clone https://github.com/Samrudh2006/chainfish",
+        "  cd chainfish && python3 -m chainfish analyze <your file>",
+        "",
+        "What failed: " + String(err && err.message || err)
+      ].join("\n");
+      runBtn.disabled = true;
+      ownBtn.disabled = true;
+      retryBtn.hidden = false;
     }
   }
   function showVerdict(text) {
@@ -436,6 +457,19 @@
   // Python runtime and fourteen engine files on load, which is a lot of megabytes for
   // someone who only came to read the page.
   var booting = null;
+  var retryBtn = document.getElementById("retry");
+  retryBtn.addEventListener("click", function () {
+    retryBtn.hidden = true;
+    runBtn.disabled = false;
+    ownBtn.disabled = false;
+    booting = null;
+    pyodide = null;
+    statusEl.textContent = "loading the engine...";
+    statusEl.className = "status";
+    ensureEngine().then(function () {
+      if (pyodide) { statusEl.textContent = "engine ready"; statusEl.className = "status ready"; }
+    });
+  });
   function ensureEngine() {
     if (!booting) booting = boot();
     return booting;

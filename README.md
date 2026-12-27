@@ -1,5 +1,7 @@
 # ChainFish
 
+<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/chainfish/main/docs/img/chainfish-header.svg" alt="ChainFish: 29 of 29 case packs verify, 9 of 41 real login pages flagged, 9 of 29 kits detected without a URL" width="940"></p>
+
 **[Live page: samrudh2006.github.io/chainfish](https://samrudh2006.github.io/chainfish/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
 
 Measured: **87 of 87** excerpts re-derived from the stored bytes across 20 cases, and one flipped byte fails the pack.
@@ -10,6 +12,39 @@ Measured: **87 of 87** excerpts re-derived from the stored bytes across 20 cases
 **A phishing kit analyser that produces evidence you can hand to someone else.** It reads a saved `.eml` or page, names what the page does, and writes a case directory where every artefact is hashed at capture, the report is sealed into a hash-chained ledger, and `chainfish verify` re-derives every finding from the stored bytes.
 
 **On a page it is a verdict tool. On a message it is an extraction tool, not a verdict tool**: it hands you the sender infrastructure and a page to follow, and stays silent on ordinary mail (0 of 300 real ham messages flagged). The tables below are the evidence for both halves.
+
+### Try it now
+
+**<https://samrudh2006.github.io/chainfish/>** - the analyser runs in the tab on the bundled case: run it, read the findings, and read the ledger that says the report has not been touched since it was written. No install, no account, no key.
+
+### Screenshots
+
+| The page, with the case it writes | Two corpora, and what each one measures |
+| --- | --- |
+| <img src="https://raw.githubusercontent.com/Samrudh2006/chainfish/main/docs/img/cf-hero-1440.png" alt="ChainFish landing page at 1440" width="640"> | <img src="https://raw.githubusercontent.com/Samrudh2006/chainfish/main/docs/img/cf-corpora-1440.png" alt="The two corpora and the numbers each one produces" width="640"> |
+| What a visitor sees: the claim, and the case directory a single run writes - artefacts hashed at capture, the report, and the ledger that chains them. | Two corpora, real files: 29 phishing kits and 41 real login pages, with the detection number and the false-positive number side by side. Captured from <https://samrudh2006.github.io/chainfish/>, not from a local build. |
+
+### Architecture
+
+```mermaid
+flowchart LR
+  A[.eml or saved page] --> B[ingest.py<br/>parse and normalise]
+  B --> C[extract.py · deobf.py<br/>links, forms, obfuscation]
+  C --> D[rules/<br/>what the page does]
+  D --> E[case.py<br/>artefacts hashed at capture]
+  E --> F[report.py<br/>findings, each re-derivable]
+  F --> G[ledger<br/>hash-chained, verified by verify.py]
+```
+
+| Module | What it does | Where |
+| --- | --- | --- |
+| `ingest.py` | reads a saved `.eml` or page and normalises it | `chainfish/ingest.py` |
+| `extract.py` | pulls links, forms, scripts and endpoints out of the page | `chainfish/extract.py` |
+| `deobf.py` | undoes the obfuscation kits use to hide the same strings | `chainfish/deobf.py` |
+| `rules/` | what the page does, as rules rather than a black box | `chainfish/rules/` |
+| `case.py` | writes the case directory, hashing every artefact at capture | `chainfish/case.py` |
+| `verify.py` | re-derives every finding from the stored bytes, and checks the ledger | `chainfish/verify.py` |
+| `eval/` | the two corpora and the measurement over them | `eval/` |
 
 ```bash
 git clone https://github.com/Samrudh2006/chainfish && cd chainfish && python3 -m chainfish analyze phish.eml

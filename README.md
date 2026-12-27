@@ -37,6 +37,11 @@ hashes - and a printed hash that does not match the file is worse than no hash. 
 weak-signal on page hygiene alone, which is the cost Decision 6 accepted rather than calling every password form
 malicious.
 
+The case is not thrown away either: the console zips the directory it wrote in the tab and offers it as a
+download. Downloading that pack and running `chainfish verify` on it outside the browser gives 1 of 1 artefacts,
+a 4-entry ledger chain, the sealed manifest and 5 of 5 evidence excerpts re-derived - the pack the browser wrote is
+the pack the command line checks.
+
 ### Screenshots
 
 | The page, with the case it writes | Two corpora, and what each one measures |

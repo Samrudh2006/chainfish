@@ -38,6 +38,10 @@
   .own input[type=text]{flex:1;min-width:min(260px,100%);font:inherit;font-size:14px;padding:9px 11px;border-radius:6px;border:1px solid var(--rule2);background:#fff}
   .own textarea{width:100%;margin-top:10px;font:12.5px/1.5 var(--mono);padding:10px 12px;border-radius:6px;border:1px solid var(--rule2);background:#fff;resize:vertical}
   @media(max-width:560px){.own .row button{width:100%}}
+  .dl{margin:0 0 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+  #dllink{display:inline-block;padding:9px 14px;border:1px solid var(--rule2);border-radius:6px;background:var(--panel);
+    color:var(--fg);text-decoration:none;font-weight:600}
+  #dllink[href=""]{opacity:.5;pointer-events:none}
   .verdict{display:none;gap:22px;flex-wrap:wrap;align-items:baseline;border:1px solid var(--rule);border-radius:6px;
     background:var(--panel);padding:14px 16px;margin:16px 0}
   .verdict.on{display:flex}
@@ -97,6 +101,7 @@
     </div>
   </div>
   <div class="verdict" id="verdict"></div>
+  <p class="dl" id="dl" hidden><a id="dllink" download href="">Download the case pack (.zip)</a><span class="hint" id="dlhint"></span></p>
   <div class="term">
     <div class="bar"><span id="cmd">python3 -m chainfish analyze samples/office365-demo.html</span><span class="spacer" id="timing"></span></div>
     <pre id="out">waiting for the engine...</pre>
@@ -192,6 +197,7 @@
     statusEl.className = "status";
     out.textContent = "";
     verdictEl.className = "verdict";
+    dl.hidden = true;
     var started = performance.now();
     setTimeout(function () {
       try {
@@ -211,6 +217,7 @@
         showVerdict(text);
         statusEl.textContent = "analysis finished";
         statusEl.className = "status ready";
+        offerCase("/work/case");
       } catch (err) {
         out.textContent = String(err && err.stack || err);
         statusEl.textContent = "the analysis failed";
@@ -223,6 +230,42 @@
   var ownFile = document.getElementById("ownfile"), ownPaste = document.getElementById("ownpaste");
   var ownUrl = document.getElementById("ownurl"), ownBtn = document.getElementById("runown");
   var ownHint = document.getElementById("ownhint");
+  var dl = document.getElementById("dl"), dlLink = document.getElementById("dllink"), dlHint = document.getElementById("dlhint");
+
+  // The console writes a real case directory in the tab. Zipping it and handing it
+  // over is the point of the tool: the evidence goes with the verdict. zipfile is
+  // stdlib, so the pack is built here and never uploaded.
+  function offerCase(dir) {
+    dl.hidden = true;
+    dlLink.removeAttribute("href");
+    dlHint.textContent = "";
+    try {
+      var meta = pyodide.runPython([
+        "import zipfile, os, json",
+        "src = " + JSON.stringify(dir),
+        "out = src + '.zip'",
+        "zf = zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED)",
+        "count = 0",
+        "for base, _, files in os.walk(src):",
+        "    for name in files:",
+        "        full = os.path.join(base, name)",
+        "        zf.write(full, os.path.relpath(full, src))",
+        "        count += 1",
+        "zf.close()",
+        "m = json.load(open(os.path.join(src, 'manifest.json')))",
+        "json.dumps({'zip': out, 'case': m['case_id'], 'files': count})"
+      ].join("\n"));
+      var info = JSON.parse(meta);
+      var bytes = pyodide.FS.readFile(info.zip);
+      dlLink.href = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
+      dlLink.download = info.case + ".zip";
+      dlHint.textContent = info.files + " files - the case directory the command line writes, with the ledger in it";
+      dl.hidden = false;
+    } catch (err) {
+      dlHint.textContent = "the pack could not be built: " + (err && err.message || err);
+      dl.hidden = false;
+    }
+  }
 
   function ownBytes(done) {
     var f = ownFile.files && ownFile.files[0];
@@ -252,6 +295,7 @@
       statusEl.className = "status";
       out.textContent = "";
       verdictEl.className = "verdict";
+      dl.hidden = true;
       var started = performance.now();
       setTimeout(function () {
         try {
@@ -278,6 +322,7 @@
           showVerdict(result);
           statusEl.textContent = "analysis finished";
           statusEl.className = "status ready";
+          offerCase("/work/case-own");
         } catch (err) {
           out.textContent = String(err && err.stack || err);
           statusEl.textContent = "the analysis failed";

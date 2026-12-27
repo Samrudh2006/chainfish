@@ -47,5 +47,12 @@
       "ms": 577
     }
   ],
-  "distinct": "three distinct scores across four inputs (81, 8, 20); every file-input row's SHA-256 equals sha256sum of that file on disk, including the windows-1252 page, so the verdict is a function of the bytes the visitor supplied and not of any decoding the browser chose"
+  "distinct": "three distinct scores across four inputs (81, 8, 20); every file-input row's SHA-256 equals sha256sum of that file on disk, including the windows-1252 page, so the verdict is a function of the bytes the visitor supplied and not of any decoding the browser chose",
+  "case_pack_from_the_tab": {
+    "how": "windows-1252 input analysed in the tab, then 'Download the case pack' clicked in the same headless browser session",
+    "file": "case-20261227T170921Z.zip",
+    "bytes": 7614,
+    "files": 7,
+    "verified_after_download_with_cli": "PASS - 1 of 1 artefacts, ledger chain intact across 4 entries, sealed manifest matched, 5 of 5 evidence excerpts re-derived"
+  }
 }

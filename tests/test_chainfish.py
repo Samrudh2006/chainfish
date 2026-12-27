@@ -516,3 +516,14 @@ class CaseRootTests(unittest.TestCase):
         finally:
             os.chdir(cwd)
             shutil.rmtree(work, ignore_errors=True)
+
+
+class WorktreeIndexTests(unittest.TestCase):
+    """A file git calls clean whose bytes differ from its blob is the silent omission."""
+
+    def test_every_tracked_file_is_the_blob_the_index_holds(self):
+        import subprocess
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        result = subprocess.run([sys.executable, os.path.join(root, "scripts", "check_worktree_matches_index.py")],
+                                cwd=root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

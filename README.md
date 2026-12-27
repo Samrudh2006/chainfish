@@ -269,7 +269,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 58 tests, the runner CI uses
+python3 -m unittest discover -s tests -v   # 59 tests, the runner CI uses
 pip install pytest                          # so the parity check can compare the two runners
 python3 scripts/check_test_parity.py        # both runners must collect the same suite
 ```
@@ -282,6 +282,13 @@ counts, so the verdict survives wherever stdout goes.
 `scripts/check_all.py` also enforces a floor on how many guards it found (`expected_guards` in
 `scripts/check_all.json`, 9 today). Enumerating by glob stops a guard being dropped from a list; the floor stops one
 being deleted from the repository. If you delete a guard on purpose, lower the floor in the same commit and say why.
+
+`scripts/check_worktree_matches_index.py` re-reads every tracked file from disk and compares its
+git blob hash with the one the index holds, without consulting the stat cache. git decides a file
+is unmodified from size, mtime, ctime and inode; a file edited while those still match is reported
+clean, `git add -A` adds nothing, and the commit claims a change it does not contain. Verify a
+pushed commit from a fresh clone, not from the working tree: the working tree is the one place
+where a silent omission cannot be seen.
 
 `scripts/check_commit_identity.py` reads the whole history by default (all 77 commits today, about 0.1 s) rather
 than a recent window, because the commits made in a hurry are the newest ones and a window is exactly what would

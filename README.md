@@ -240,7 +240,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 44 tests
+python3 -m unittest discover -s tests -v   # 47 tests
 ```
 
 ## Licence

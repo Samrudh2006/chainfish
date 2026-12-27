@@ -329,3 +329,51 @@ class AnchorTests(unittest.TestCase):
         ok, lines = self.anchor.verify_anchor(self.root, self.anchor_path)
         self.assertFalse(ok)
         self.assertTrue(any("contents do not hash" in line for line in lines), "\n".join(lines))
+
+
+class AnchorGuardTests(unittest.TestCase):
+    """The ways an anchor can be made meaningless, refused before it happens."""
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix="cf-anchor-guard-")
+        self.sample = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                   "samples", "office365-demo.html")
+
+    def tearDown(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def _run(self, *args):
+        from chainfish import cli
+        import io, contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            code = cli.main(list(args))
+        return code, buf.getvalue()
+
+    def test_an_anchor_inside_the_case_is_refused(self):
+        case_dir = os.path.join(self.root, "case")
+        code, output = self._run("analyze", self.sample, "--out", case_dir, "--quiet",
+                                 "--anchor", os.path.join(case_dir, "anchors.jsonl"))
+        self.assertEqual(code, 2, output)
+        self.assertIn("Refusing to write the anchor inside the case", output)
+        self.assertFalse(os.path.exists(os.path.join(case_dir, "anchors.jsonl")))
+
+    def test_an_anchor_path_that_cannot_be_written_is_an_error_not_a_traceback(self):
+        # a directory where the anchor file should go: the write fails, and the tool
+        # has to say so and stop rather than finish a case whose anchor is missing
+        blocked = os.path.join(self.root, "anchors.jsonl")
+        os.makedirs(blocked)
+        code, output = self._run("analyze", self.sample, "--out", os.path.join(self.root, "case"),
+                                 "--quiet", "--anchor", blocked)
+        self.assertEqual(code, 2, output)
+        self.assertIn("the anchor could not be written", output)
+
+    def test_an_anchor_outside_the_case_is_written_and_checks(self):
+        anchor_path = os.path.join(self.root, "anchors.jsonl")
+        case_dir = os.path.join(self.root, "case")
+        code, output = self._run("analyze", self.sample, "--out", case_dir, "--quiet",
+                                 "--anchor", anchor_path)
+        self.assertEqual(code, 0, output)
+        self.assertTrue(os.path.exists(anchor_path))
+        code, output = self._run("verify", case_dir, "--anchor", anchor_path)
+        self.assertEqual(code, 0, output)

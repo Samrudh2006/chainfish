@@ -100,6 +100,23 @@ def _print_summary(payload: Dict[str, object], case_root: str) -> None:
 def cmd_analyze(args: argparse.Namespace) -> int:
     target = args.target
     root = _new_case_root(args.out)
+
+    # The anchor is the one thing that must live outside the pack: a file inside the
+    # case travels with it and can be rewritten with it, which makes it decoration.
+    if args.anchor:
+        anchor_path = os.path.abspath(args.anchor)
+        case_root = os.path.abspath(root)
+        inside = False
+        try:
+            inside = os.path.commonpath([anchor_path, case_root]) == case_root
+        except ValueError:
+            inside = anchor_path.startswith(case_root + os.sep)
+        if inside:
+            print("Refusing to write the anchor inside the case it anchors.\n"
+                  "The anchor's whole point is that the pack cannot reach it; a file in the case\n"
+                  "directory travels with the pack and can be rewritten with it.\n"
+                  "Choose a path outside %s." % case_root, file=sys.stderr)
+            return 2
     case = Case(root)
     is_url = target.lower().startswith(("http://", "https://"))
     fetched = False
@@ -192,10 +209,14 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     # that the next append then changed.
     anchored = None
     if args.anchor:
-        anchored = anchor.append(args.anchor, root, case.case_id,
-                                 sha256_file(os.path.join(root, "manifest.json")),
-                                 len(case.artefacts), case._seq)
-        aok, alines = anchor.verify_anchor(root, args.anchor)
+        try:
+            anchored = anchor.append(args.anchor, root, case.case_id,
+                                     sha256_file(os.path.join(root, "manifest.json")),
+                                     len(case.artefacts), case._seq)
+            aok, alines = anchor.verify_anchor(root, args.anchor)
+        except OSError as exc:
+            print("the anchor could not be written: %s" % exc, file=sys.stderr)
+            return 2
         lines = lines + alines
         ok = ok and aok
         verify.write_verification(root, ok, lines)
@@ -216,7 +237,11 @@ def cmd_analyze(args: argparse.Namespace) -> int:
 def cmd_verify(args: argparse.Namespace) -> int:
     ok, lines = verify.verify_case(args.case)
     if args.anchor:
-        aok, alines = anchor.verify_anchor(os.path.abspath(args.case), args.anchor)
+        try:
+            aok, alines = anchor.verify_anchor(os.path.abspath(args.case), args.anchor)
+        except OSError as exc:
+            print("the anchor could not be read: %s" % exc, file=sys.stderr)
+            return 2
         lines = lines + alines
         ok = ok and aok
     for line in lines:

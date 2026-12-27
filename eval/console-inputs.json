@@ -1,5 +1,5 @@
 {
-  "method": "headless Chrome (Playwright) against docs/console.html?engine=<local checkout>, Pyodide 0.26.4; one click of 'Analyse this page' or 'Run the analysis' per row, engine loaded from the repository at run time",
+  "method": "headless Chrome (Playwright) against docs/console.html?engine=<local checkout>, Pyodide 0.26.4; one click of 'Analyse this page' per row, engine loaded from the repository at run time; the file input now reads bytes (readAsArrayBuffer), not text",
   "captured": "2026-12-27",
   "runs": [
     {
@@ -34,7 +34,18 @@
       "score": 20,
       "findings": 6,
       "ms": 677
+    },
+    {
+      "input": "a windows-1252 page built for the test (0xE9, not valid UTF-8), 272 bytes",
+      "via": "file input",
+      "page_url": "https://cafe-bank.example/",
+      "sha256": "539dffdb04f711668e86dc5a474a68c2926a7ec231e29a2aa400e3f90b0fca0e",
+      "bytes": 272,
+      "verdict": "MALICIOUS",
+      "score": 81,
+      "findings": 5,
+      "ms": 577
     }
   ],
-  "distinct": "3 of 3 rows differ in score; the file-input row's SHA-256 equals sha256sum of the same file on disk, so the verdict is a function of the bytes the visitor supplied"
+  "distinct": "three distinct scores across four inputs (81, 8, 20); every file-input row's SHA-256 equals sha256sum of that file on disk, including the windows-1252 page, so the verdict is a function of the bytes the visitor supplied and not of any decoding the browser chose"
 }

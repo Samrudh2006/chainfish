@@ -228,19 +228,22 @@
     var f = ownFile.files && ownFile.files[0];
     if (f) {
       var reader = new FileReader();
-      reader.onload = function () { done(String(reader.result), f.name); };
+      // bytes, not text: a kit page is often windows-1252, and decoding it to a
+      // string and re-encoding would change the bytes the analyser hashes
+      reader.onload = function () { done(new Uint8Array(reader.result), f.name); };
       reader.onerror = function () { done(null); };
-      reader.readAsText(f);
+      reader.readAsArrayBuffer(f);
       return;
     }
     var text = ownPaste.value;
-    done(text && text.trim() ? text : null, "pasted-source.html");
+    if (!text || !text.trim()) { done(null); return; }
+    done(new TextEncoder().encode(text), "pasted-source.html");
   }
 
   ownBtn.addEventListener("click", function () {
     if (!pyodide) return;
-    ownBytes(function (text, name) {
-      if (text === null) { ownHint.textContent = "choose a file or paste the source first"; return; }
+    ownBytes(function (bytes, name) {
+      if (bytes === null) { ownHint.textContent = "choose a file or paste the source first"; return; }
       var url = ownUrl.value.trim();
       ownHint.textContent = "";
       cmdEl.textContent = "python3 -m chainfish analyze " + name + (url ? " --page-url " + url : "");
@@ -252,7 +255,8 @@
       var started = performance.now();
       setTimeout(function () {
         try {
-          put("work/own-input.html", text);
+          put("work/own-input.html", "");
+          pyodide.FS.writeFile("/work/own-input.html", bytes);
           pyodide.globals.set("own_path", "/work/own-input.html");
           pyodide.globals.set("own_url", url);
           var result = pyodide.runPython([

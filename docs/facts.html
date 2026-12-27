@@ -50,6 +50,14 @@ code{background:#eef2f8;padding:1px 5px;border-radius:4px;font-size:13px}a{color
 </table></div>
 <p class="small">A host is worth 38 points of recall for one extra false positive. Method: <code>eval/run.py</code>, second pass in the same process.</p>
 
+<h2>6. A second corpus, openly licensed</h2>
+<p>PhreshPhish test split, one shard, 40 phishing pages and 40 benign pages, page bytes only. Licence CC-BY-4.0; dataset and paper at <code>huggingface.co/datasets/phreshphish/phreshphish</code> and arXiv:2507.10854. Method: <code>eval/phreshphish.py</code>, the same bare-file analysis the kit table uses; detection is verdict malicious or suspicious, the definition <code>eval/run.py</code> uses.</p>
+<div class="tscroll"><table><tr><th>Run</th><th>Phishing pages detected (40)</th><th>Benign pages flagged (40)</th></tr>
+<tr><td>bare file</td><td><b>1/40 (2.5%)</b></td><td>4/40 (10.0%)</td></tr>
+<tr><td>with the URL the corpus recorded</td><td><b>1/40 (2.5%)</b></td><td>6/40 (15.0%)</td></tr>
+</table></div>
+<p class="small">This is the worst number this tool publishes and it is published on purpose. Why: the rules need a credential form to fire, and only 2 of 40 of these phishing pages carry one - 13 of 40 score zero. Most of them are redirect or interstitial stubs that hand the browser on to somewhere else, so there is no form and no collection channel to find. A host does not help when there is no form for it to disagree with. The next change to the rules has to see a redirect as a behaviour in its own right, and it will be measured on these same 40 pages by sha256 before it is claimed.</p>
+
 <h2>5. What was not measured</h2>
 <ul>
 <li>Live phishing pages over the network. The corpus is saved bytes; <code>--fetch</code> is implemented and unit-tested but no live page was fetched for these numbers.</li>

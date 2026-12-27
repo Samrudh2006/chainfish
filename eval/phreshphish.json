@@ -1,0 +1,1463 @@
+{
+  "corpus": "PhreshPhish test split, one shard",
+  "licence": "CC-BY-4.0 (huggingface.co/datasets/phreshphish/phreshphish)",
+  "shard": "test-000.parquet",
+  "method": "bare file, no page URL, no network; detection is verdict malicious or suspicious, the same definition eval/run.py uses",
+  "sample": {
+    "phish": 40,
+    "benign": 40,
+    "per_label_requested": 40
+  },
+  "phish_detected": 1,
+  "benign_flagged": 4,
+  "phish_rate_pct": 2.5,
+  "benign_rate_pct": 10.0,
+  "phish_detected_with_url": 1,
+  "benign_flagged_with_url": 6,
+  "phish_rate_with_url_pct": 2.5,
+  "benign_rate_with_url_pct": 15.0,
+  "phish_with_password_form": 2,
+  "phish_scoring_zero": 13,
+  "rows": [
+    {
+      "sha256": "37bd03d4d81e10f0649ad808eddd40d0272aa1889aaf1887eced2d626ff1cecc",
+      "url": "http://coolfocus.info/google.php",
+      "label": "phish",
+      "bytes": 25369,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 8,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 8,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "b84633b13b9747bde0583ce9fdea4f2fc7fc95d923ffd24549e240d99af88a43",
+      "url": "https://ucion.zaolir.cfd/pageamazon",
+      "label": "phish",
+      "bytes": 9682,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "b7a2d247b95dfea082181401c4c93f0bd3d119438961f2cf6a59e1e88764c449",
+      "url": "https://jiu-jitsuinbridport.blogspot.pt/?m=1",
+      "label": "phish",
+      "bytes": 46166,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 13,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 13,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "00821e1d6c775e4e5b618a8c447ec1e01ce434aa25d56074dcbe6836af5d45ac",
+      "url": "https://treser-bridge.pages.dev",
+      "label": "phish",
+      "bytes": 9574,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "2d0c7b9f9e9b77d692482fc6abe5089a81ca29c1259cb9826c96bf1603dfbfcd",
+      "url": "https://defaultlimited.blob.core.windows.net/kuz-gleis4/kuz-gleis4.html",
+      "label": "phish",
+      "bytes": 2618,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "fba242ee0697c118677c6d41a9230be2ba741616395b22809e731ea808a2b8bf",
+      "url": "https://yrytfhgftyrdttt.pages.dev",
+      "label": "phish",
+      "bytes": 16946,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 4,
+        "findings": 2,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 4,
+        "findings": 2,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "86d8f0f51873f4072337e2b793351b07ff0cf977cf4081adbb79379938b10166",
+      "url": "https://support-phantomwallet.pages.dev",
+      "label": "phish",
+      "bytes": 5920,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "3baec1af9c7d79ed9fa8244179d8d5b7935dc5686de9179280a2b1198a92fb00",
+      "url": "https://www1.cmetricsfluence.robinhood-crypto.online/",
+      "label": "phish",
+      "bytes": 14198,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 5,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 5,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "c87dc98cbfcb0682325426228d3c2aa5a23bec946edd4ed087be68649123176a",
+      "url": "http://trezr-bridg-begin.tem3.io",
+      "label": "phish",
+      "bytes": 120950,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "425f977178fcd9152dfe39f0011bb83fd4541d9c56d03b2ed3cbe98945a422b7",
+      "url": "https://50kk-for-you.blogspot.com.es/?m=1&fbclid=pazxh0bgnhzw0cmteaaaevzml0si3kuv1trzypwb403vyksxm-xhej0fsfrqg1cx17evp3kjhle0_zhg_aem_2wc7t47lcrbubgdyekovcg",
+      "label": "phish",
+      "bytes": 16020,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "adcfc49bd7ea318b3265868755f96acf460a4b7881a75074e2e6ed73e459ffe0",
+      "url": "https://begin--strt.pages.dev",
+      "label": "phish",
+      "bytes": 12968,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "c01fc0fba315132c58a37b99c1625631af9a19b3563357b05e8703b71f66919d",
+      "url": "https://www.quatrocasino.ca/",
+      "label": "phish",
+      "bytes": 48301,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "4557daabce8ff18a849e0303140e648c99cf18c7a652eb39a2647707b6fdbaa2",
+      "url": "https://app-ledger-cloud-sso.typedream.app",
+      "label": "phish",
+      "bytes": 244026,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "a60202f374f8ad804c7176d3b12a42631d81a8c03dadfd504fd652949148e0d1",
+      "url": "https://github.com/darklegiongwin/canvaproaccess",
+      "label": "phish",
+      "bytes": 254360,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 6,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 6,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "0886a2e6c38ba4e73d0f6237840952aaf5a501df40ebb8d8b87d148b88230f36",
+      "url": "https://roobin-hudlogin.pages.dev",
+      "label": "phish",
+      "bytes": 7458,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 12,
+        "findings": 4,
+        "harvest_form": true
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 12,
+        "findings": 4,
+        "harvest_form": true
+      }
+    },
+    {
+      "sha256": "5f28bea58918646a78fad42ebd1edb0167e52a57b6bc1d9c1c08c3ad15d5c873",
+      "url": "https://www.coquen.shop",
+      "label": "phish",
+      "bytes": 122279,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 18,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 18,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "c4f1f51a4e366763959bfcef02d725abcc8a556758d86bd98382040e6fadc7fb",
+      "url": "https://wi-guy-in-tx.blogspot.com.tr/?m=1",
+      "label": "phish",
+      "bytes": 32649,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 6,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 6,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "911d54d3e7562656ada23d82509e37b9f97c69b94e5a7a3f945a6de08b281add",
+      "url": "https://www.kimcabral.shop",
+      "label": "phish",
+      "bytes": 36758,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 9,
+        "findings": 2,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 9,
+        "findings": 2,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "4b4dae05e601b4012d0643a22b039f85525ba271f9a749d0791f73f17bbfc059",
+      "url": "https://monodizo.blogspot.cz",
+      "label": "phish",
+      "bytes": 65694,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 5,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 5,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "49211b8fae901574c1e7e0a7fff307c86779ac8c7ab34a08c280dc4de8141cfe",
+      "url": "https://livegilfcams.blogspot.si/?m=1",
+      "label": "phish",
+      "bytes": 23851,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 13,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 13,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "769d035b223155414fb12daa59d87a75841160b9bc1510849acb35884a62f814",
+      "url": "https://trezor-wallet-io.blogspot.kr/?m=1",
+      "label": "phish",
+      "bytes": 79647,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 13,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 13,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "23d40edc1ef31d86771e79d37f5c76479840c4b0d82f4fdb18bbdc214f30479c",
+      "url": "https://begin-start-ios.pages.dev",
+      "label": "phish",
+      "bytes": 5318,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "95733b326bd9bb72874a11de9de981fbf8c80fd7f13344a22c51f21607663e20",
+      "url": "https://fb-buddy.blogspot.jp/?m=1",
+      "label": "phish",
+      "bytes": 32677,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 13,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 13,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "5526d6981ff535d7eb98e69bfbd4f2fc337c3c44d009f058e4ddbb81d5a2a95d",
+      "url": "https://littlethingsbymirandac.blogspot.com.br/?m=1",
+      "label": "phish",
+      "bytes": 31131,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 13,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 13,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "cb72d500ea947285d2ca7b4e25df8a02fdd17c9b1476096aac82af4f7e686765",
+      "url": "https://instagram-oficial.blogspot.hk/?m=1",
+      "label": "phish",
+      "bytes": 7136,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 9,
+        "findings": 2,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 9,
+        "findings": 2,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "d722ffb2922e038783517873b4d9fef539ebed39c4810db1a46e5af43a31af55",
+      "url": "https://start-blocke-fii-en.pages.dev",
+      "label": "phish",
+      "bytes": 14808,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "accd0c12d519ad5cb92c05badb868f6117deefe8621f4c61be76b8eff7433b65",
+      "url": "https://geprofilegasovensite.blogspot.dk/?m=1",
+      "label": "phish",
+      "bytes": 31672,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 13,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 13,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "f648fe92bbc4ce68c535dbb6b96fb71e07050cd3088e1391020f7c591c7ac770",
+      "url": "https://cypostatu.click/index.html",
+      "label": "phish",
+      "bytes": 7241,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "dd5793a363eb77237e88a50d8597c967003600c24b1524ed9c979f4effdab72f",
+      "url": "https://trezor-io-sttart.blogspot.com.tr",
+      "label": "phish",
+      "bytes": 11033,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 20,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 20,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "a0a3c2529dbd38dea56e2f80a6d6542620c97a3d5169d2311437e2a053a91cfb",
+      "url": "https://118.107.24.206:47777/?url=470128.cc",
+      "label": "phish",
+      "bytes": 130826,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 17,
+        "findings": 4,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 17,
+        "findings": 4,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "31518e507d9a82a16a4bed5fa6c19182508eba35157a0506c2b91291a5902870",
+      "url": "https://frederic92110.blogspot.qa/?m=1",
+      "label": "phish",
+      "bytes": 31887,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 13,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 13,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "0026a135ea66e84875901b3463a7132acb0bbff37510515ae4f3c04137184528",
+      "url": "https://confirmationportal.com/cde2feda-a864-42b3-839c-7a2fa5508400/a/0c6ea613-19e3-408d-b644-ef80407a16a5/ccp?lang=it-it&lid=c338ad20-3c5d-4297-92a2-7573c6ba6cbd",
+      "label": "phish",
+      "bytes": 156628,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 8,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 8,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "652c72d199321747ca8fcb9e37cbdcbd5bef16972928622c50fc58c3651a91dc",
+      "url": "http://coindrop.icu/",
+      "label": "phish",
+      "bytes": 53612,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 8,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 8,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "e1932f1c7a59f2681df357da4f8b4f3d9550a73aae94fa9e963641567cbbb974",
+      "url": "https://mark-dot-net.blogspot.am/?m=1",
+      "label": "phish",
+      "bytes": 32166,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 13,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 13,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "13df8e59cfd021bf9e3e7935da4c6c70da8f8799def79165586cd5decf41c3ea",
+      "url": "http://88tkyou.vip",
+      "label": "phish",
+      "bytes": 3325,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 9,
+        "findings": 2,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 9,
+        "findings": 2,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "baa289ae6809089b4755b98305a87f386a0ddbc304d93e817fa67c2ac080786c",
+      "url": "https://secure-verify-reserve.com/978534794",
+      "label": "phish",
+      "bytes": 81724,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 12,
+        "findings": 4,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 12,
+        "findings": 4,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "af6d928fc7a1d29df63c33bd73baa08de7b7a8cc1dec31a8a98004fe19ec72e4",
+      "url": "https://bridges-faqs.pages.dev",
+      "label": "phish",
+      "bytes": 15084,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "e8945004d6212e2431f374ddb1c2fa038e74012556b18ca160c9bb4d72b1f7d4",
+      "url": "https://www.autoinnoware.pl/z0f76a1d14fd21a8fb5fd0d03e0fdc3d3cedae52f?wsidchk=7062371&pdata=https%253a%252f%252fwww.autoinnoware.pl%252f~vh12993%252fe-betaling%252fpunktum-dot_dk%252flog.php&id=7fa3b767c460b54a2be4d49030b349c7&ts=1761949239",
+      "label": "phish",
+      "bytes": 24119,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 4,
+        "findings": 2,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 4,
+        "findings": 2,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "fda05ccb9bfc74d6bf850afda2f584fbb461c9b63ead3c0099ca29d8dba3547a",
+      "url": "https://robiux50ksxe.blogspot.hu",
+      "label": "phish",
+      "bytes": 62876,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 20,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 20,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "9924d5c9352fa7a6475bb894f982f4414b81c190566b00a522df5eb629e92436",
+      "url": "https://danasnje.com/metamask-uvodi-multichain-racune-upravljanje-evm-solana-i-uskoro-bitcoin-adresama-iz-jednog-mesta",
+      "label": "phish",
+      "bytes": 133972,
+      "bare": {
+        "verdict": "suspicious",
+        "score": 61,
+        "findings": 8,
+        "harvest_form": true
+      },
+      "with_url": {
+        "verdict": "malicious",
+        "score": 77,
+        "findings": 9,
+        "harvest_form": true
+      }
+    },
+    {
+      "sha256": "424a7b0b1aec84eea2c01ed10ebeaf558f9fe6d24288cbd7027f4fc82209d137",
+      "url": "https://cooktopcove.com/2024/09/23/you-can-always-count-on-this-recipeits-the-first-thing-people-finish-at-gatherings/",
+      "label": "benign",
+      "bytes": 54486,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 9,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 9,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "059bf31431cc3121e3b5ff2fe0aef2684cbba03cc0da9479820c86611dcbdab2",
+      "url": "https://my.lafarmbureau.com/insurance/home",
+      "label": "benign",
+      "bytes": 42106,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 20,
+        "findings": 6,
+        "harvest_form": true
+      },
+      "with_url": {
+        "verdict": "suspicious",
+        "score": 62,
+        "findings": 7,
+        "harvest_form": true
+      }
+    },
+    {
+      "sha256": "6a33b6e4dba9d7c9c6a712aeef80e60ecd3bc61b5523ceb383d4611714e34f43",
+      "url": "https://html5.adsrvr.org/amhavjr/wnbjgdc/6wakhnal/index.html",
+      "label": "benign",
+      "bytes": 42256,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "c630a0a7b4f34c4171157d4d809e07fdded09362480131f41aed58be3f6b5670",
+      "url": "https://elbow.co.uk/",
+      "label": "benign",
+      "bytes": 124357,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 7,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 7,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "705762adc2c339f21b27d703de6e68eb4c53bea7c1a5749c08b95a712ad23a05",
+      "url": "https://www.kenhub.com/en/library/anatomy/dorsal-root-ganglion",
+      "label": "benign",
+      "bytes": 186224,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 8,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 8,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "25c0e534c2c5e745087b75b8232aff56a4709b34a16354644ce524d5ed47acfa",
+      "url": "https://www.mytutor.co.uk/answers/12663/GCSE/Geography/What-are-the-differences-between-the-types-of-plate-boundaries/",
+      "label": "benign",
+      "bytes": 102554,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 5,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 5,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "d4a015abfd6286bbce6d4e53044e530b5979e4bdc79db7ac029af1fe19d71921",
+      "url": "https://pjilaw.bamboohr.com/employees/files/employeefilespage",
+      "label": "benign",
+      "bytes": 371293,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 22,
+        "findings": 4,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 22,
+        "findings": 4,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "e49c28751d0b2cdd6029cc7369a97edd9df18f077c50e868eb339a9b7f768c16",
+      "url": "https://www.postoffice.co.za/Questions/Postalrates.pdf",
+      "label": "benign",
+      "bytes": 103751,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 8,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 24,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "70a827e322231b683627541db625065001c8179fe6efab86a6e182376759b924",
+      "url": "https://punktum.dk/en/customer-service",
+      "label": "benign",
+      "bytes": 348510,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 6,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 6,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "96da696e45b4926ded00231b9840b2a063d5638f755e90ec3d2638ea91f0f629",
+      "url": "https://porch.com/checkout/start",
+      "label": "benign",
+      "bytes": 27202,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 5,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 5,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "9f580c923a0ac7d822cbc911c2a8238eb2e7452ab0bb2a577a686e0d61d99994",
+      "url": "https://www.malaysiastock.biz/Market-Watch.aspx",
+      "label": "benign",
+      "bytes": 105233,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 20,
+        "findings": 6,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 20,
+        "findings": 6,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "3e80d1a41981970851bc6a1917a77daa2b3dda957009cb02ce20228013ffc108",
+      "url": "https://forums.whirlpool.net.au/archive/158814",
+      "label": "benign",
+      "bytes": 39026,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 5,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 5,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "dd0de25588c0bb3f4edda5a1e84300dd3c82b2251f15397223da08bebf9bb266",
+      "url": "https://en.wikipedia.org/wiki/Risky_Business",
+      "label": "benign",
+      "bytes": 332456,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 7,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 7,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "89261c088d55f29432b189893428db7d5455235d52660da769d014536f62dde5",
+      "url": "https://time.is/Wisconsin",
+      "label": "benign",
+      "bytes": 251344,
+      "bare": {
+        "verdict": "suspicious",
+        "score": 57,
+        "findings": 7,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "suspicious",
+        "score": 57,
+        "findings": 7,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "bd1ffcb48681c08a6a0f6feb3738d739b5ca5b774f22fea264d1f437395e6f31",
+      "url": "https://www.indmoney.com/us-stocks/dividends/ko-coca-cola-company-the-dividend",
+      "label": "benign",
+      "bytes": 236094,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 6,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 6,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "3a761cf817f1dd5e660fd2f49bcb1cb9d069db34368cd18a94c1f07132a97a47",
+      "url": "https://www.cvshealth.com/services/health-insurance/individual-and-family-plans.html",
+      "label": "benign",
+      "bytes": 103806,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 24,
+        "findings": 4,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 24,
+        "findings": 4,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "7a7097bfa9aea6a0f7d60f976efcea6686a057fece58e2093802a5ea2d2465d2",
+      "url": "https://dakotacountylibrary.libcal.com/",
+      "label": "benign",
+      "bytes": 225200,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 8,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 8,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "09e5bfafef44e697f762e60fc31e5c86640fca135c58c2ed313ce6fffb5f8dcc",
+      "url": "https://s0.2mdn.net/sadbundle/7743226238435005383/300x600/index.html",
+      "label": "benign",
+      "bytes": 11012,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "57d5c61862ad1ccfd996e41a256411bbc75487411bd6e30da2c6972340fc7c55",
+      "url": "https://www.sportscasting.com/news/march-madness-2025-dates-locations-top-seeds-schedule/",
+      "label": "benign",
+      "bytes": 264780,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 21,
+        "findings": 5,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 21,
+        "findings": 5,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "35d66fa10bcdd178c7a135d186c1f4d9d1d34286b005b1c581187bf897f0339a",
+      "url": "https://x.com/atlhawks",
+      "label": "benign",
+      "bytes": 388797,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 21,
+        "findings": 5,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 21,
+        "findings": 5,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "408bf494de1ee6133a8e1cbe8c945b3c2a63ff0aec3cc2290bae29f978279c89",
+      "url": "https://www.wisconsinhistory.org/Records/Article/CS2390",
+      "label": "benign",
+      "bytes": 73421,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 6,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 6,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "ba03804b1b90c241b008ba048f72687152edfd233669ccfbff04ea1da18217cb",
+      "url": "https://ncode.syosetu.com/n6868jy/395/",
+      "label": "benign",
+      "bytes": 48958,
+      "bare": {
+        "verdict": "suspicious",
+        "score": 45,
+        "findings": 7,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "suspicious",
+        "score": 45,
+        "findings": 7,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "83e69ed5d64de931df3bbed162481c986d75d495e20b41335017fe4e66fc60a8",
+      "url": "https://missav.ws/ja/search/%E7%B4%A0%E4%BA%BA%E7%84%A1%E4%BF%AE%E6%AD%A3%E5%8B%95%E7%94%BB%20%E7%AC%AC5%E5%BC%BE",
+      "label": "benign",
+      "bytes": 231710,
+      "bare": {
+        "verdict": "suspicious",
+        "score": 53,
+        "findings": 9,
+        "harvest_form": true
+      },
+      "with_url": {
+        "verdict": "suspicious",
+        "score": 53,
+        "findings": 9,
+        "harvest_form": true
+      }
+    },
+    {
+      "sha256": "80c4170125f95c88a9c8de4eea4fa03de2cf3e26fe5bf2315af07d17eeb2b26e",
+      "url": "https://chescaleigh.myshopify.com/collections/leopards-eating-faces",
+      "label": "benign",
+      "bytes": 338915,
+      "bare": {
+        "verdict": "suspicious",
+        "score": 60,
+        "findings": 9,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "suspicious",
+        "score": 60,
+        "findings": 9,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "0798fc78483b7704e6a345acd092e57cf35f0b42fc1abe2c2f494b0a4b6d76ad",
+      "url": "https://operationbroadway.com/tickets/",
+      "label": "benign",
+      "bytes": 271025,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 7,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 7,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "748dcdac1d5c3d414f4695905cbe7385cfad992e44dc70d2b59a4d5d68820784",
+      "url": "https://s0.2mdn.net/sadbundle/1718530358797004188/index.html",
+      "label": "benign",
+      "bytes": 29846,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 0,
+        "findings": 1,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "51377e245c645934429b49ea2e085692f60968572ebddca132b0f92375a94e6e",
+      "url": "https://player.vimeo.com/video/884176531",
+      "label": "benign",
+      "bytes": 43153,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 13,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 13,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "f2dcd5d6c1629d1805984a2ff213af1807419448817fbca75a681aa3a0792bb8",
+      "url": "https://www.lifewire.com/fix-black-screen-on-lenovo-laptop-5120010",
+      "label": "benign",
+      "bytes": 364778,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 5,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 5,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "c6d5bb5b25c062bab55269130202468e3835abe2ef24555cc56d9e420e49b580",
+      "url": "https://www.economie.gouv.fr/particuliers/droits-succession-simulateur",
+      "label": "benign",
+      "bytes": 88396,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 20,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 20,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "40cf6b176249835a8da3f33a2bd8d2a464be0dbc566567a57c5b019a5103b9db",
+      "url": "https://www.commonwealth.virginia.gov/",
+      "label": "benign",
+      "bytes": 85429,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 4,
+        "findings": 2,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 4,
+        "findings": 2,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "80bd0aa81cb264923f73a572b4dc1941e8d8d02c7666c2d46830ed268c4cbe8b",
+      "url": "https://www.pay.gov/public/form/start/834689469/",
+      "label": "benign",
+      "bytes": 70386,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 12,
+        "findings": 4,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 12,
+        "findings": 4,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "e361025c35dd99e756a3c65e5fb2c1e9b4a12583f1cf83cfea67f97841fdbd3f",
+      "url": "https://timesofindia.indiatimes.com/astrology/horoscope/aries",
+      "label": "benign",
+      "bytes": 158399,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 8,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 8,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "aec87b16a53dd639b640a3617c1f20a304f8c4b49c93589b1e5f1fdab37747fa",
+      "url": "https://www.rnz.co.nz/news/business/537338/acclaimed-auckland-restaurant-the-grove-to-close",
+      "label": "benign",
+      "bytes": 103539,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 6,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 6,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "17778f15a157d2edfc84d94dc11ff1635f0c394e95a392f4058e8361ba92825a",
+      "url": "https://en.wikipedia.org/wiki/Coors_Brewing_Company",
+      "label": "benign",
+      "bytes": 395648,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 7,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 7,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "9462f84ca404041c4aac1352dfbcca294b66e032573b373e8c636a3570429171",
+      "url": "https://www.cfr.org/podcasts/new-tech-world-order",
+      "label": "benign",
+      "bytes": 305496,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 6,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 6,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "f1d65b2357b6fad21df9551c70f618013bc65f06295ffd8aef12079597fd7e7a",
+      "url": "https://nwmissouri.discoveredu.ai/",
+      "label": "benign",
+      "bytes": 44944,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 8,
+        "findings": 3,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "no-signal",
+        "score": 8,
+        "findings": 3,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "125e107807121c9c3b89eee71c6859fa0fc082f9e9a72e92b5e471091062c3d6",
+      "url": "https://www.pixiv.net/en/artworks/126478144",
+      "label": "benign",
+      "bytes": 175303,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 9,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "findings": 9,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "f8948ebbd9f52c914dd374204f77f9ad9ab3143b2b3de59c2119dc6254b11b6e",
+      "url": "https://www.quranexplorer.com/blog/education-in-the-light-of-sunnah-and-qura'an/malaika_in_islam",
+      "label": "benign",
+      "bytes": 40383,
+      "bare": {
+        "verdict": "no-signal",
+        "score": 4,
+        "findings": 2,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 20,
+        "findings": 2,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "eb7cead5256505b67015f3718ff4f7da344615ce6f2407486a5d0a10b7c93e64",
+      "url": "https://www.bbc.com/news/videos/cz9nxx82xvqo",
+      "label": "benign",
+      "bytes": 300984,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 24,
+        "findings": 4,
+        "harvest_form": false
+      },
+      "with_url": {
+        "verdict": "weak-signal",
+        "score": 24,
+        "findings": 4,
+        "harvest_form": false
+      }
+    },
+    {
+      "sha256": "5bfaa8fa230d45599f56d29c8ed5d7e9afb13dbace184cd24c3abde99858fdde",
+      "url": "https://veronikalove.com/auth/index/login",
+      "label": "benign",
+      "bytes": 82138,
+      "bare": {
+        "verdict": "weak-signal",
+        "score": 24,
+        "findings": 3,
+        "harvest_form": true
+      },
+      "with_url": {
+        "verdict": "suspicious",
+        "score": 40,
+        "findings": 4,
+        "harvest_form": true
+      }
+    }
+  ]
+}

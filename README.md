@@ -217,6 +217,25 @@ Baselines on the same files: a password-input grep flags 29/29 kits and 41/41 lo
 
 **On bare files our separation is poor and not better than the baselines at the useful operating point.** With `--page-url` it is not: 69.0% of kits against 24.4% of real login pages. The differentiator is the kit analysis - what the page does, at byte level - which no free tool in this category does. The hash-chain scheme is the same one dastavej uses: dastavej is the general-purpose evidence packer, and chainfish applies it to a kit at capture. The detection claim is the one in the table above, with its sample and its caveat attached.
 
+### A second corpus, openly licensed: PhreshPhish
+
+The kit corpus above comes from a release whose licence is not one you could defend in writing. PhreshPhish is
+CC-BY-4.0, public, needs no account, and ships the page HTML itself
+(<https://huggingface.co/datasets/phreshphish/phreshphish>, arXiv:2507.10854). 40 phishing pages and 40 benign
+pages from one shard of the test split, analysed as bare files and then again with the URL the corpus recorded:
+
+| Run | Phishing detected (40) | Benign flagged (40) |
+|---|---|---|
+| bare file | **1/40 (2.5%)** | 4/40 (10.0%) |
+| with the recorded URL | **1/40 (2.5%)** | 6/40 (15.0%) |
+
+This is the worst number in this repository and it is here on purpose. The reason is measured, not guessed: the
+rules need a credential form to fire, and only 2 of these 40 phishing pages carry one - 13 of the 40 score zero.
+Most are redirect or interstitial stubs that hand the browser on somewhere else, so there is no form and no
+collection channel to find, and a host cannot help when there is no form for it to disagree with. The next change
+to the rules has to treat a redirect as a behaviour in its own right, and it will be measured on these same pages,
+by sha256, before it is claimed. Rows: `eval/phreshphish.json`; script: `eval/phreshphish.py`.
+
 ## Honest limits
 
 - Static analysis only. No JavaScript is executed, so a kit that builds itself at run time is judged on the text it shipped.

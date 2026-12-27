@@ -35,6 +35,7 @@ ANCHOR = os.path.join(ROOT, "eval", "anchor.json")
 THRESHOLDS = os.path.join(ROOT, "eval", "thresholds.json")
 CONSOLE_INPUTS = os.path.join(ROOT, "eval", "console-inputs.json")
 BASELINES = os.path.join(ROOT, "eval", "baselines.json")
+PHRESH = os.path.join(ROOT, "eval", "phreshphish.json")
 FACTS = os.path.join(ROOT, "docs", "facts.html")
 CONSOLE = os.path.join(ROOT, "docs", "console.html")
 README = os.path.join(ROOT, "README.md")
@@ -101,6 +102,8 @@ ALLOWED_FACTS = {
     "256": "SHA-256, the algorithm named in prose",
     "2022": "the APWG eCrime 2022 release the kit corpus comes from",
     "800": "the Tranco top 800 the login pages were fetched from",
+    "4.0": "the version in the CC-BY-4.0 licence name",
+    "2507.10854": "the arXiv number of the PhreshPhish paper",
     "10.6": "the speed note: 70 files in 10.6 seconds, stated as not measured at scale",
     "70": "the speed note: the sample it timed",
 }
@@ -121,6 +124,8 @@ def known_pairs() -> set:
         thresholds = json.load(fh)
     with open(BASELINES) as fh:
         baselines = json.load(fh)
+    with open(PHRESH) as fh:
+        phresh = json.load(fh)
     for key in ("kits", "kits_with_url"):
         pairs.add((results[key]["chainfish_harvest_detected"], results[key]["n"]))
     for key in ("legit", "legit_with_url"):
@@ -142,6 +147,12 @@ def known_pairs() -> set:
         pairs.add((per_corpus["phishing"][key], per_corpus["phishing"]["n"]))
     pairs.add((per_corpus["ham"]["flagged"], per_corpus["ham"]["n"]))
     pairs.add((per_corpus["ham"]["verify_ok"], per_corpus["ham"]["n"]))
+    pairs.add((phresh["phish_detected"], phresh["sample"]["phish"]))
+    pairs.add((phresh["benign_flagged"], phresh["sample"]["benign"]))
+    pairs.add((phresh["phish_detected_with_url"], phresh["sample"]["phish"]))
+    pairs.add((phresh["benign_flagged_with_url"], phresh["sample"]["benign"]))
+    pairs.add((phresh["phish_with_password_form"], phresh["sample"]["phish"]))
+    pairs.add((phresh["phish_scoring_zero"], phresh["sample"]["phish"]))
     for name in ("password_grep", "phishkit_analyzer"):
         entry = baselines[name]
         pairs.add((entry["kits_flagged"], entry["kits_n"]))
@@ -193,7 +204,8 @@ def check_facts(path: str) -> list:
                             % found.group(1))
 
     values = []
-    for measurement in (RESULTS, CUSTODY, PER_CORPUS, DEMO, ANCHOR, THRESHOLDS, CONSOLE_INPUTS, BASELINES):
+    for measurement in (RESULTS, CUSTODY, PER_CORPUS, DEMO, ANCHOR, THRESHOLDS, CONSOLE_INPUTS,
+                        BASELINES, PHRESH):
         with open(measurement) as fh:
             numbers_in(json.load(fh), values)
     accounted = set()

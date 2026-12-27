@@ -289,6 +289,10 @@
     ownBytes(function (bytes, name) {
       if (bytes === null) { ownHint.textContent = "choose a file or paste the source first"; return; }
       var url = ownUrl.value.trim();
+      // keep the visitor's filename, so the run output and the case record name the
+      // file they chose instead of an internal path
+      var safe = String(name || "input").replace(/[^\w.\-]+/g, "_").slice(-64) || "input";
+      var ownPath = "/work/" + safe;
       ownHint.textContent = "";
       cmdEl.textContent = "python3 -m chainfish analyze " + name + (url ? " --page-url " + url : "");
       ownBtn.disabled = true;
@@ -300,9 +304,8 @@
       var started = performance.now();
       setTimeout(function () {
         try {
-          put("work/own-input.html", "");
-          pyodide.FS.writeFile("/work/own-input.html", bytes);
-          pyodide.globals.set("own_path", "/work/own-input.html");
+          pyodide.FS.writeFile(ownPath, bytes);
+          pyodide.globals.set("own_path", ownPath);
           pyodide.globals.set("own_url", url);
           var result = pyodide.runPython([
             "import io, contextlib, shutil, json",

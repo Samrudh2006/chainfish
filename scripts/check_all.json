@@ -1,4 +1,5 @@
 {
  "self_test_floor": 8,
- "note": "the number of broken figures the self-test proves today; raising it is welcome, lowering it is a red build. It is 8 of 8 because the self-test now breaks figures in visible text only, and the page carries a check for its own version"
+ "expected_guards": 9,
+ "note": "self_test_floor is the number of broken figures the self-test proves today; it is 8 of 8 because the self-test breaks figures in visible text only, and the page carries a check for its own version. expected_guards is how many check_*.py guards this repository carries - the test-suite line is not a guard, so it is not counted here. Raising either is welcome; lowering either is a red build"
 }

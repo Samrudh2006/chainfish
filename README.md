@@ -274,6 +274,19 @@ pip install pytest                          # so the parity check can compare th
 python3 scripts/check_test_parity.py        # both runners must collect the same suite
 ```
 
+Run the guards with their exit status, not through a pipe: `python3 scripts/check_all.py > /tmp/guards.log 2>&1; echo $?`
+then read the file. A pipeline takes its status from the last command, and `| tail` is always zero, so a red run
+can read as a green one. The last line of the log says `RESULT: PASS` or `RESULT: FAIL` with the guard and test
+counts, so the verdict survives wherever stdout goes.
+
+`scripts/check_all.py` also enforces a floor on how many guards it found (`expected_guards` in
+`scripts/check_all.json`, 9 today). Enumerating by glob stops a guard being dropped from a list; the floor stops one
+being deleted from the repository. If you delete a guard on purpose, lower the floor in the same commit and say why.
+
+`scripts/check_commit_identity.py` reads the whole history by default (all 77 commits today, about 0.1 s) rather
+than a recent window, because the commits made in a hurry are the newest ones and a window is exactly what would
+skip them. `--limit N` narrows it when you want a window.
+
 `scripts/check_test_parity.py` exists because unittest and pytest do not collect the same tests: a suite can
 print "ok" locally while CI runs fewer, and a suite missing tests should never read green.
 

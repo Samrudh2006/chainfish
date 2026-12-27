@@ -59,6 +59,20 @@ def guards() -> list:
     return found
 
 
+def _expected_guards() -> int:
+    """How many guards this repository is supposed to have.
+
+    Enumerating by glob stops a guard being dropped from a list; a floor stops it
+    being dropped from the repository. Counted as guards only - the test-suite line
+    is not a guard, which is the mistake the first lane to add a floor made.
+    """
+    try:
+        with open(CONFIG, encoding="utf-8") as fh:
+            return int(json.load(fh).get("expected_guards", 0))
+    except (OSError, ValueError):
+        return 0
+
+
 def _floor() -> int:
     """The number of broken figures the self-test must reject in this repository.
 
@@ -117,10 +131,26 @@ def run_all(verbose: bool = True) -> int:
                          {line[3:] for line in before.splitlines()})
         print("\nnote: running the guards rewrote %d file(s): %s"
               % (len(changed), ", ".join(changed[:5])), file=sys.stderr)
+    # A verdict on stdout, in one line, on purpose. The ok lines go to stdout and the
+    # failure lines to stderr, so a reader who pipes the output into tail can lose the
+    # failure and keep the calm; and `| tail` takes its exit status from tail, which is
+    # always zero. This line makes the outcome readable wherever stdout goes, and the
+    # exit code stays the authority.
+    guards_run = len(guards())
+    floor = _expected_guards()
+    tests_run = (re.search(r"Ran (\d+) test", tests.stderr or tests.stdout or "") or [None, "?"])[1]
+    if floor and guards_run < floor:
+        failures += 1
+        print("FAIL %d guards were found and this repository is supposed to have at least %d: "
+              "a guard has been removed, not just dropped from a list" % (guards_run, floor),
+              file=sys.stderr)
     if failures:
         print("\n%d guard(s) failed" % failures, file=sys.stderr)
+        print("RESULT: FAIL  %d of %d guards (floor %d), %s tests"
+              % (failures, guards_run, floor, tests_run))
         return 1
     print("\nall guards pass")
+    print("RESULT: PASS  %d guards (floor %d), %s tests" % (guards_run, floor, tests_run))
     return 0
 
 

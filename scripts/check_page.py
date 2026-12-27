@@ -98,6 +98,7 @@ ALLOWED_FACTS = {
     "3": "section heading",
     "4": "section heading and 4b",
     "5": "section heading",
+    "6": "section heading",
     "2026": "the year in the capture dates",
     "256": "SHA-256, the algorithm named in prose",
     "2022": "the APWG eCrime 2022 release the kit corpus comes from",

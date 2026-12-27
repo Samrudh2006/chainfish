@@ -251,3 +251,81 @@ class PageNumberTests(unittest.TestCase):
         result = subprocess.run([sys.executable, os.path.join(root, "scripts", "check_page.py")],
                                 cwd=root, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+class AnchorTests(unittest.TestCase):
+    """The edge of a hash chain, and what the anchor does about it."""
+
+    def setUp(self):
+        from chainfish import anchor
+        self.anchor = anchor
+        self.root = tempfile.mkdtemp(prefix="cf-anchor-test-")
+        self.case = Case(self.root)
+        art = self.case.add_bytes(KIT.encode(), source="memory", method="test", label="page")
+        res = analyze.score_and_verdict(analyze.analyse_document(self.case, art, KIT))
+        payload = {"analysis": res.to_dict(), "artefacts": self.case.artefacts}
+        report.write_json(self.root, payload)
+        self.case.append("report", report_sha256=sha256_file(os.path.join(self.root, "report.json")))
+        self.case.seal({})
+        self.anchor_path = os.path.join(self.root, "anchors.jsonl")
+        self.anchor.append(self.anchor_path, self.root, self.case.case_id,
+                           sha256_file(os.path.join(self.root, "manifest.json")),
+                           len(self.case.artefacts), self.case._seq)
+
+    def tearDown(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def _reseal(self):
+        """An attacker with write access to the pack: recompute every hash."""
+        from chainfish.case import GENESIS, entry_hash
+        manifest_sha = sha256_file(os.path.join(self.root, "manifest.json"))
+        ledger = os.path.join(self.root, "ledger.jsonl")
+        entries = [json.loads(l) for l in open(ledger) if l.strip()]
+        prev = GENESIS
+        for entry in entries:
+            entry.pop("hash", None)
+            entry["prev"] = prev
+            if entry.get("action") == "seal":
+                entry["manifest_sha256"] = manifest_sha
+            if entry.get("action") == "report":
+                entry["report_sha256"] = sha256_file(os.path.join(self.root, "report.json"))
+            entry["hash"] = entry_hash(entry)
+            prev = entry["hash"]
+        with open(ledger, "w") as fh:
+            for entry in entries:
+                fh.write(json.dumps(entry, sort_keys=True) + "\n")
+
+    def test_an_anchored_pack_verifies(self):
+        ok, lines = self.anchor.verify_anchor(self.root, self.anchor_path)
+        self.assertTrue(ok, "\n".join(lines))
+
+    def test_the_chain_alone_accepts_a_resealed_pack(self):
+        # not a defect: this is the exact edge the anchor exists for, kept as a
+        # test so the claim cannot quietly stop being true in either direction
+        path = os.path.join(self.root, "report.json")
+        data = json.load(open(path))
+        data["analysis"]["score"] = 0
+        json.dump(data, open(path, "w"), indent=2)
+        self._reseal()
+        self.assertTrue(verify.verify_case(self.root)[0])
+        self.assertFalse(self.anchor.verify_anchor(self.root, self.anchor_path)[0])
+
+    def test_an_entry_removed_from_the_anchor_file_is_caught(self):
+        kept = [e for e in self.anchor.read_anchors(self.anchor_path)
+                if str(e.get("case")) != self.case.case_id]
+        with open(self.anchor_path, "w") as fh:
+            for entry in kept:
+                fh.write(json.dumps(entry, sort_keys=True) + "\n")
+        ok, lines = self.anchor.verify_anchor(self.root, self.anchor_path)
+        self.assertFalse(ok)
+        self.assertTrue(any("no anchor entry" in line for line in lines), "\n".join(lines))
+
+    def test_an_edited_anchor_entry_is_caught(self):
+        entries = self.anchor.read_anchors(self.anchor_path)
+        entries[-1]["root"] = "0" * 64
+        with open(self.anchor_path, "w") as fh:
+            for entry in entries:
+                fh.write(json.dumps(entry, sort_keys=True) + "\n")
+        ok, lines = self.anchor.verify_anchor(self.root, self.anchor_path)
+        self.assertFalse(ok)
+        self.assertTrue(any("contents do not hash" in line for line in lines), "\n".join(lines))

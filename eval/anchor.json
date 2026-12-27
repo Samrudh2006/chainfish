@@ -1,0 +1,33 @@
+{
+  "samples": 2,
+  "source": "samples/ - the pages committed in this repository",
+  "anchored_at_capture_pass": 2,
+  "resealed_pack_passes_chain_alone": 2,
+  "resealed_pack_caught_by_anchor": 2,
+  "anchor_entry_removed_caught": 2,
+  "anchor_entry_edited_caught": 2,
+  "rows": [
+    {
+      "path": "samples/legit-login-demo.html",
+      "case": "case-20261227T170211Z",
+      "root": "1956fb08bf0d5cc9a3ec455f039d5824bff2b392f0f8f4c54fa55b8629cf5a84",
+      "verify_at_capture": true,
+      "anchored_at_capture": true,
+      "after_reseal_chain_alone": true,
+      "after_reseal_anchored": false,
+      "anchor_entry_removed_caught": true,
+      "anchor_entry_edited_caught": true
+    },
+    {
+      "path": "samples/office365-demo.html",
+      "case": "case-20261227T170211Z",
+      "root": "0abbb0556accc5bf2cc0dd29ba8d3ad026ec22b7bb8623e6cfbf3fc28b9321b8",
+      "verify_at_capture": true,
+      "anchored_at_capture": true,
+      "after_reseal_chain_alone": true,
+      "after_reseal_anchored": false,
+      "anchor_entry_removed_caught": true,
+      "anchor_entry_edited_caught": true
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 """Command line interface.
 
-    chainfish analyze <file-or-url> [--out DIR] [--fetch] [--json]
-    chainfish verify <case-dir>
+    chainfish analyze <file-or-url> [--out DIR] [--fetch] [--json] [--anchor FILE]
+    chainfish verify <case-dir> [--anchor FILE]
     chainfish fingerprints [--json]
     chainfish version
 
@@ -18,7 +18,7 @@ import sys
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
-from . import __version__, analyze, deobf, extract, fetch, ingest, report, verify
+from . import __version__, analyze, anchor, deobf, extract, fetch, ingest, report, verify
 from .case import Case, sha256_file, utcnow
 
 BANNER = "chainfish %s  ·  phishing kit analysis with chain of custody" % __version__
@@ -164,12 +164,27 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     verify_path = verify.write_verification(root, ok, lines)
     case.append("verify", result="pass" if ok else "fail", checks=len(lines))
 
+    # The anchor is written after the last ledger write, because the number it
+    # records is the hash of that entry. Writing it earlier would anchor a pack
+    # that the next append then changed.
+    anchored = None
+    if args.anchor:
+        anchored = anchor.append(args.anchor, root, case.case_id,
+                                 sha256_file(os.path.join(root, "manifest.json")),
+                                 len(case.artefacts), case._seq)
+        aok, alines = anchor.verify_anchor(root, args.anchor)
+        lines = lines + alines
+        ok = ok and aok
+        verify.write_verification(root, ok, lines)
+
     if args.json:
         payload["verification"] = {"ok": ok, "checks": lines}
         print(json.dumps(payload, indent=2, sort_keys=True))
     elif not args.quiet:
         _print_summary(payload, root)
         print("verify       %s  (%s)" % ("PASS" if ok else "FAIL", verify_path))
+        if anchored:
+            print("anchor       %s  root %s…" % (os.path.abspath(args.anchor), str(anchored["root"])[:16]))
         if not ok:
             print("WARNING: verification of this pack failed; see %s" % verify_path, file=sys.stderr)
     return 0 if ok else 1
@@ -177,6 +192,10 @@ def cmd_analyze(args: argparse.Namespace) -> int:
 
 def cmd_verify(args: argparse.Namespace) -> int:
     ok, lines = verify.verify_case(args.case)
+    if args.anchor:
+        aok, alines = anchor.verify_anchor(os.path.abspath(args.case), args.anchor)
+        lines = lines + alines
+        ok = ok and aok
     for line in lines:
         print(line)
     path = verify.write_verification(args.case, ok, lines)
@@ -212,10 +231,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_an.add_argument("--page-url", help="the URL this page was served from, when you know it")
     p_an.add_argument("--json", action="store_true", help="print the whole case as JSON")
     p_an.add_argument("--quiet", action="store_true", help="no console summary")
+    p_an.add_argument("--anchor", metavar="FILE",
+                      help="append this case's root to an anchor file you keep outside the pack")
     p_an.set_defaults(func=cmd_analyze)
 
     p_v = sub.add_parser("verify", help="re-check a case directory against its own record")
     p_v.add_argument("case", help="case directory produced by `chainfish analyze`")
+    p_v.add_argument("--anchor", metavar="FILE",
+                     help="also check the pack against the anchor file written at capture")
     p_v.set_defaults(func=cmd_verify)
 
     p_f = sub.add_parser("fingerprints", help="list the kit and technique rules")

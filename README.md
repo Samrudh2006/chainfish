@@ -97,6 +97,7 @@ Indicators
 - **Kit fingerprints.** 45 rules in `chainfish/rules/kits.json`, each with the pattern, why it matters and a source. Marker rules (a kit's own name left in the source) are labelled as leads, not attributions.
 - **Obfuscation is peeled, not ignored.** Hex escapes, `\u` escapes, `String.fromCharCode`, `atob`, base64 blobs, `document.write(unescape(...))` are decoded in layers; a match reports which layer and which offset it came from.
 - **What the server showed, hashed at capture.** With `--fetch`, the same moment that stores the bytes also records the address the host answered from and the certificate it presented - subject, issuer, validity, and the SHA-256 of the DER - as artefacts in the ledger, each with the method that asked for it (endpoint, resolver answer, handshake mode). A page can be changed or taken down a minute later; these cannot be, which is what makes them provenance. A certificate that does not validate is kept and labelled rather than dropped, because for a kit on a hostname it does not own that failure is the interesting part. `eval/server-probe.json` is a live record of what the code reads from two real hosts.
+- **A re-sealed pack is caught, if the case was anchored.** A hash chain proves the pack is internally consistent; it cannot prove the pack in your hands is the one that was captured, because whoever can edit a case can recompute its hashes. `--anchor FILE` writes the pack's root to a file outside the pack at capture time, and `verify --anchor` then fails a pack that was re-sealed after it. `eval/anchor.py` plays the attacker: the re-sealed pack passes the chain alone 2 of 2 times and is caught by the anchor 2 of 2 times. The limit is stated rather than hidden: an anchor file the attacker also controls proves nothing, so keep it off the box the case lives on.
 - **Passive by default.** Nothing touches the network unless you pass `--fetch`, which makes exactly one GET per URL, stores the bytes, records the request and response headers, refuses private address space, and never submits a form.
 
 ## The case directory
@@ -128,6 +129,8 @@ All numbers below come out of `eval/` over files listed in `eval/corpus-manifest
 | Ledger entry edited, caught | **20 of 20** |
 | Ledger truncated, caught | **20 of 20** |
 | Report edited, caught | **20 of 20** |
+| Pack re-sealed from scratch, chain alone | **2 of 2 pass** (the edge a hash chain cannot cross) |
+| Pack re-sealed from scratch, caught by the anchor | **2 of 2** |
 | Artefacts any baseline preserves for later re-checking | **0** (phishkit-analyzer, password-grep, IOK ruleset, urlscan workflows) |
 
 That last row is the reason this tool exists. The other tools give you a verdict and throw the bytes away.
@@ -187,6 +190,7 @@ Baselines on the same files: a password-input grep flags 29/29 kits and 41/41 lo
 - SPF, DKIM and DMARC verdicts are quoted from the receiving server's header, not recomputed.
 - Registrable domains are the last two labels; a public-suffix list is not bundled, so `co.uk` style second levels are shown as `co.uk`.
 - A kit marker is a lead. It names a kit family whose string appears in the source, not the person or group behind it.
+- The anchor proves a pack is the one that was captured only to someone who trusts the anchor file. If the attacker controls the pack and the anchor, nothing in this tool helps; that is why the anchor is a file you keep elsewhere, not a claim inside the case.
 - Absence from the top-100k domain list is not proof of anything on its own.
 - The server facts are what the host presented at the moment of capture, not an identity claim: a certificate that fails validation is recorded as such, and an address can be reassigned afterwards.
 - No rendered DOM and no screenshot. urlscan renders the page in a real browser and captures what the DOM became; that needs a browser engine in the capture path, which breaks the single-file, no-install model this tool is built on. The kit's shipped source is what gets analysed, and the limit is stated here rather than half-built.
@@ -194,8 +198,8 @@ Baselines on the same files: a password-input grep flags 29/29 kits and 41/41 lo
 ## Commands
 
 ```bash
-chainfish analyze <file|url> [--out DIR] [--fetch] [--page-url URL] [--json] [--quiet]
-chainfish verify <case-dir>
+chainfish analyze <file|url> [--out DIR] [--fetch] [--page-url URL] [--anchor FILE] [--json] [--quiet]
+chainfish verify <case-dir> [--anchor FILE]
 chainfish fingerprints [--json]
 chainfish version
 ```
@@ -203,7 +207,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 36 tests
+python3 -m unittest discover -s tests -v   # 40 tests
 ```
 
 ## Licence

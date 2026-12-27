@@ -28,7 +28,10 @@ code{background:#eef2f8;padding:1px 5px;border-radius:4px;font-size:13px}a{color
 <tr><td>Ledger edit</td><td>the action field of the first ledger entry</td><td>20 of 20</td></tr>
 <tr><td>Ledger truncation</td><td>the last entry removed</td><td>20 of 20</td></tr>
 <tr><td>Report edit</td><td>the score in <code>report.json</code> set to 0</td><td>20 of 20</td></tr>
+<tr><td>Re-seal from scratch, chain alone</td><td>verdict changed, then every ledger hash recomputed</td><td><b>2 of 2 pass</b> - the edge a chain cannot cross</td></tr>
+<tr><td>Re-seal from scratch, anchored</td><td>same pack, checked with <code>verify --anchor</code></td><td><b>2 of 2 caught</b></td></tr>
 </table></div>
+<p class="small">The anchor is written at capture to a file outside the pack, one line per case, and that file is itself a hash chain. Method: <code>eval/anchor.py</code>, over the pages committed in <code>samples/</code>. What it cannot do: an attacker who controls the anchor file too is out of scope, and the README says so.</p>
 
 <h2>4. Detection numbers</h2>
 <p>Sample: 29 real phishing kit pages from the APWG eCrime 2022 leaky-kits release (one page per kit, kept only when the page has a password input), and 41 real login pages fetched once each from the Tranco top 800. Script: <code>eval/run.py</code>. Baselines were run on the same bytes in the same process.</p>

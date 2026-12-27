@@ -31,6 +31,7 @@ RESULTS = os.path.join(ROOT, "eval", "results.json")
 CUSTODY = os.path.join(ROOT, "eval", "custody.json")
 PER_CORPUS = os.path.join(ROOT, "eval", "labelled-eml-summary.json")
 DEMO = os.path.join(ROOT, "eval", "demo-run.json")
+ANCHOR = os.path.join(ROOT, "eval", "anchor.json")
 CONSOLE = os.path.join(ROOT, "docs", "console.html")
 README = os.path.join(ROOT, "README.md")
 
@@ -171,6 +172,12 @@ def main(argv: list[str] | None = None) -> int:
         (per_corpus["ham"]["flagged"], per_corpus["ham"]["n"]),
         (per_corpus["ham"]["verify_ok"], per_corpus["ham"]["n"]),
     }
+    with open(ANCHOR) as fh:
+        anchored = json.load(fh)
+    pairs.add((anchored["resealed_pack_caught_by_anchor"], anchored["samples"]))
+    if "re-sealed from scratch" not in visible_text(page):
+        problems.append("the page no longer states that a re-sealed pack is caught by the anchor, "
+                        "which is the one thing eval/anchor.json measures")
     for found in re.finditer(r"(\d[\d,]*) of (\d[\d,]*)", visible_text(page)):
         pair = (int(found.group(1).replace(",", "")), int(found.group(2).replace(",", "")))
         if pair not in pairs:
@@ -237,7 +244,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # Every other number on the page must come from one of the committed files.
     values: list = []
-    for path in (RESULTS, CUSTODY, PER_CORPUS, DEMO):
+    for path in (RESULTS, CUSTODY, PER_CORPUS, DEMO, ANCHOR):
         with open(path) as fh:
             numbers_in(json.load(fh), values)
     accounted = set()

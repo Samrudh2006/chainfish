@@ -394,3 +394,14 @@ class BrandFoldingTests(unittest.TestCase):
     def test_folding_does_not_invent_a_brand(self):
         from chainfish import brands
         self.assertEqual(brands.matches("Jiu-Jitsu in Bridport", "jiu-jitsuinbridport.blogspot.pt"), [])
+
+
+class EngineSyncTests(unittest.TestCase):
+    """The page runs the copy in docs/engine; the copy has to be the package."""
+
+    def test_the_shipped_engine_matches_the_package(self):
+        import subprocess
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        result = subprocess.run([sys.executable, os.path.join(root, "scripts", "check_engine_sync.py")],
+                                cwd=root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

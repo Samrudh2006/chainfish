@@ -170,8 +170,12 @@
       // fourteen times the latency for the same bytes.
       var wanted = ENGINE.slice();
       for (var key in SAMPLES) wanted.push(SAMPLES[key].file);
+      // Revalidate rather than reuse: raw.githubusercontent serves these with a
+      // five-minute max-age, so a visitor who ran the tool an hour ago could run a
+      // stale engine for five minutes after a fix lands. A conditional request costs
+      // a 304 and removes that window.
       var fetched = await Promise.all(wanted.map(function (path) {
-        return fetch(base + path).then(function (res) {
+        return fetch(base + path, { cache: "no-cache" }).then(function (res) {
           if (!res.ok) throw new Error("cannot fetch " + base + path);
           return res.text().then(function (text) { return [path, text]; });
         });

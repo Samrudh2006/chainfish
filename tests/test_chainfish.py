@@ -377,3 +377,20 @@ class AnchorGuardTests(unittest.TestCase):
         self.assertTrue(os.path.exists(anchor_path))
         code, output = self._run("verify", case_dir, "--anchor", anchor_path)
         self.assertEqual(code, 0, output)
+
+
+class BrandFoldingTests(unittest.TestCase):
+    """A brand mangled with diacritics is still that brand."""
+
+    def test_a_diacritic_mangled_brand_is_still_found(self):
+        from chainfish import brands
+        self.assertIn("trezor", brands.matches("Trez\u00f5r\u00ae Br\u00efdge\u00ae | Secure Crypto Management",
+                                                "treser-bridge.pages.dev"))
+
+    def test_the_real_brand_owning_the_host_is_not_an_impersonation(self):
+        from chainfish import brands
+        self.assertEqual(brands.matches("Trez\u00f5r Br\u00efdge", "trezor.io"), [])
+
+    def test_folding_does_not_invent_a_brand(self):
+        from chainfish import brands
+        self.assertEqual(brands.matches("Jiu-Jitsu in Bridport", "jiu-jitsuinbridport.blogspot.pt"), [])

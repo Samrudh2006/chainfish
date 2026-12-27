@@ -9,6 +9,7 @@ call it one.
 
 from __future__ import annotations
 
+import unicodedata
 from typing import Dict, List, Optional
 
 BRANDS: Dict[str, Dict[str, object]] = {
@@ -51,7 +52,20 @@ BRANDS: Dict[str, Dict[str, object]] = {
     "twitter": {"tokens": ["twitter", " x.com"], "domains": ["twitter.com", "x.com"]},
     "irctc": {"tokens": ["irctc"], "domains": ["irctc.co.in"]},
     "epfo": {"tokens": ["epfo", "provident fund"], "domains": ["epfindia.gov.in"]},
+    "trezor": {"tokens": ["trezor"], "domains": ["trezor.io"]},
 }
+
+
+def fold(text: str) -> str:
+    """Lowercase, with diacritics removed.
+
+    Phishing pages mangle brand names to defeat the obvious match: "Trezor" with a
+    tilde on the o is Trezor, and a matcher that compares raw text sees no brand at
+    all. NFKD splits an accented letter into its base plus a combining mark, so
+    dropping the marks recovers the name the attacker was hiding.
+    """
+    decomposed = unicodedata.normalize("NFKD", text or "")
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch)).lower()
 
 
 def _labels_of(domain: str) -> List[str]:
@@ -82,11 +96,11 @@ def owns(name: str, host: str) -> bool:
 
 def matches(text: str, host: str) -> List[str]:
     """Brands named in the text that do not own the host."""
-    lowered = (text or "").lower()
+    lowered = fold(text)
     found: List[str] = []
     for name, spec in BRANDS.items():
         tokens = spec["tokens"]  # type: ignore[assignment]
-        if not any(tok in lowered for tok in tokens):  # type: ignore[union-attr]
+        if not any(fold(tok) in lowered for tok in tokens):  # type: ignore[union-attr]
             continue
         if owns(name, host):
             continue

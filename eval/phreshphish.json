@@ -16,6 +16,14 @@
   "benign_flagged_with_url": 6,
   "phish_rate_with_url_pct": 2.5,
   "benign_rate_with_url_pct": 15.0,
+  "brand_claims_before": {
+    "phish": 0,
+    "benign": 0
+  },
+  "brand_claims_after": {
+    "phish": 9,
+    "benign": 1
+  },
   "phish_with_password_form": 2,
   "phish_scoring_zero": 13,
   "rows": [

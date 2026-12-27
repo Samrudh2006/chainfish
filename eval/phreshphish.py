@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import tempfile
 
@@ -32,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
-from chainfish import analyze, ingest  # noqa: E402
+from chainfish import analyze, brands, ingest  # noqa: E402
 from chainfish.case import Case  # noqa: E402
 
 OUT = os.path.join(HERE, "phreshphish.json")
@@ -81,6 +82,21 @@ def analyse(row, work, page_url):
         "findings": len(res.findings),
         "harvest_form": any(t.has_password for t in res.harvest_targets),
     }
+
+
+def brand_claims(rows):
+    """Pages whose title names a brand the host does not belong to, per label."""
+    counts = {"phish": 0, "benign": 0}
+    for row in rows:
+        title = ""
+        found = re.search(r"<title[^>]*>(.*?)</title>", row["html"].decode("utf-8", "replace"),
+                          re.S | re.I)
+        if found:
+            title = found.group(1)
+        host = re.sub(r"^https?://", "", row["url"]).split("/")[0]
+        if brands.matches(title, host):
+            counts[row["label"]] += 1
+    return counts
 
 
 def measure(rows):
@@ -141,6 +157,11 @@ def main(argv=None):
         # Why the number is what it is, measured rather than asserted: the rules need a
         # credential form to fire, and most of these pages are redirect or interstitial
         # stubs that carry none.
+        # Recorded before the diacritic folding and the trezor entry landed, on this
+        # same sample: no page claimed a brand in its title. The "after" figure is
+        # computed live by brand_claims().
+        "brand_claims_before": {"phish": 0, "benign": 0},
+        "brand_claims_after": brand_claims(rows),
         "phish_with_password_form": sum(1 for r in phish if r["bare"]["harvest_form"]),
         "phish_scoring_zero": sum(1 for r in phish if r["bare"]["score"] == 0),
         "rows": results,

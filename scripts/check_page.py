@@ -153,6 +153,9 @@ def known_pairs() -> set:
     pairs.add((phresh["benign_flagged_with_url"], phresh["sample"]["benign"]))
     pairs.add((phresh["phish_with_password_form"], phresh["sample"]["phish"]))
     pairs.add((phresh["phish_scoring_zero"], phresh["sample"]["phish"]))
+    for phase in ("brand_claims_before", "brand_claims_after"):
+        pairs.add((phresh[phase]["phish"], phresh["sample"]["phish"]))
+        pairs.add((phresh[phase]["benign"], phresh["sample"]["benign"]))
     for name in ("password_grep", "phishkit_analyzer"):
         entry = baselines[name]
         pairs.add((entry["kits_flagged"], entry["kits_n"]))

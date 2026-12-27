@@ -15,7 +15,8 @@ Measured: **87 of 87** excerpts re-derived from the stored bytes across 20 cases
 
 ### Try it now
 
-**<https://samrudh2006.github.io/chainfish/>** - the analyser runs in the tab on the bundled case, and on your own: choose a saved page or paste its source, and the verdict, the findings and the input's SHA-256 are computed from those bytes. No install, no account, no key.
+**<https://samrudh2006.github.io/chainfish/>** - the page is 36 KB on load; the Python engine boots when you press
+run, then stays warm. The analyser runs in the tab on the bundled case, and on your own: choose a saved page or paste its source, and the verdict, the findings and the input's SHA-256 are computed from those bytes. No install, no account, no key.
 
 ### Your own page, in the tab
 

@@ -85,14 +85,14 @@
     saved page or paste its source, press run, and read the findings, the harvest target and the case files it
     writes - every number comes from the bytes you gave it. Nothing is uploaded: the page is read in the browser
     and never leaves it.</p>
-  <span class="status" id="status">loading the engine...</span>
+  <span class="status" id="status">the engine loads when you press run - about 10 MB, once</span>
   <div class="controls">
     <select id="sample">
       <option value="malicious">samples/office365-demo.html &middot; a fake Office 365 login posting off-domain</option>
       <option value="legit">samples/legit-login-demo.html &middot; a real GitHub login, same shape, honest negative</option>
     </select>
-    <button class="primary" id="run" disabled>Run the analysis</button>
-    <span class="hint" id="hint">first load downloads the Python runtime (~10 MB), then it is cached</span>
+    <button class="primary" id="run">Run the analysis</button>
+    <span class="hint" id="hint">the Python runtime (~10 MB) is fetched when you press run, then cached</span>
   </div>
   <div class="own">
     <h2>Your own page</h2>
@@ -105,7 +105,7 @@
     </div>
     <textarea id="ownpaste" rows="4" placeholder="...or paste the page source here" aria-label="page source"></textarea>
     <div class="row">
-      <button class="primary" id="runown" disabled>Analyse this page</button>
+      <button class="primary" id="runown">Analyse this page</button>
       <span class="hint" id="ownhint"></span>
     </div>
   </div>
@@ -166,16 +166,17 @@
       pyodide.FS.mkdirTree("/chainfish");
       pyodide.FS.mkdirTree("/samples");
       pyodide.FS.mkdirTree("/work");
-      for (var i = 0; i < ENGINE.length; i++) {
-        var res = await fetch(base + ENGINE[i]);
-        if (!res.ok) throw new Error("cannot fetch " + base + ENGINE[i]);
-        await put(ENGINE[i], await res.text());
-      }
-      for (var key in SAMPLES) {
-        var r2 = await fetch(base + SAMPLES[key].file);
-        if (!r2.ok) throw new Error("cannot fetch " + base + SAMPLES[key].file);
-        await put(SAMPLES[key].file, await r2.text());
-      }
+      // Fetched together, not one after another: fourteen round trips in series is
+      // fourteen times the latency for the same bytes.
+      var wanted = ENGINE.slice();
+      for (var key in SAMPLES) wanted.push(SAMPLES[key].file);
+      var fetched = await Promise.all(wanted.map(function (path) {
+        return fetch(base + path).then(function (res) {
+          if (!res.ok) throw new Error("cannot fetch " + base + path);
+          return res.text().then(function (text) { return [path, text]; });
+        });
+      }));
+      for (var i = 0; i < fetched.length; i++) await put(fetched[i][0], fetched[i][1]);
       pyodide.runPython('import sys, os\nos.chdir("/work")\nsys.path.insert(0, "/")\nimport chainfish');
       statusEl.textContent = "engine ready - chainfish " + pyodide.runPython("chainfish.__version__");
       statusEl.className = "status ready";
@@ -205,7 +206,7 @@
       '<div><span class="lab">runtime</span><b>' + (timing.textContent || "-") + "</b></div>";
   }
   runBtn.addEventListener("click", function () {
-    if (!pyodide) return;
+    if (!pyodide) { withEngine(function () { runBtn.click(); }); return; }
     var s = SAMPLES[sel.value];
     cmdEl.textContent = "python3 -m chainfish analyze " + s.file + " --page-url " + s.url;
     runBtn.disabled = true;
@@ -312,7 +313,7 @@
   });
 
   ownBtn.addEventListener("click", function () {
-    if (!pyodide) return;
+    if (!pyodide) { withEngine(function () { ownBtn.click(); }); return; }
     ownBytes(function (bytes, name) {
       if (bytes === null) { ownHint.textContent = "choose a file or paste the source first"; return; }
       var url = ownUrl.value.trim();
@@ -388,7 +389,20 @@
     });
   });
   if (params.get("sample") && SAMPLES[params.get("sample")]) sel.value = params.get("sample");
-  var booted = boot();
+  // Nothing heavy loads until the visitor asks for a run. The page used to fetch the
+  // Python runtime and fourteen engine files on load, which is a lot of megabytes for
+  // someone who only came to read the page.
+  var booting = null;
+  function ensureEngine() {
+    if (!booting) booting = boot();
+    return booting;
+  }
+  function withEngine(then) {
+    statusEl.textContent = "loading the engine...";
+    statusEl.className = "status";
+    return ensureEngine().then(function () { if (pyodide) then(); });
+  }
+  var booted = params.get("run") === "1" ? ensureEngine() : null;
   if (params.get("run") === "1") booted.then(function () { if (!runBtn.disabled) runBtn.click(); });
 })();
 </script>

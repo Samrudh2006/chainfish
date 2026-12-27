@@ -521,6 +521,64 @@ class CaseRootTests(unittest.TestCase):
 class WorktreeIndexTests(unittest.TestCase):
     """A file git calls clean whose bytes differ from its blob is the silent omission."""
 
+    GUARD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                         "scripts", "check_worktree_matches_index.py")
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix="cf-wt-")
+        self.env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.com",
+                        GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.com")
+        self._git("init", "-q", ".")
+        self._git("config", "core.autocrlf", "true")
+        os.makedirs(os.path.join(self.root, "scripts"))
+        shutil.copy(self.GUARD, os.path.join(self.root, "scripts"))
+        self.path = os.path.join(self.root, "notes.txt")
+        with open(self.path, "wb") as fh:
+            fh.write(b"one\ntwo\nthree\n")
+        self._git("add", "notes.txt")
+        self._git("commit", "-q", "-m", "seed")
+
+    def tearDown(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def _git(self, *args):
+        import subprocess
+        result = subprocess.run(["git", "-C", self.root] + list(args), capture_output=True,
+                                text=True, env=self.env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return result.stdout
+
+    def _guard(self):
+        import subprocess
+        return subprocess.run([sys.executable, os.path.join(self.root, "scripts",
+                                                            "check_worktree_matches_index.py")],
+                              cwd=self.root, capture_output=True, text=True)
+
+    def test_a_clean_tree_passes(self):
+        self.assertEqual(self._guard().returncode, 0)
+
+    def test_a_crlf_only_rewrite_passes_because_that_difference_is_gits(self):
+        with open(self.path, "wb") as fh:
+            fh.write(b"one\r\ntwo\r\nthree\r\n")
+        self.assertEqual(self._guard().returncode, 0)
+
+    def test_a_change_git_cannot_see_fails_by_name(self):
+        self._git("update-index", "--assume-unchanged", "notes.txt")
+        with open(self.path, "wb") as fh:
+            fh.write(b"one\ntwo\nthref\n")  # one character, same length
+        result = self._guard()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("notes.txt", result.stderr)
+
+    def test_restoring_it_passes_again(self):
+        self._git("update-index", "--assume-unchanged", "notes.txt")
+        with open(self.path, "wb") as fh:
+            fh.write(b"one\ntwo\nthref\n")
+        self.assertEqual(self._guard().returncode, 1)
+        self._git("update-index", "--no-assume-unchanged", "notes.txt")
+        self._git("checkout", "--", "notes.txt")
+        self.assertEqual(self._guard().returncode, 0)
+
     def test_every_tracked_file_is_the_blob_the_index_holds(self):
         import subprocess
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

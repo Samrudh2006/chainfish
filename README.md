@@ -269,7 +269,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 59 tests, the runner CI uses
+python3 -m unittest discover -s tests -v   # 63 tests, the runner CI uses
 pip install pytest                          # so the parity check can compare the two runners
 python3 scripts/check_test_parity.py        # both runners must collect the same suite
 ```
@@ -288,7 +288,11 @@ git blob hash with the one the index holds, without consulting the stat cache. g
 is unmodified from size, mtime, ctime and inode; a file edited while those still match is reported
 clean, `git add -A` adds nothing, and the commit claims a change it does not contain. Verify a
 pushed commit from a fresh clone, not from the working tree: the working tree is the one place
-where a silent omission cannot be seen.
+where a silent omission cannot be seen. It compares content with content, reading the blob through
+`git cat-file blob`, so a blob that itself holds CRLF is not a mismatch; and it ignores line-ending
+differences on purpose, so a change to line endings alone is not caught. Work that git can see is
+not a failure either, because `git add -A` will carry it: the guard speaks only about the case where
+git says clean and the bytes say otherwise. To see it fail, mark a path assume-unchanged and edit it.
 
 `scripts/check_commit_identity.py` reads the whole history by default (all 77 commits today, about 0.1 s) rather
 than a recent window, because the commits made in a hurry are the newest ones and a window is exactly what would

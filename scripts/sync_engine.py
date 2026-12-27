@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import filecmp
 import os
+import re
 import shutil
 import sys
 
@@ -26,6 +27,7 @@ PACKAGE = os.path.join(ROOT, "chainfish")
 TARGET = os.path.join(ROOT, "docs", "engine", "chainfish")
 SAMPLES = os.path.join(ROOT, "samples")
 SAMPLES_TARGET = os.path.join(ROOT, "docs", "engine", "samples")
+CONSOLE = os.path.join(ROOT, "docs", "console.html")
 
 # Only what the browser needs: the modules, the rules and the domain list. Caches
 # and bytecode are not shipped, and a file that appears here without being listed
@@ -53,6 +55,23 @@ def sample_files():
                   if os.path.isfile(os.path.join(SAMPLES, name)))
 
 
+def console_references():
+    """Every path the console asks ./engine/ for, read from the page itself.
+
+    The copy can be perfectly in step with the package and still be useless if the
+    page names a file that is not in it - the page would 404 at run time and every
+    local test would pass, because a local run imports the package.
+    """
+    if not os.path.exists(CONSOLE):
+        return [], []
+    with open(CONSOLE, encoding="utf-8") as fh:
+        page = fh.read()
+    engine = re.search(r"var ENGINE = \[(.*?)\];", page, re.S)
+    modules = re.findall(r'"([^"]+)"', engine.group(1)) if engine else []
+    samples = re.findall(r'file:\s*"([^"]+)"', page)
+    return modules, samples
+
+
 def check() -> int:
     problems = []
     for rel in wanted():
@@ -67,6 +86,19 @@ def check() -> int:
             problems.append("missing from docs/engine/samples: %s" % name)
         elif not filecmp.cmp(os.path.join(SAMPLES, name), shipped, shallow=False):
             problems.append("differs from samples/: %s" % name)
+    modules, samples = console_references()
+    if not modules:
+        problems.append("could not read the ENGINE list from docs/console.html")
+    for rel in modules:
+        shipped = os.path.join(ROOT, "docs", "engine", rel)
+        if not os.path.exists(shipped):
+            problems.append("the console asks for engine/%s, which is not shipped" % rel)
+        elif not filecmp.cmp(os.path.join(PACKAGE, rel.replace("chainfish/", "", 1)), shipped, shallow=False):
+            problems.append("engine/%s differs from the package" % rel)
+    for rel in samples:
+        shipped = os.path.join(ROOT, "docs", "engine", rel)
+        if not os.path.exists(shipped):
+            problems.append("the console asks for engine/%s, which is not shipped" % rel)
     for base, dirs, files in os.walk(TARGET):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
         for name in files:

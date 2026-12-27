@@ -289,7 +289,8 @@ gives it, so set it once per clone:
 
 If you change anything in `chainfish/`, run `python3 scripts/sync_engine.py` before you commit: the browser
 console runs the copy in `docs/engine/`, and `scripts/check_engine_sync.py` fails the build if that copy and the
-package ever differ by a byte. The copy is there so the page and the code it executes are one deploy.
+package ever differ by a byte. The copy is there so the page and the code it executes are one deploy, and a build guard fails if they ever stop
+being the same bytes.
 
 `scripts/check_commit_identity.py` reads the last fifty commits, the identity the next
 commit would use, and the pre-commit hook, and fails on anything that is not his. CI

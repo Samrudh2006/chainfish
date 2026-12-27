@@ -1,3 +1,3 @@
 {
-  "exclude": ["samples/**"]
+  "exclude": ["samples/**", "docs/engine/samples/**"]
 }

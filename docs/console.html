@@ -127,7 +127,12 @@
   };
   // The engine is read from the repository at run time, so this page can never serve a
   // stale copy of it: what runs here is what the repository holds on main.
-  var ENGINE_BASE = "https://raw.githubusercontent.com/Samrudh2006/chainfish/main/";
+  // The engine ships next to this page (docs/engine/, kept in step by
+  // scripts/sync_engine.py). It used to come from raw.githubusercontent at run
+  // time, which made the page and the code it runs two separate deploys with a CDN
+  // cache between them: a visitor could run last night's engine under tonight's
+  // headline and nothing local would notice.
+  var ENGINE_BASE = "./engine/";
   var ENGINE = ["chainfish/__init__.py", "chainfish/__main__.py", "chainfish/anchor.py", "chainfish/analyze.py", "chainfish/brands.py",
                 "chainfish/case.py", "chainfish/cli.py", "chainfish/deobf.py", "chainfish/extract.py",
                 "chainfish/fetch.py", "chainfish/ingest.py", "chainfish/report.py", "chainfish/verify.py",
@@ -157,7 +162,8 @@
     pyodide.FS.writeFile("/" + path, text);
   }
   async function boot() {
-    // ENGINE_BASE is the repository; ?engine= points the console at a local checkout
+    // ENGINE_BASE is ./engine/ next to this page; ?engine= still points the console
+    // at a checkout or at any other copy, which is how the page is tested
     // so the same file can be tested before it is published.
     var base = new URLSearchParams(location.search).get("engine") || ENGINE_BASE;
     if (base.slice(-1) !== "/") base += "/";

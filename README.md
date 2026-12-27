@@ -310,6 +310,10 @@ console runs the copy in `docs/engine/`, and `scripts/check_engine_sync.py` fail
 package ever differ by a byte. The copy is there so the page and the code it executes are one deploy, and a build guard fails if they ever stop
 being the same bytes.
 
-`scripts/check_commit_identity.py` reads the last fifty commits, the identity the next
-commit would use, and the pre-commit hook, and fails on anything that is not his. CI
-runs it on every push.
+`scripts/check_commit_identity.py` reads the whole history (all 77 commits today, about
+0.1 s), the identity the next commit would use, and the pre-commit hook, and fails on
+anything that is not his. `--limit N` narrows it to a window when you want one. CI runs
+it on every push. No commit in this repository has ever carried another identity; the
+rule was written after two incidents on his other repositories, an unrelated contributor
+arriving from a wrong Git address and an agent named as co-author, and it is enforced
+here from the first commit.

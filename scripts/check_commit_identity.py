@@ -2,9 +2,12 @@
 
 The rule is his: author *and* committer are Venkata Satya Samrudh Dwivedula
 <samrudhdwivedula12@gmail.com>, with no agent, bot or tool name in either field.
-It was broken twice by accident - once by a clone with no identity configured,
-once by a co-author trailer - and both times it was caught by reading the commit
-back rather than by anything in the repository.
+The rule was written after two accidents on his other repositories - a clone with no
+identity configured, which recorded an unrelated address, and a co-author trailer that
+named an agent - and both times the wrong identity was caught by reading the commit
+back rather than by anything in the repository. This repository's own history has never
+carried another identity, and this check now reads all of it rather than a recent
+window, because a window is exactly what a hurried late commit would fall outside of.
 
 This is that reading, in three places: a test that runs on every `python -m
 unittest`, a CI step that runs on every push, and a pre-commit hook for a clone

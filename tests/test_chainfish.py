@@ -1,5 +1,6 @@
 """The tests that matter: the evidence pack has to survive being attacked."""
 
+import hashlib
 import json
 import os
 import shutil
@@ -9,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from chainfish import analyze, deobf, extract, ingest, report, verify
+from chainfish import fetch, analyze, deobf, extract, ingest, report, verify
 from chainfish.case import Case, sha256_file
 
 KIT = """<html><head><title>Microsoft Sign in</title></head><body>
@@ -160,6 +161,58 @@ class ExtractionTests(unittest.TestCase):
     def test_sniff(self):
         self.assertEqual(ingest.sniff(b"Received: from x\nFrom: a@b\n\nbody"), "eml")
         self.assertEqual(ingest.sniff(b"<html><body></body></html>"), "html")
+
+
+
+
+class ServerFactsTests(unittest.TestCase):
+    """What the server showed at capture time, and how it was asked.
+
+    A page can be changed or taken down minutes later. The address and the
+    certificate are the provenance that survives, so each one has to be recorded
+    with the method that produced it - a fingerprint with no method line is a
+    number nobody can check - and a certificate that fails validation has to be
+    kept and labelled rather than dropped.
+    """
+
+    def test_the_digest_is_the_bytes_that_were_presented(self):
+        der = b"not really a certificate, but the bytes are what get hashed"
+        facts = fetch._cert_facts(None, der)
+        self.assertEqual(facts["sha256_der"], hashlib.sha256(der).hexdigest())
+
+    def test_a_plain_http_url_records_the_resolver_answer_and_sends_nothing(self):
+        import socket as socket_mod
+        original = socket_mod.getaddrinfo
+        socket_mod.getaddrinfo = lambda *a, **k: [(2, 1, 6, "", ("93.184.216.34", 80))]
+        try:
+            facts = fetch.server_facts("http://example.invalid/")
+        finally:
+            socket_mod.getaddrinfo = original
+        self.assertEqual(facts["endpoint"], "example.invalid:80")
+        self.assertEqual(facts["resolved"], ["93.184.216.34"])
+        self.assertIn("no application data sent", facts["method"])
+        self.assertIsNone(facts["tls"])
+
+    def test_a_certificate_that_does_not_validate_is_recorded_not_raised(self):
+        import ssl as ssl_mod
+        import socket as socket_mod
+
+        def refuse(*a, **k):
+            raise ssl_mod.SSLCertVerificationError("certificate verify failed: self signed certificate")
+
+        original_conn = socket_mod.create_connection
+        socket_mod.create_connection = refuse
+        try:
+            facts = fetch.server_facts("https://phish.example/")
+        finally:
+            socket_mod.create_connection = original_conn
+        self.assertFalse(facts["verified"])
+        self.assertIn("self signed", facts["verify_error"])
+        # the second handshake failed too, so nothing was read: the method must not
+        # claim a certificate it does not hold, and the failure is written down
+        self.assertIn("second handshake also failed", facts["verify_error"])
+        self.assertNotIn("validation off", facts["method"])
+        self.assertIsNone(facts["certificate_der"])
 
 
 if __name__ == "__main__":

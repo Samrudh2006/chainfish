@@ -43,6 +43,25 @@ def write_markdown(root: str, payload: Dict[str, object]) -> str:
     lines.append("")
     lines.append(res["headline"])
     lines.append("")
+    server = payload.get("server") or {}
+    if server:
+        tls = server.get("tls") or {}
+        lines.append("## The server, at capture time")
+        lines.append("")
+        lines.append("Method: %s  " % server.get("method", "not recorded"))
+        lines.append("Endpoint: `%s`  " % server.get("endpoint", ""))
+        lines.append("Observed: %s  " % server.get("observed_at", ""))
+        lines.append("Resolved: %s  " % (", ".join(server.get("resolved") or []) or "no answer"))
+        if tls:
+            issuer = (tls.get("issuer") or {}).get("commonName") or "not parsed"
+            subject = (tls.get("subject") or {}).get("commonName") or "not parsed"
+            lines.append("Certificate: subject `%s`, issued by `%s`, valid %s to %s  " % (
+                subject, issuer, tls.get("not_before") or "?", tls.get("not_after") or "?"))
+            lines.append("Certificate SHA-256 (DER): `%s`  " % tls.get("sha256_der"))
+        if server.get("verified") is False:
+            lines.append("**The certificate did not validate:** %s  " % server.get("verify_error"))
+            lines.append("The digest above is the certificate that host presented, not a trusted identity.  ")
+        lines.append("")
     lines.append("## Findings")
     lines.append("")
     if res["findings"]:
@@ -178,6 +197,22 @@ def write_html(root: str, payload: Dict[str, object]) -> str:
         out.append("<div>%s</div><div>%s</div>" % (e(label), e(str(value))))
     out.append("</div></div>")
 
+    server = payload.get("server") or {}
+    if server:
+        tls = server.get("tls") or {}
+        out.append('<h2>The server, at capture time</h2><div class="card"><div class="kv">')
+        out.append('<div><b>method</b> %s</div>' % html.escape(str(server.get("method", ""))))
+        out.append('<div><b>endpoint</b> <code>%s</code></div>' % html.escape(str(server.get("endpoint", ""))))
+        out.append('<div><b>observed</b> %s</div>' % html.escape(str(server.get("observed_at", ""))))
+        out.append('<div><b>resolved</b> %s</div>' % html.escape(", ".join(server.get("resolved") or []) or "no answer"))
+        if tls:
+            out.append('<div><b>certificate subject</b> %s</div>' % html.escape(str((tls.get("subject") or {}).get("commonName") or "not parsed")))
+            out.append('<div><b>issued by</b> %s</div>' % html.escape(str((tls.get("issuer") or {}).get("commonName") or "not parsed")))
+            out.append('<div><b>valid</b> %s to %s</div>' % (html.escape(str(tls.get("not_before") or "?")), html.escape(str(tls.get("not_after") or "?"))))
+            out.append('<div><b>certificate SHA-256 (DER)</b> <code>%s</code></div>' % html.escape(str(tls.get("sha256_der"))))
+        if server.get("verified") is False:
+            out.append('<div><b>did not validate</b> %s - the digest is what the host presented, not a trusted identity</div>' % html.escape(str(server.get("verify_error"))))
+        out.append('</div></div>')
     out.append('<h2>Findings</h2><div class="card">')
     if res["findings"]:
         out.append('<table><tr><th>#</th><th>Sev</th><th>Finding</th><th>Why it matters</th><th>Evidence</th></tr>')

@@ -559,6 +559,8 @@ def limits_for(res: Result, fetched: bool) -> List[str]:
         "Registrable domains are the last two labels; a public-suffix list is not bundled, so co.uk style second levels are shown as 'co.uk'.",
         "A kit-marker rule reports that a kit's name or a string from it appears in the source. That is a lead, not an attribution to a person or a group.",
     ]
+    if fetched:
+        limits.append("The address and certificate are what the host presented at the moment of capture, recorded with the method that asked. A certificate that fails validation is kept and labelled as such; it is provenance, not an identity claim.")
     if not fetched:
         limits.append("Nothing was fetched over the network. If a URL was given, only the bytes on disk were analysed.")
     if res.input_kind == "eml":

@@ -99,10 +99,26 @@ def cmd_analyze(args: argparse.Namespace) -> int:
                            label="request/response record for hop %s" % hop["url"], media_type="application/json")
         art = case.add_bytes(body, source=target, method="HTTP GET (one request, no form submission)",
                              label="response body", media_type=None)
+        # The page can be taken down or changed a minute later; the address it
+        # answered from and the certificate it presented are what survive that, so
+        # they are captured as artefacts at the same moment as the bytes, each with
+        # the method that produced it.
+        server = fetch.server_facts(str(hops[-1]["url"]) if hops else target)
+        der = server.pop("certificate_der", None)
+        if der:
+            case.add_bytes(der, source=str(server["endpoint"]),
+                           method=str(server["method"]),
+                           label="TLS certificate as presented", media_type="application/pkix-cert",
+                           extra={"sha256_der": server["tls"]["sha256_der"], "verified": server["verified"]})
+        case.add_bytes(json.dumps(server, indent=2, sort_keys=True).encode("utf-8"),
+                       source=str(server["endpoint"]), method="derived from the handshake above",
+                       label="server facts: endpoint, resolver answer, certificate fields",
+                       media_type="application/json")
         data = body
         source_label = target
         page_url = str(hops[-1]["url"]) if hops else target
     else:
+        server = None
         if not os.path.exists(target):
             print("no such file: %s" % target, file=sys.stderr)
             return 2
@@ -133,6 +149,7 @@ def cmd_analyze(args: argparse.Namespace) -> int:
             "fetched": fetched,
         },
         "artefacts": case.artefacts,
+        "server": server,
         "analysis": result.to_dict(),
     }
     json_path = report.write_json(root, payload)

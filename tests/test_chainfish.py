@@ -180,6 +180,31 @@ class ServerFactsTests(unittest.TestCase):
         facts = fetch._cert_facts(None, der)
         self.assertEqual(facts["sha256_der"], hashlib.sha256(der).hexdigest())
 
+    def test_the_module_imports_where_ssl_does_not_exist(self):
+        """The browser console runs this package under Pyodide, which has no ssl.
+
+        A top-level `import ssl` took the whole console down with
+        ModuleNotFoundError even for a run that never fetched anything, so the
+        import belongs inside the one function that needs it. This test is the
+        guard: block ssl, import the package, and require it to work.
+        """
+        import builtins
+        import subprocess
+        code = (
+            "import builtins\n"
+            "real = builtins.__import__\n"
+            "def fake(name, *a, **k):\n"
+            "    if name == 'ssl': raise ModuleNotFoundError(\"No module named 'ssl'\")\n"
+            "    return real(name, *a, **k)\n"
+            "builtins.__import__ = fake\n"
+            "import chainfish.fetch, chainfish.cli, chainfish.analyze\n"
+            "print('ok')\n"
+        )
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        result = subprocess.run([sys.executable, "-c", code], cwd=here, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr[-400:])
+        self.assertIn("ok", result.stdout)
+
     def test_a_plain_http_url_records_the_resolver_answer_and_sends_nothing(self):
         import socket as socket_mod
         original = socket_mod.getaddrinfo

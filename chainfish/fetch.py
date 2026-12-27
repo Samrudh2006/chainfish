@@ -12,7 +12,6 @@ from __future__ import annotations
 import hashlib
 import ipaddress
 import socket
-import ssl
 import urllib.error
 import urllib.request
 from typing import Dict, List, Tuple
@@ -64,6 +63,11 @@ def server_facts(url: str, timeout: float = 10.0) -> Dict[str, object]:
     own usually has a certificate that does not validate, and that failure is
     itself a fact worth keeping rather than a reason to record nothing.
     """
+    # Imported here, not at module scope: Pyodide does not ship ssl, and a
+    # top-level import took the whole browser console down with
+    # "No module named 'ssl'" even for a run that never touched the network.
+    import ssl
+
     parts = urlsplit(url)
     host = parts.hostname or ""
     if not host:

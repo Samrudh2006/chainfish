@@ -1,5 +1,10 @@
 # ChainFish
 
+**[Live page: samrudh2006.github.io/chainfish](https://samrudh2006.github.io/chainfish/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
+
+Measured: **87 of 87** excerpts re-derived from the stored bytes across 20 cases, and one flipped byte fails the pack.
+
+
 [![tests](https://github.com/Samrudh2006/chainfish/actions/workflows/tests.yml/badge.svg)](https://github.com/Samrudh2006/chainfish/actions/workflows/tests.yml) [![live](https://img.shields.io/badge/live%20docs-samrudh2006.github.io%2Fchainfish-0b5fff)](https://samrudh2006.github.io/chainfish/) [![license](https://img.shields.io/badge/license-MIT-14243d)](LICENSE) [![python](https://img.shields.io/badge/python-3.8%2B-14243d)](pyproject.toml)
 
 **A phishing kit analyser that produces evidence you can hand to someone else.** It reads a saved `.eml` or page, names what the page does, and writes a case directory where every artefact is hashed at capture, the report is sealed into a hash-chained ledger, and `chainfish verify` re-derives every finding from the stored bytes.
@@ -163,7 +168,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 35 tests
+python3 -m unittest discover -s tests -v   # 36 tests
 ```
 
 ## Licence

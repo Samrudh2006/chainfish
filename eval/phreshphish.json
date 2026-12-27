@@ -16,6 +16,88 @@
   "benign_flagged_with_url": 6,
   "phish_rate_with_url_pct": 2.5,
   "benign_rate_with_url_pct": 15.0,
+  "curve": [
+    {
+      "mode": "bare",
+      "threshold": 15,
+      "phish_caught": 9,
+      "phish_n": 40,
+      "benign_flagged": 28,
+      "benign_n": 40
+    },
+    {
+      "mode": "bare",
+      "threshold": 25,
+      "phish_caught": 5,
+      "phish_n": 40,
+      "benign_flagged": 19,
+      "benign_n": 40
+    },
+    {
+      "mode": "bare",
+      "threshold": 40,
+      "phish_caught": 1,
+      "phish_n": 40,
+      "benign_flagged": 4,
+      "benign_n": 40
+    },
+    {
+      "mode": "bare",
+      "threshold": 55,
+      "phish_caught": 1,
+      "phish_n": 40,
+      "benign_flagged": 2,
+      "benign_n": 40
+    },
+    {
+      "mode": "bare",
+      "threshold": 70,
+      "phish_caught": 0,
+      "phish_n": 40,
+      "benign_flagged": 0,
+      "benign_n": 40
+    },
+    {
+      "mode": "with_url",
+      "threshold": 15,
+      "phish_caught": 9,
+      "phish_n": 40,
+      "benign_flagged": 30,
+      "benign_n": 40
+    },
+    {
+      "mode": "with_url",
+      "threshold": 25,
+      "phish_caught": 5,
+      "phish_n": 40,
+      "benign_flagged": 21,
+      "benign_n": 40
+    },
+    {
+      "mode": "with_url",
+      "threshold": 40,
+      "phish_caught": 1,
+      "phish_n": 40,
+      "benign_flagged": 6,
+      "benign_n": 40
+    },
+    {
+      "mode": "with_url",
+      "threshold": 55,
+      "phish_caught": 1,
+      "phish_n": 40,
+      "benign_flagged": 3,
+      "benign_n": 40
+    },
+    {
+      "mode": "with_url",
+      "threshold": 70,
+      "phish_caught": 1,
+      "phish_n": 40,
+      "benign_flagged": 0,
+      "benign_n": 40
+    }
+  ],
   "brand_claims_before": {
     "phish": 0,
     "benign": 0

@@ -84,6 +84,32 @@ def analyse(row, work, page_url):
     }
 
 
+THRESHOLDS = (15, 25, 40, 55, 70)
+
+
+def curve(rows):
+    """Detection against false positives at every operating point.
+
+    A single threshold hides the decision inside the tool. The curve makes it a
+    choice a reader can disagree with: at each point, how many of the 40 phishing
+    pages are caught and how many of the 40 benign pages are flagged.
+    """
+    out = []
+    for mode in ("bare", "with_url"):
+        for threshold in THRESHOLDS:
+            phish = sum(1 for r in rows if r["label"] == "phish" and r[mode]["score"] >= threshold)
+            benign = sum(1 for r in rows if r["label"] == "benign" and r[mode]["score"] >= threshold)
+            out.append({
+                "mode": mode,
+                "threshold": threshold,
+                "phish_caught": phish,
+                "phish_n": sum(1 for r in rows if r["label"] == "phish"),
+                "benign_flagged": benign,
+                "benign_n": sum(1 for r in rows if r["label"] == "benign"),
+            })
+    return out
+
+
 def brand_claims(rows):
     """Pages whose title names a brand the host does not belong to, per label."""
     counts = {"phish": 0, "benign": 0}
@@ -160,6 +186,7 @@ def main(argv=None):
         # Recorded before the diacritic folding and the trezor entry landed, on this
         # same sample: no page claimed a brand in its title. The "after" figure is
         # computed live by brand_claims().
+        "curve": curve(results),
         "brand_claims_before": {"phish": 0, "benign": 0},
         "brand_claims_after": brand_claims(rows),
         "phish_with_password_form": sum(1 for r in phish if r["bare"]["harvest_form"]),

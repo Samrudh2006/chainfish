@@ -60,6 +60,17 @@ code{background:#eef2f8;padding:1px 5px;border-radius:4px;font-size:13px}a{color
 
 <p class="small">Two changes were tried against this corpus and both are recorded. A redirect rule - a page whose only action is a hop to another domain, naming a brand neither domain owns - fired on 0 of 40 phishing pages, so it was reverted rather than shipped. Diacritic folding, so a title like "Trezõr(R) Brïdge(R)" reads as Trezor, plus a trezor brand entry: pages whose title names a brand the host does not own went from 0 of 40 to 9 of 40 phishing, and from 0 of 40 to 1 of 40 benign. The verdict numbers did not move - 1 of 40 detected and 4 of 40 benign flagged, either way - because the finding still requires a credential form, and these pages do not carry one. The matcher got better; the score did not.</p>
 
+<h3>The operating point, on this corpus</h3>
+<p class="small">A single threshold hides the decision inside the tool. These are the counts at every band the score can sit in, bare files, same 40 and 40.</p>
+<div class="tscroll"><table><tr><th>Score at least</th><th>Phishing caught (40)</th><th>Benign flagged (40)</th></tr>
+<tr><td>15</td><td>9 (22.5%)</td><td>28 (70.0%)</td></tr>
+<tr><td>25</td><td>5 (12.5%)</td><td>19 (47.5%)</td></tr>
+<tr><td>40 - the tool's suspicious band</td><td><b>1 (2.5%)</b></td><td>4 (10.0%)</td></tr>
+<tr><td>55</td><td>1 (2.5%)</td><td>2 (5.0%)</td></tr>
+<tr><td>70 - the malicious band</td><td>0 (0.0%)</td><td>0 (0.0%)</td></tr>
+</table></div>
+<p class="small">Read the two right-hand columns together, because that is the whole result: at every point where the tool catches anything on this corpus, it flags more benign pages than phishing ones. There is no threshold here that separates the two, so the honest conclusion is not "pick a lower point" - it is a scope statement. ChainFish is a kit analyser with chain of custody: it speaks when a page shows a credential-harvesting form and the host that disagrees with it, and on a general web corpus most phishing pages show neither. The default band stays at 40: dropping to 25 would move detection from 2.5% to 12.5% and the benign flag rate from 10.0% to 47.5%, which is a trade no analyst would take, and dropping to 15 would flag 70.0% of benign pages to catch 22.5% of phishing ones.</p>
+
 <h2>5. What was not measured</h2>
 <ul>
 <li>Live phishing pages over the network. The corpus is saved bytes; <code>--fetch</code> is implemented and unit-tested but no live page was fetched for these numbers.</li>

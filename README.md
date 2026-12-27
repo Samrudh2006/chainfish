@@ -236,6 +236,15 @@ collection channel to find, and a host cannot help when there is no form for it 
 to the rules has to treat a redirect as a behaviour in its own right, and it will be measured on these same pages,
 by sha256, before it is claimed. Rows: `eval/phreshphish.json`; script: `eval/phreshphish.py`.
 
+### What this tool is not
+
+It is not a general phishing-page classifier. The threshold curve on the PhreshPhish sample is on the facts page, and
+it does not separate the two classes at any point: at the default band it catches 1 of 40 phishing pages and flags
+4 of 40 benign ones, and at every lower band the benign flag rate is higher than the detection rate. The default
+stays where it is because moving it would buy detection with false positives at a rate no analyst would take. What
+the tool is good at is narrower and stated: a kit page with a credential form, a host that disagrees with the brand
+it names, and evidence you can hand to someone else.
+
 ## Honest limits
 
 - Static analysis only. No JavaScript is executed, so a kit that builds itself at run time is judged on the text it shipped.

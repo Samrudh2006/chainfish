@@ -153,6 +153,9 @@ def known_pairs() -> set:
     pairs.add((phresh["benign_flagged_with_url"], phresh["sample"]["benign"]))
     pairs.add((phresh["phish_with_password_form"], phresh["sample"]["phish"]))
     pairs.add((phresh["phish_scoring_zero"], phresh["sample"]["phish"]))
+    for point in phresh["curve"]:
+        pairs.add((point["phish_caught"], point["phish_n"]))
+        pairs.add((point["benign_flagged"], point["benign_n"]))
     for phase in ("brand_claims_before", "brand_claims_after"):
         pairs.add((phresh[phase]["phish"], phresh["sample"]["phish"]))
         pairs.add((phresh[phase]["benign"], phresh["sample"]["benign"]))
@@ -335,6 +338,10 @@ def main(argv: list[str] | None = None) -> int:
     if "re-sealed from scratch" not in visible_text(page):
         problems.append("the page no longer states that a re-sealed pack is caught by the anchor, "
                         "which is the one thing eval/anchor.json measures")
+    # The landing page may state any pair the measurement files produce, including the
+    # PhreshPhish counts and the threshold curve, so it starts from the same set the
+    # facts check uses.
+    pairs |= known_pairs()
     for found in re.finditer(r"(\d[\d,]*) of (\d[\d,]*)", visible_text(page)):
         pair = (int(found.group(1).replace(",", "")), int(found.group(2).replace(",", "")))
         if pair not in pairs:

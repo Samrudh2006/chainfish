@@ -12,6 +12,8 @@
     --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
     --sans:'Archivo',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
   *{box-sizing:border-box}
+  /* a class that sets display beats the hidden attribute; say it once, here */
+  [hidden]{display:none !important}
   body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans)}
   .wrap{max-width:920px;margin:0 auto;padding:0 20px}
   header{border-bottom:1px solid var(--rule);background:var(--panel)}
@@ -31,6 +33,7 @@
   button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
   button:disabled{opacity:.5;cursor:default}
   .hint{font-size:13px;color:var(--muted)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .own{border:1px solid var(--rule);border-radius:8px;background:var(--panel);padding:16px;margin:6px 0 18px}
   .own h2{font-size:16px;margin:0 0 4px}
   .own .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 0}
@@ -96,7 +99,8 @@
     <p class="hint" style="margin:0">Choose a saved <code>.html</code>, <code>.eml</code> or kit file, or paste its source.
       It is analysed in this tab, and the report you read is computed from those bytes, not from a stored result.</p>
     <div class="row">
-      <input type="file" id="ownfile" accept=".html,.htm,.txt,.eml,.php,.js,.asp,.aspx">
+      <label for="ownfile" class="sr">Your page file</label>
+      <input type="file" id="ownfile" aria-label="your page file" accept=".html,.htm,.txt,.eml,.php,.js,.asp,.aspx">
       <input type="text" id="ownurl" placeholder="the URL it was served from (optional, and it sharpens the verdict)" aria-label="the URL the page was served from">
     </div>
     <textarea id="ownpaste" rows="4" placeholder="...or paste the page source here" aria-label="page source"></textarea>

@@ -15,6 +15,7 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -69,7 +70,9 @@ def run_case(case):
 
 
 def main():
-    out = {"tool": "chainfish", "cases": [run_case(c) for c in CASES]}
+    out = {"tool": "chainfish",
+           "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+           "cases": [run_case(c) for c in CASES]}
     path = os.path.join(ROOT, "eval", "demo-run.json")
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=2, sort_keys=True)

@@ -119,6 +119,89 @@
     <pre id="out">waiting for the engine...</pre>
   </div>
 </main>
+<script id="published-run" type="application/json">
+{
+ "generated": "2026-12-28T18:15:46Z",
+ "cases": {
+  "malicious": {
+   "input": "samples/office365-demo.html",
+   "page_url": "https://login-office365.example/",
+   "verdict": "malicious",
+   "score": 100,
+   "sha256": "0910a14672d68cf395417978d21ea1ddd3b6e8fb8bf25a2ac9c30f7f2b5c689b",
+   "verify": "PASS",
+   "verify_checks": 5,
+   "findings": [
+    {
+     "severity": 5,
+     "title": "The host names a brand that does not own it",
+     "artefact": null,
+     "offset": null
+    },
+    {
+     "severity": 4,
+     "title": "Credential-harvesting form",
+     "artefact": "art-001",
+     "offset": 255
+    },
+    {
+     "severity": 4,
+     "title": "Form sends credentials to a different domain",
+     "artefact": "art-001",
+     "offset": 255
+    },
+    {
+     "severity": 3,
+     "title": "Password form on a host outside the top 100k sites",
+     "artefact": "art-001",
+     "offset": 0
+    },
+    {
+     "severity": 2,
+     "title": "Form posts to a PHP endpoint",
+     "artefact": "art-001",
+     "offset": 255
+    },
+    {
+     "severity": 1,
+     "title": "Password field on the page",
+     "artefact": "art-001",
+     "offset": 397
+    }
+   ]
+  },
+  "legit": {
+   "input": "samples/legit-login-demo.html",
+   "page_url": "https://github.com/login",
+   "verdict": "no-signal",
+   "score": 8,
+   "sha256": "884043fd095970fe00a47f29d6522b3da9b14a3915146ed3486768e54d8f0c8e",
+   "verify": "PASS",
+   "verify_checks": 5,
+   "findings": [
+    {
+     "severity": 1,
+     "title": "Password field on the page",
+     "artefact": "art-001",
+     "offset": 250
+    },
+    {
+     "severity": 1,
+     "title": "Credential-harvesting form",
+     "artefact": "art-001",
+     "offset": 130
+    },
+    {
+     "severity": 0,
+     "title": "No harvesting context",
+     "artefact": null,
+     "offset": null
+    }
+   ]
+  }
+ }
+}
+</script>
 <script>
 (function () {
   "use strict";
@@ -139,6 +222,8 @@
                 "chainfish/fetch.py", "chainfish/ingest.py", "chainfish/report.py", "chainfish/verify.py",
                 "chainfish/rules/kits.json", "chainfish/data/popular-domains-top100k.txt"];
   var statusEl = document.getElementById("status"), out = document.getElementById("out");
+  var pageStarted = performance.now();
+  function phase(text) { statusEl.textContent = text + " · " + (Math.round((performance.now() - pageStarted) / 100) / 10) + " s"; }
   var runBtn = document.getElementById("run"), sel = document.getElementById("sample");
   var cmdEl = document.getElementById("cmd"), timing = document.getElementById("timing");
   var verdictEl = document.getElementById("verdict");
@@ -223,7 +308,7 @@
       }));
       for (var i = 0; i < fetched.length; i++) await put(fetched[i][0], fetched[i][1]);
       pyodide.runPython('import sys, os\nos.chdir("/work")\nsys.path.insert(0, "/")\nimport chainfish');
-      statusEl.textContent = "engine ready - chainfish " + pyodide.runPython("chainfish.__version__");
+      phase("engine ready - chainfish " + pyodide.runPython("chainfish.__version__"));
       statusEl.className = "status ready";
       runBtn.disabled = false;
       ownBtn.disabled = false;
@@ -253,6 +338,57 @@
       retryBtn.hidden = false;
     }
   }
+  // ---- the published result, on screen before anything loads -------------------
+  // The demo run is measured and committed (eval/demo-run.json) and this page carries a
+  // copy of it, kept in step by scripts/check_published_embed.py. A visitor sees a real
+  // verdict immediately and a line saying what they are looking at; the engine then
+  // recomputes the same page in their own tab and the label changes to say so.
+  var publishedDoc = {};
+  try {
+    publishedDoc = JSON.parse(document.getElementById("published-run").textContent) || {};
+  } catch (e) { publishedDoc = {}; }
+  var published = publishedDoc.cases || {};
+
+  function verdictClass(v) {
+    return v === "malicious" ? "mal" : v === "suspicious" ? "sus" : v === "weak-signal" ? "weak" : "quiet";
+  }
+
+  function publishedText(c) {
+    var lines = [
+      "chainfish 1.0.0  ·  phishing kit analysis with chain of custody",
+      "=====================================================================",
+      "verdict     " + c.verdict.toUpperCase() + "  (" + c.score + "/100)",
+      "input       " + c.input,
+      "page url    " + (c.page_url || "(none)"),
+      "sha256      " + String(c.sha256).slice(0, 16) + "…",
+      "",
+      "Findings"
+    ];
+    (c.findings || []).forEach(function (f) {
+      lines.push("  [" + f.severity + "] " + f.title + (f.artefact ? "  " + f.artefact + " @" + f.offset : ""));
+    });
+    lines.push("", "verify      " + (c.verify || "-") + "  " + (c.verify_checks || 0) + " checks on this case");
+    return lines.join("\n");
+  }
+
+  function showPublished() {
+    var c = published[sel.value];
+    if (!c) { return; }
+    verdictEl.className = "verdict on";
+    verdictEl.innerHTML =
+      '<div class="' + verdictClass(c.verdict) + '"><span class="lab">published verdict</span><b>' +
+        esc(c.verdict.toUpperCase()) + "</b></div>" +
+      '<div><span class="lab">score</span><b>' + c.score + "/100</b></div>" +
+      '<div><span class="lab">findings</span><b>' + (c.findings || []).length + "</b></div>" +
+      '<div><span class="lab">source</span><b>committed run</b></div>';
+    out.innerHTML = colour(publishedText(c));
+    timing.textContent = "published result";
+    cmp.hidden = false;
+    cmp.textContent = "This is the published result: the run recorded in the repository" +
+      (publishedDoc.generated ? " on " + publishedDoc.generated.slice(0, 10) : "") +
+      ". Press Run and the same page is analysed in this tab, from the same bytes, and the label changes to say so.";
+  }
+
   function showVerdict(text) {
     var m = text.match(/^verdict\s+([A-Z-]+)\s+\((\d+)\/100\)/m);
     if (!m) { verdictEl.className = "verdict"; return; }
@@ -269,6 +405,9 @@
       '<div><span class="lab">findings</span><b>' + findings + "</b></div>" +
       '<div><span class="lab">runtime</span><b>' + (timing.textContent || "-") + "</b></div>";
   }
+  sel.addEventListener("change", showPublished);
+  showPublished();
+
   runBtn.addEventListener("click", function () {
     if (!pyodide) { withEngine(function () { runBtn.click(); }); return; }
     var s = SAMPLES[sel.value];
@@ -293,9 +432,11 @@
           "    code = cli.main(['analyze', sample_path, '--page-url', sample_url, '--out', '/work/case'])",
           "buf.getvalue() + ('\\nexit %d' % code)"
         ].join("\n"));
-        timing.textContent = Math.round(performance.now() - started) + " ms in this tab";
+        timing.textContent = "computed in this tab, just now · " + Math.round(performance.now() - started) + " ms";
         out.innerHTML = colour(text);
         showVerdict(text);
+        cmp.hidden = false;
+        cmp.textContent = "This is computed in this tab, just now, from the bytes this page just read - not the published result.";
         statusEl.textContent = "analysis finished";
         statusEl.className = "status ready";
         offerCase("/work/case");

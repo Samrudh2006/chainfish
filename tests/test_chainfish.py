@@ -856,3 +856,41 @@ class PaletteTests(unittest.TestCase):
         import subprocess
         result = subprocess.run([sys.executable, self.GUARD], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+class PublishedRunTests(unittest.TestCase):
+    """The console shows a real verdict before its engine loads, and the copy cannot rot."""
+
+    GUARD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                         "scripts", "check_published_embed.py")
+
+    def test_the_console_copy_matches_the_committed_demo_run(self):
+        import subprocess
+        result = subprocess.run([sys.executable, self.GUARD], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_the_guard_fails_when_the_copy_drifts(self):
+        import subprocess
+        root = tempfile.mkdtemp(prefix="cf-embed-")
+        try:
+            os.makedirs(os.path.join(root, "scripts"))
+            os.makedirs(os.path.join(root, "docs"))
+            os.makedirs(os.path.join(root, "eval"))
+            for name in ("embed_published_run.py", "check_published_embed.py"):
+                shutil.copy(os.path.join(os.path.dirname(self.GUARD), name),
+                            os.path.join(root, "scripts", name))
+            page = os.path.join(root, "docs", "console.html")
+            with open(page, "w", encoding="utf-8") as fh:
+                fh.write('<script id="published-run" type="application/json">'
+                         '{"cases": {"malicious": {"verdict": "malicious", "score": 1}}}</script>')
+            with open(os.path.join(root, "eval", "demo-run.json"), "w", encoding="utf-8") as fh:
+                json.dump({"generated": "x", "cases": [{"key": "malicious", "input": "a", "page_url": None,
+                                                        "verdict": "malicious", "score": 100,
+                                                        "sha256": "0" * 64, "verify": "PASS",
+                                                        "verify_checks": 5, "findings": []}]}, fh)
+            result = subprocess.run([sys.executable, os.path.join(root, "scripts", "check_published_embed.py")],
+                                    cwd=root, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("eval/demo-run.json says", result.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)

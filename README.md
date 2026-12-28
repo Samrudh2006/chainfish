@@ -274,7 +274,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 83 tests, the runner CI uses
+python3 -m unittest discover -s tests -v   # 85 tests, the runner CI uses
 pip install pytest                          # so the parity check can compare the two runners
 python3 scripts/check_test_parity.py        # both runners must collect the same suite
 ```
@@ -293,6 +293,12 @@ the two sample pages come from this repository, the windows-1252 page is written
 `eval/console_fixtures.py` (which refuses to write a page whose sha256 is not the one measured), the
 phishing message is a pinned public download, and the saved GitHub login is marked not reproducible
 because it is a live page - one observation, not a re-runnable measurement.
+
+The console shows a verdict before its Python runtime loads: it carries a copy of the committed demo run
+(`eval/demo-run.json`), renders it labelled "published result" the moment the page opens, then recomputes the
+same page in the visitor's own tab and changes the label to "computed in this tab, just now".
+`scripts/embed_published_run.py` writes that copy and `scripts/check_published_embed.py` fails when it drifts,
+so the number on screen before the engine starts cannot be stale.
 
 `scripts/check_palette.py` fails when a page declares one palette and renders another: a second `:root` block
 (the last one silently wins), a colour from an older palette, or a `theme-color` that disagrees with the page.

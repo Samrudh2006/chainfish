@@ -585,3 +585,48 @@ class WorktreeIndexTests(unittest.TestCase):
         result = subprocess.run([sys.executable, os.path.join(root, "scripts", "check_worktree_matches_index.py")],
                                 cwd=root, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+class PageHostTests(unittest.TestCase):
+    """The address the page came from is evidence the bytes cannot carry."""
+
+    PAGE = ('<html><head><title>Sign in</title></head><body><p>Please continue.</p>'
+            '<form action="/x" method="post"><input name="email"></form></body></html>')
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix="cf-host-")
+        self.case = Case(self.root)
+
+    def tearDown(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def _res(self, page_url):
+        art = self.case.add_bytes(self.PAGE.encode(), source="memory", method="test", label="page")
+        return analyze.score_and_verdict(analyze.analyse_document(self.case, art, self.PAGE,
+                                                                  page_url=page_url))
+
+    def _codes(self, res):
+        return {f.code for f in res.findings}
+
+    def test_a_host_carrying_a_brand_it_does_not_own_is_impersonation(self):
+        res = self._res("https://secure-login-microsoft.xyz/a")
+        self.assertIn("host-claims-brand", self._codes(res))
+        self.assertGreaterEqual(res.score, 40, res.headline)
+
+    def test_the_brand_owning_its_own_host_is_not_impersonation(self):
+        res = self._res("https://login.microsoftonline.com/common/oauth2")
+        self.assertNotIn("host-claims-brand", self._codes(res))
+        self.assertNotIn("page-host-risky", self._codes(res))
+
+    def test_a_disposable_tld_or_ip_literal_is_reported_on_its_own(self):
+        self.assertIn("page-host-risky", self._codes(self._res("https://collect.example.xyz/a")))
+        self.assertIn("page-host-risky", self._codes(self._res("http://203.0.113.9/a")))
+
+    def test_a_hyphen_chain_alone_does_not_make_a_page_hostile(self):
+        res = self._res("https://greenfield-community-garden.org/")
+        self.assertIn("host-hyphen-chain", self._codes(res))
+        self.assertLess(res.score, 40)
+
+    def test_a_brand_inside_another_word_is_not_a_brand_in_the_host(self):
+        res = self._res("https://pineapple.example/news")
+        self.assertNotIn("host-claims-brand", self._codes(res))

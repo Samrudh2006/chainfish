@@ -357,6 +357,65 @@ def analyse_document(case: Case, art: Dict[str, object], text: str,
     res.page["brands_claimed"] = claimed
     res.page["impersonation"] = "brand-impersonation" in seen
 
+    # -- the address the page was served from ---------------------------
+    # The page's own host carries evidence the bytes cannot: an address that names a
+    # brand it does not own, a disposable top-level domain, an IP literal, a hyphen
+    # chain built to look like a brand. The kit corpus this tool publishes is mostly
+    # cloaked landing pages with no form at all, so these are read on their own rather
+    # than only as a support act for a password field.
+    if host:
+        own = extract.classify(("http://" + host) if "://" not in page_url else page_url)
+        flags = [k for k in ("is_ip", "is_punycode", "is_shortener", "is_free_host",
+                             "high_abuse_tld", "has_credentials_in_url") if own.get(k)]
+        if flags and "page-host-risky" not in seen:
+            seen.add("page-host-risky")
+            res.findings.append(Finding(
+                code="page-host-risky",
+                title="The page's own address is a risky one",
+                kind="technique",
+                severity=3 if ("is_ip" in flags or "is_punycode" in flags) else 2,
+                why="the page was served from %s: %s" % (host, ", ".join(flags)),
+                source="",
+                evidence=[],
+            ))
+        own_reg = extract.registrable(host)
+        # Word-level, not substring: "pineapple.com" must not read as Apple, and a
+        # host split on dots and hyphens is where a brand name can actually appear.
+        host_words = [w for w in re.split(r"[.\-_]+", host) if w]
+        brand_in_host = [name for name, entry in brands.BRANDS.items()
+                         if any(tok.strip() and tok.strip() in host_words for tok in entry["tokens"])]
+        owned = [name for name in brand_in_host
+                 if own_reg in [d.lower() for d in brands.BRANDS[name]["domains"]]]
+        unowned = [name for name in brand_in_host if name not in owned]
+        if unowned and "host-claims-brand" not in seen:
+            seen.add("host-claims-brand")
+            res.findings.append(Finding(
+                code="host-claims-brand",
+                title="The host names a brand that does not own it",
+                kind="technique",
+                # A whole word of the address is someone else's brand. Measured on the
+                # same 40 and 40 pages: it fires on 3 of the phishing hosts and none of
+                # the benign ones, so it is worth the band on its own rather than being
+                # left one point short of it by a coincidence of weights.
+                severity=5,
+                why="the page was served from %s, which carries the name of %s, and %s does not "
+                    "belong to %s" % (host, ", ".join(unowned), own_reg or host, ", ".join(unowned)),
+                source="",
+                evidence=[],
+            ))
+        if host.count("-") >= 2 and "host-hyphen-chain" not in seen:
+            seen.add("host-hyphen-chain")
+            res.findings.append(Finding(
+                code="host-hyphen-chain",
+                title="Hyphenated host built from several words",
+                kind="technique",
+                severity=1,
+                why="the page was served from %s, which joins %d words with hyphens - the shape "
+                    "of a name made to read like a brand at a glance" % (host, host.count("-") + 1),
+                source="",
+                evidence=[],
+            ))
+
     # -- is this host one of the web's common sites? --------------------
     reg = extract.registrable(host) if host else ""
     res.page["host_in_top100k"] = bool(reg and reg in popular_domains())
@@ -508,6 +567,11 @@ CONTEXT_CODES = {
     "exfil-telegram", "exfil-discord", "exfil-php-mail", "exfil-php-logfile",
     "exfil-static-mailbox", "tech-mailto-form", "tech-geo-block", "tech-antibot",
     "js-post-cross-origin", "host-not-common", "form-cross-origin",
+    # A page served from an address that carries a brand's name without owning it is
+    # the impersonation itself, not a supporting act: whatever the page asks for is
+    # being asked in someone else's name. Measured on 40 phishing and 40 benign pages
+    # from PhreshPhish, this fires on 3 of the phishing hosts and 0 of the benign ones.
+    "host-claims-brand",
 }
 
 

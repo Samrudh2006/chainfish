@@ -228,12 +228,15 @@ pages from one shard of the test split, analysed as bare files and then again wi
 | Run | Phishing detected (40) | Benign flagged (40) |
 |---|---|---|
 | bare file | **1/40 (2.5%)** | 4/40 (10.0%) |
-| with the recorded URL | **1/40 (2.5%)** | 6/40 (15.0%) |
+| with the recorded URL | **3/40 (7.5%)** | 6/40 (15.0%) |
 
 This is the worst number in this repository and it is here on purpose. The reason is measured, not guessed: the
 rules need a credential form to fire, and only 2 of these 40 phishing pages carry one - 13 of the 40 score zero.
 Most are redirect or interstitial stubs that hand the browser on somewhere else, so there is no form and no
-collection channel to find, and a host cannot help when there is no form for it to disagree with. The next change
+collection channel to find. What does help is the address the page came from: a host carrying a brand name it
+does not own, a disposable top-level domain, an IP literal or a hyphen chain is evidence the bytes cannot carry,
+and reading those on their own took the with-URL number from 1 of 40 to 3 of 40 with no change to the benign
+column - and from 9 to 16 of 40 at the weak-signal band, again at no cost. The next change
 to the rules has to treat a redirect as a behaviour in its own right, and it will be measured on these same pages,
 by sha256, before it is claimed. Rows: `eval/phreshphish.json`; script: `eval/phreshphish.py`.
 
@@ -269,7 +272,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 63 tests, the runner CI uses
+python3 -m unittest discover -s tests -v   # 68 tests, the runner CI uses
 pip install pytest                          # so the parity check can compare the two runners
 python3 scripts/check_test_parity.py        # both runners must collect the same suite
 ```

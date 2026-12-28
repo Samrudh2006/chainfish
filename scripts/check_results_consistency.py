@@ -11,6 +11,7 @@ quoted.
 """
 from __future__ import annotations
 
+import collections
 import json
 import os
 import sys
@@ -54,6 +55,59 @@ def main() -> int:
         stated_n = results.get(block, {}).get("n")
         if stated_n is not None and stated_n != len(rows):
             problems.append("%s.n says %s and there are %d rows" % (block, stated_n, len(rows)))
+
+    # The rows must be the sample the manifest pins: a re-measurement that adds or drops
+    # a file leaves a row no count refers to, or a count with no row behind it.
+    manifest_path = os.path.join(ROOT, "eval", "corpus-manifest.json")
+    if os.path.exists(manifest_path):
+        with open(manifest_path, encoding="utf-8") as fh:
+            manifest = json.load(fh)
+        for block, rows in (("kits", kit_rows), ("legit", legit_rows)):
+            pinned = {entry["sha256"] for entry in manifest.get(block, [])}
+            present = {row["sha256"] for row in rows}
+            for sha in sorted(present - pinned):
+                problems.append("%s has a row for %s that the manifest does not pin" % (block, sha[:12]))
+            for sha in sorted(pinned - present):
+                problems.append("%s pins %s and no row measured it" % (block, sha[:12]))
+
+    # A duplicate byte sequence is allowed only when the file says so: two hosts serving
+    # the same page is a real observation, but it must not be a silent double count.
+    for block, rows in (("kits", kit_rows), ("legit", legit_rows)):
+        counts = collections.Counter(row["sha256"] for row in rows)
+        declared = {d["sha256"] for d in results.get(block, {}).get("duplicate_byte_sets", [])}
+        for sha, times in counts.items():
+            if times > 1 and sha not in declared:
+                problems.append("%s counts %s %d times and does not declare it as a duplicate byte set"
+                                % (block, sha[:12], times))
+        stated_distinct = results.get(block, {}).get("distinct_sha256")
+        if stated_distinct is not None and stated_distinct != len(counts):
+            problems.append("%s.distinct_sha256 says %s and the rows hold %d distinct byte sequences"
+                            % (block, stated_distinct, len(counts)))
+
+    # Every row has to carry what the counts are derived from, or a count can be right
+    # because the rows are empty rather than because the pages were measured.
+    for row in kit_rows + legit_rows:
+        for key in ("chainfish", "chainfish_with_url"):
+            case = row.get(key)
+            if not isinstance(case, dict) or "verdict" not in case or "score" not in case:
+                problems.append("%s has no %s verdict/score, so no count can be derived from it"
+                                % (row.get("kit") or row.get("host") or row["sha256"][:12], key))
+
+    # The derived curve must be the curve these rows produce.
+    thresholds_path = os.path.join(ROOT, "eval", "thresholds.json")
+    if os.path.exists(thresholds_path):
+        with open(thresholds_path, encoding="utf-8") as fh:
+            committed = json.load(fh).get("rows", [])
+        for entry in committed:
+            threshold = entry["threshold"]
+            kits_flagged = sum(1 for r in kit_rows if (r.get("chainfish") or {}).get("score", -1) >= threshold)
+            legit_flagged = sum(1 for r in legit_rows if (r.get("chainfish") or {}).get("score", -1) >= threshold)
+            if entry.get("kits_flagged") != kits_flagged:
+                problems.append("thresholds.json says %d kits at %d and the rows give %d"
+                                % (entry.get("kits_flagged"), threshold, kits_flagged))
+            if entry.get("legit_flagged") != legit_flagged:
+                problems.append("thresholds.json says %d login pages at %d and the rows give %d"
+                                % (entry.get("legit_flagged"), threshold, legit_flagged))
 
     if problems:
         for problem in problems:

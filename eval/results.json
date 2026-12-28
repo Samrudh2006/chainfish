@@ -28,7 +28,17 @@
       0,
       0
     ],
-    "phishkit_errors": 41
+    "phishkit_errors": 41,
+    "distinct_sha256": 40,
+    "duplicate_byte_sets": [
+      {
+        "sha256": "50531046b86f682833f10f43bd3fdad803a9f6008947d73d41418ad00e8e6bd0",
+        "hosts": [
+          "wpguardian.com",
+          "wpguardian.io"
+        ]
+      }
+    ]
   },
   "kits_with_url": {
     "n": 29,
@@ -2429,5 +2439,6 @@
     "by": "eval/kits_remeasure.py, pages restored from the public zip repository and pinned by sha256",
     "legit_rows_from": "2026-12-24T07:27:28Z",
     "why": "the login pages in eval/corpus-manifest.json are not redistributable, so the legit half keeps the run recorded on that date; the kit half is re-measured whenever the code changes"
-  }
+  },
+  "legit_note": "41 login pages from 41 Tranco hosts; 40 distinct byte sequences, because wpguardian.com and wpguardian.io serve identical login pages. Both are kept as separate observations - the host is part of what the tool judges - and the duplicate is recorded here rather than left to be discovered."
 }

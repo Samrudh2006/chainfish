@@ -917,14 +917,14 @@ class ResultsConsistencyTests(unittest.TestCase):
         finally:
             pass
 
-    def _row(self, detected):
-        return {"chainfish": {"verdict": "malicious" if detected else "no-signal",
-                              "score": 100 if detected else 0, "harvest_form": detected,
-                              "verify_ok": True}}
+    def _row(self, detected, sha="0" * 64):
+        case = {"verdict": "malicious" if detected else "no-signal",
+                "score": 100 if detected else 0, "harvest_form": detected, "verify_ok": True}
+        return {"sha256": sha, "chainfish": dict(case), "chainfish_with_url": dict(case)}
 
     def test_a_summary_that_disagrees_with_its_rows_fails(self):
         root, result = self._tree({"kits": {"n": 2, "chainfish_harvest_detected": 2, "chainfish_verify_pass": 2},
-                                   "kit_rows": [self._row(True), self._row(False)]})
+                                   "kit_rows": [self._row(True, "a" * 64), self._row(False, "b" * 64)]})
         try:
             self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
             self.assertIn("kit_rows", result.stderr)
@@ -933,7 +933,7 @@ class ResultsConsistencyTests(unittest.TestCase):
 
     def test_a_consistent_file_passes(self):
         root, result = self._tree({"kits": {"n": 2, "chainfish_harvest_detected": 1, "chainfish_verify_pass": 2},
-                                   "kit_rows": [self._row(True), self._row(False)]})
+                                   "kit_rows": [self._row(True, "a" * 64), self._row(False, "b" * 64)]})
         try:
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         finally:
@@ -943,3 +943,68 @@ class ResultsConsistencyTests(unittest.TestCase):
         import subprocess
         result = subprocess.run([sys.executable, self.GUARD], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+class ResultsConsistencyDirectionTests(unittest.TestCase):
+    """Both directions: a row the manifest does not pin, and a pin with no row."""
+
+    GUARD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                         "scripts", "check_results_consistency.py")
+
+    def _run(self, results, manifest=None, thresholds=None):
+        root = tempfile.mkdtemp(prefix="cf-rc-")
+        try:
+            os.makedirs(os.path.join(root, "scripts"))
+            os.makedirs(os.path.join(root, "eval"))
+            shutil.copy(self.GUARD, os.path.join(root, "scripts"))
+            for name, payload in (("results.json", results), ("corpus-manifest.json", manifest),
+                                  ("thresholds.json", thresholds)):
+                if payload is None:
+                    continue
+                with open(os.path.join(root, "eval", name), "w", encoding="utf-8") as fh:
+                    json.dump(payload, fh)
+            import subprocess
+            return subprocess.run([sys.executable, os.path.join(root, "scripts",
+                                                                "check_results_consistency.py")],
+                                  cwd=root, capture_output=True, text=True)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def _row(self, sha, detected=True, score=100):
+        return {"sha256": sha, "kit": "k",
+                "chainfish": {"verdict": "malicious" if detected else "no-signal", "score": score,
+                              "harvest_form": detected, "verify_ok": True},
+                "chainfish_with_url": {"verdict": "malicious", "score": 100, "harvest_form": True, "verify_ok": True}}
+
+    def test_a_row_the_manifest_does_not_pin_fails(self):
+        result = self._run({"kits": {"n": 1, "chainfish_harvest_detected": 1}, "kit_rows": [self._row("a" * 64)]},
+                           manifest={"kits": [{"sha256": "b" * 64}]})
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("does not pin", result.stderr)
+
+    def test_a_pinned_file_with_no_row_fails(self):
+        result = self._run({"kits": {"n": 0}, "kit_rows": []},
+                           manifest={"kits": [{"sha256": "b" * 64}]})
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("no row measured it", result.stderr)
+
+    def test_an_undeclared_duplicate_fails(self):
+        row = self._row("a" * 64)
+        result = self._run({"kits": {"n": 2, "chainfish_harvest_detected": 2}, "kit_rows": [row, dict(row)]},
+                           manifest={"kits": [{"sha256": "a" * 64}]})
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("duplicate byte set", result.stderr)
+
+    def test_a_derived_curve_that_disagrees_with_the_rows_fails(self):
+        result = self._run({"kits": {"n": 1, "chainfish_harvest_detected": 1}, "kit_rows": [self._row("a" * 64, score=100)]},
+                           manifest={"kits": [{"sha256": "a" * 64}]},
+                           thresholds={"rows": [{"threshold": 40, "kits_flagged": 0, "kits_n": 1,
+                                                 "kits_pct": 0.0, "legit_flagged": 0, "legit_n": 0, "legit_pct": 0.0}]})
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("the rows give", result.stderr)
+
+    def test_a_row_without_a_verdict_fails(self):
+        result = self._run({"kits": {"n": 1}, "kit_rows": [{"sha256": "a" * 64, "kit": "k", "chainfish": {}}]},
+                           manifest={"kits": [{"sha256": "a" * 64}]})
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("no count can be derived", result.stderr)

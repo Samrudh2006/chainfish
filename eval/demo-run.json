@@ -4,6 +4,12 @@
       "artefacts": 1,
       "findings": [
         {
+          "artefact": null,
+          "offset": null,
+          "severity": 5,
+          "title": "The host names a brand that does not own it"
+        },
+        {
           "artefact": "art-001",
           "offset": 255,
           "severity": 4,
@@ -44,7 +50,7 @@
       "input": "samples/office365-demo.html",
       "key": "malicious",
       "page_url": "https://login-office365.example/",
-      "score": 81,
+      "score": 100,
       "sha256": "0910a14672d68cf395417978d21ea1ddd3b6e8fb8bf25a2ac9c30f7f2b5c689b",
       "verdict": "malicious",
       "verify": "PASS",

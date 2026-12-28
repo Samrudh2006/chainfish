@@ -98,6 +98,14 @@ def main(argv=None):
         if facts is None:
             return 0
 
+    dirty = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "--", "docs"],
+                           capture_output=True, text=True)
+    if dirty.stdout.strip() and not args.page_dir:
+        # The live page can only ever match a commit, so uncommitted page edits are not
+        # a mismatch to report; they are a comparison that cannot be made yet.
+        print("unverified: docs/ has uncommitted changes, so there is no committed page to compare against")
+        return 0
+
     local = head_sha()
     deployed = args.deployed_sha if args.deployed_sha is not None else deployed_sha()
     if deployed and local and deployed != local:

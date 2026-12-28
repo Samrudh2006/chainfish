@@ -26,7 +26,7 @@ in `eval/console-inputs.json` and captured in a headless browser against the pub
 
 | Input | SHA-256 (first 12) | Verdict | Findings |
 |---|---|---|---|
-| `samples/office365-demo.html`, a fake login posting off-domain | `0910a14672d6` | MALICIOUS 81/100 | 5 |
+| `samples/office365-demo.html`, a fake login posting off-domain | `0910a14672d6` | MALICIOUS 100/100 | 6 |
 | `samples/legit-login-demo.html`, a real GitHub login | `884043fd0959` | NO-SIGNAL 8/100 | 3 |
 | `github.com/login` fetched fresh and picked through the file input | `41f5842483a8` | WEAK-SIGNAL 20/100 | 6 |
 | a windows-1252 page (0xE9, not valid UTF-8), 272 bytes | `539dffdb04f7` | MALICIOUS 81/100 | 5 |
@@ -100,12 +100,14 @@ No dependencies outside the Python standard library. Python 3.8 or newer. The te
 $ chainfish analyze samples/office365-demo.html --page-url https://login-office365.example/
 chainfish 1.0.0  ·  phishing kit analysis with chain of custody
 ==========================================================================
-verdict     MALICIOUS  (81/100)
+verdict     MALICIOUS  (100/100)
 input       samples/office365-demo.html
-case        ./case-20261225T050125Z
+case        ./case-20261228T183055Z
 evidence    1 artefacts, all hashed at capture
 
 Findings
+  [5] The host names a brand that does not own it          - @-
+      the page was served from login-office365.example, which carries the name of microsoft
   [4] Credential-harvesting form                           art-001 @255
       the page collects a password or a second factor and sends it to https://collect.example/send.php (telegram)
   [4] Form sends credentials to a different domain         art-001 @255

@@ -71,9 +71,15 @@ class PageNumberTests(unittest.TestCase):
         self.assert_fails(broken, "not the console")
 
     def test_the_guard_fails_when_the_run_card_score_drifts(self):
-        """The card shows 81/100 because eval/demo-run.json records 81."""
-        self.assertIn("MALICIOUS  (81/100)", self.page)
-        broken = self.page.replace("MALICIOUS  (81/100)", "MALICIOUS  (91/100)", 1)
+        """The card shows whatever eval/demo-run.json records; a typed score must fail."""
+        import json
+        results = json.load(open(os.path.join(os.path.dirname(os.path.dirname(
+            os.path.abspath(__file__))), "eval", "demo-run.json"), encoding="utf-8"))
+        score = next(case["score"] for case in results["cases"] if case.get("verdict") == "malicious")
+        shown = "MALICIOUS  (%d/100)" % score
+        self.assertIn(shown, self.page)
+        drifted = "MALICIOUS  (%d/100)" % (score + 10)
+        broken = self.page.replace(shown, drifted, 1)
         self.assert_fails(broken, "eval/demo-run.json records")
 
     def test_the_guard_fails_when_a_finding_offset_is_dropped_from_the_card(self):

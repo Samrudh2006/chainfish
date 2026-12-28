@@ -734,3 +734,46 @@ class CommitIdentityTests(unittest.TestCase):
                             "GIT_COMMITTER_EMAIL": "samrudhdwivedula12@gmail.com"},
                            "--staged-identity")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+class UserFacingNameTests(unittest.TestCase):
+    """A page must not tell a reader an agent produced or holds the evidence."""
+
+    GUARD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                         "scripts", "check_user_facing_names.py")
+
+    def _tree(self, body):
+        root = tempfile.mkdtemp(prefix="cf-names-")
+        os.makedirs(os.path.join(root, "scripts"))
+        os.makedirs(os.path.join(root, "docs"))
+        shutil.copy(self.GUARD, os.path.join(root, "scripts"))
+        with open(os.path.join(root, "docs", "index.html"), "w", encoding="utf-8") as fh:
+            fh.write("<html><body>%s</body></html>\n" % body)
+        return root
+
+    def _run(self, root):
+        import subprocess
+        return subprocess.run([sys.executable, os.path.join(root, "scripts",
+                                                            "check_user_facing_names.py")],
+                              cwd=root, capture_output=True, text=True)
+
+    def test_an_agent_holding_the_key_fails(self):
+        root = self._tree("Verified with an agent-held second key (the task agent).")
+        try:
+            result = self._run(root)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("names an agent", result.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_a_technical_use_of_bot_passes(self):
+        root = self._tree("Credentials are posted to the Telegram bot API.")
+        try:
+            self.assertEqual(self._run(root).returncode, 0)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_this_repository_passes(self):
+        import subprocess
+        result = subprocess.run([sys.executable, self.GUARD], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

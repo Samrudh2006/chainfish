@@ -272,7 +272,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 74 tests, the runner CI uses
+python3 -m unittest discover -s tests -v   # 77 tests, the runner CI uses
 pip install pytest                          # so the parity check can compare the two runners
 python3 scripts/check_test_parity.py        # both runners must collect the same suite
 ```
@@ -285,6 +285,12 @@ counts, so the verdict survives wherever stdout goes.
 `scripts/check_all.py` also enforces a floor on how many guards it found (`expected_guards` in
 `scripts/check_all.json`, 9 today). Enumerating by glob stops a guard being dropped from a list; the floor stops one
 being deleted from the repository. If you delete a guard on purpose, lower the floor in the same commit and say why.
+
+`scripts/check_user_facing_names.py` reads the surfaces a reader actually sees - the site's HTML and JS,
+the README, the report templates, the CLI's messages, the samples - and fails when a page attributes the
+evidence to a software assistant rather than to him: a key held, a seal signed, an output generated. It is
+not a ban on the vocabulary of the domain: "Telegram bot" is what a kit posts to, "user agent" is an HTTP
+header, "anti-bot gate" is a rule, and each of those is allowed by name with its reason in the script.
 
 `scripts/check_live.py` compares the page GitHub Pages is actually serving with the page this checkout
 commits, by downloading it and running the same number checker the repository runs locally. It asks the

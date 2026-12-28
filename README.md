@@ -272,7 +272,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 77 tests, the runner CI uses
+python3 -m unittest discover -s tests -v   # 79 tests, the runner CI uses
 pip install pytest                          # so the parity check can compare the two runners
 python3 scripts/check_test_parity.py        # both runners must collect the same suite
 ```
@@ -285,6 +285,12 @@ counts, so the verdict survives wherever stdout goes.
 `scripts/check_all.py` also enforces a floor on how many guards it found (`expected_guards` in
 `scripts/check_all.json`, 9 today). Enumerating by glob stops a guard being dropped from a list; the floor stops one
 being deleted from the repository. If you delete a guard on purpose, lower the floor in the same commit and say why.
+
+The console measurements in `eval/console-inputs.json` say, row by row, whether they can be rebuilt:
+the two sample pages come from this repository, the windows-1252 page is written byte for byte by
+`eval/console_fixtures.py` (which refuses to write a page whose sha256 is not the one measured), the
+phishing message is a pinned public download, and the saved GitHub login is marked not reproducible
+because it is a live page - one observation, not a re-runnable measurement.
 
 `scripts/check_user_facing_names.py` reads the surfaces a reader actually sees - the site's HTML and JS,
 the README, the report templates, the CLI's messages, the samples - and fails when a page attributes the

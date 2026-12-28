@@ -13,7 +13,9 @@
       "findings": 6,
       "ms": 486,
       "rechecked": "2026-12-28",
-      "ms_source": "deployed console, cloud browser, 2026-12-28"
+      "ms_source": "deployed console, cloud browser, 2026-12-28",
+      "reproducible": true,
+      "source": "samples/office365-demo.html in this repository"
     },
     {
       "input": "samples/legit-login-demo.html",
@@ -25,7 +27,9 @@
       "score": 8,
       "findings": 3,
       "ms": 60,
-      "rechecked": "2026-12-28"
+      "rechecked": "2026-12-28",
+      "reproducible": true,
+      "source": "samples/legit-login-demo.html in this repository"
     },
     {
       "input": "https://github.com/login - a saved copy the repository does not carry",
@@ -37,7 +41,9 @@
       "score": 20,
       "findings": 6,
       "ms": 677,
-      "rechecked": "2026-12-28"
+      "rechecked": "2026-12-28",
+      "reproducible": false,
+      "source": "a live copy of github.com/login saved on 2026-12-27; the page changes, so the row is one observation, not a re-runnable measurement"
     },
     {
       "input": "a windows-1252 page built for the test (0xE9, not valid UTF-8), 272 bytes",
@@ -49,7 +55,9 @@
       "score": 81,
       "findings": 5,
       "ms": 577,
-      "rechecked": "2026-12-28"
+      "rechecked": "2026-12-28",
+      "reproducible": true,
+      "source": "python3 eval/console_fixtures.py --out DIR writes these exact bytes; the script refuses to write a page whose sha256 is not the one recorded here"
     },
     {
       "input": "a real phishing message from the public phishing_pot corpus (rf-peixoto/phishing_pot, email/sample-1.eml), picked as a file",
@@ -62,7 +70,9 @@
       "findings": 3,
       "ms": 527,
       "sender_block": "from BANCO DO BRADESCO LIVELO <banco.bradesco@atendimento.com.br>; return-path root@ubuntu-s-1vcpu-1gb-35gb-intel-sfo3-06; 5 hops, originating IP 137.184.34.4; spf=temperror dkim=none dmarc=temperror as the receiving server recorded it",
-      "rechecked": "2026-12-28"
+      "rechecked": "2026-12-28",
+      "reproducible": true,
+      "source": "https://raw.githubusercontent.com/rf-peixoto/phishing_pot/main/email/sample-1.eml, pinned by sha256"
     }
   ],
   "distinct": "four distinct scores across five inputs (81, 8, 20, 25); every file-input row's SHA-256 equals sha256sum of that file on disk, including the windows-1252 page, so the verdict is a function of the bytes the visitor supplied and not of any decoding the browser chose",
@@ -86,5 +96,6 @@
     "note": "the console shows the pair whenever the visitor supplies a host: the host is the fact that decides impersonation, and this makes that visible on the visitor's own file"
   },
   "rechecked": "2026-12-28",
-  "recheck_method": "verdict, score and finding count re-derived on the same bytes through the same engine the console runs (each row pinned by sha256), and the office365 row re-run on the deployed console to confirm the two agree (MALICIOUS 100/100, 6 findings, 486 ms); ms on the other rows is from the browser run of 2026-12-27"
+  "recheck_method": "verdict, score and finding count re-derived on the same bytes through the same engine the console runs (each row pinned by sha256), and the office365 row re-run on the deployed console to confirm the two agree (MALICIOUS 100/100, 6 findings, 486 ms); ms on the other rows is from the browser run of 2026-12-27",
+  "reproduce": "python3 eval/console_fixtures.py --out DIR rebuilds the windows-1252 page; the two samples come from the repository; the phishing message is a pinned public download; the saved GitHub login is not reproducible and each row says which it is"
 }

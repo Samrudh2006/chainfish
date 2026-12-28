@@ -777,3 +777,30 @@ class UserFacingNameTests(unittest.TestCase):
         import subprocess
         result = subprocess.run([sys.executable, self.GUARD], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+class ConsoleFixtureTests(unittest.TestCase):
+    """Every console row says whether it can be rebuilt, and the ones that can are."""
+
+    def test_the_windows_1252_page_is_rebuilt_byte_for_byte(self):
+        import hashlib
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "eval"))
+        import console_fixtures
+        root = tempfile.mkdtemp(prefix="cf-fixture-")
+        try:
+            written = console_fixtures.build(root)
+            digest = hashlib.sha256(open(os.path.join(root, "kit-cp1252.html"), "rb").read()).hexdigest()
+            self.assertEqual(digest, written["kit-cp1252.html"])
+            self.assertEqual(digest, console_fixtures.CP1252_SHA)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_every_console_row_says_whether_it_is_reproducible(self):
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            "eval", "console-inputs.json")
+        rows = json.load(open(path, encoding="utf-8"))["runs"]
+        for row in rows:
+            self.assertIn("reproducible", row, row["input"][:40])
+            self.assertTrue(row.get("source"), row["input"][:40])
+        self.assertFalse(all(row["reproducible"] for row in rows),
+                         "if every row is reproducible, say how the live login page is")

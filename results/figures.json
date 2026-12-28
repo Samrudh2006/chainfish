@@ -17,7 +17,8 @@
     29
    ],
    "note": "every kit case pack re-verifies against its own record",
-   "derivable": true
+   "derivable": true,
+   "hub_name": "Kit samples verified"
   },
   {
    "name": "kit pages detected without a URL",
@@ -48,6 +49,22 @@
    ],
    "note": "same pages with a neutral placeholder host, so the effect of having a host is isolated",
    "derivable": true
+  },
+  {
+   "name": "benign samples verifying end to end",
+   "value": "41 of 41",
+   "file": "eval/results.json",
+   "keys": [
+    "legit.chainfish_verify_pass",
+    "legit.n"
+   ],
+   "computed": [
+    41,
+    41
+   ],
+   "note": "every benign login page re-verifies against its own record; the sample the false-positive figures are out of",
+   "derivable": true,
+   "hub_name": "Benign samples verified"
   },
   {
    "name": "real login pages flagged without a URL",

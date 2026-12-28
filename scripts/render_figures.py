@@ -17,6 +17,11 @@ the file it names, so it cannot quietly disappear either.
 
 The check resolves the published keys against the published file, not against the
 table below, so a figure that was pointed at the wrong key fails as well.
+
+A figure the hub lists under a name of its own carries "hub_name": the hub's label,
+so the hub can match this entry without either side guessing. A label is only written
+down when this repository knows which number the label means; a label that could be
+either of two curves is left off and reported instead.
 """
 from __future__ import annotations
 
@@ -54,6 +59,10 @@ FIGURES = [
     ("kit pages detected with a page URL", RESULTS,
      ["kits_with_url.chainfish_harvest_detected", "kits_with_url.n"], _of_n_pct,
      "same pages with a neutral placeholder host, so the effect of having a host is isolated"),
+    ("benign samples verifying end to end", RESULTS,
+     ["legit.chainfish_verify_pass", "legit.n"], _of_n,
+     "every benign login page re-verifies against its own record; the sample the "
+     "false-positive figures are out of"),
     ("real login pages flagged without a URL", RESULTS,
      ["legit.chainfish_flagged", "legit.n"], _of_n_pct,
      "false positives on real login pages; the host is not supplied"),
@@ -89,6 +98,13 @@ FIGURES = [
      ["tamper_caught.ledger-truncate", "samples"], _of_n,
      "the last entry of the ledger removed, one case at a time"),
 ]
+
+# The hub lists some of these under a name of its own. Written down only where this
+# repository knows which number the hub's label means; nothing is guessed here.
+HUB = {
+    "case packs verifying end to end": "Kit samples verified",
+    "benign samples verifying end to end": "Benign samples verified",
+}
 
 # Kept in prose because there is no field to read: these were measured, written into
 # the page, and are not carried by any results file. The correction is the point, so
@@ -131,7 +147,7 @@ def build():
     for name, rel, keys, render, note in FIGURES:
         document = _read(rel)
         values = [_resolve(document, key) for key in keys]
-        figures.append({
+        figure = {
             "name": name,
             "value": render(*values),
             "file": rel,
@@ -139,7 +155,10 @@ def build():
             "computed": values,
             "note": note,
             "derivable": True,
-        })
+        }
+        if name in HUB:
+            figure["hub_name"] = HUB[name]
+        figures.append(figure)
     for name, value, rel, note in SUPERSEDED:
         figures.append({
             "name": name,
@@ -199,6 +218,9 @@ def check():
                             % name)
         if entry.get("derivable") is not True:
             problems.append("%r is derivable from its file and is published as not derivable" % name)
+        if entry.get("hub_name") != HUB.get(name):
+            problems.append("%r is published under the hub label %r and this repository says %r"
+                            % (name, entry.get("hub_name"), HUB.get(name)))
 
     for name in sorted(set(have) & set(prose)):
         entry = have[name]
@@ -216,6 +238,10 @@ def check():
                             % (name, rel, entry.get("value")))
         if entry.get("derivable") is not False:
             problems.append("%r has no field to read and is published as derivable" % name)
+
+    labels = [f.get("hub_name") for f in have.values() if f.get("hub_name")]
+    for label in sorted({l for l in labels if labels.count(l) > 1}):
+        problems.append("two figures claim the hub label %r; one of them is mapped wrong" % label)
 
     if problems:
         for problem in problems:

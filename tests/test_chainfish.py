@@ -1140,6 +1140,22 @@ class FiguresTests(unittest.TestCase):
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
+    def test_a_hub_label_moved_to_the_wrong_entry_fails(self):
+        """A label is a mapping, and a wrong mapping is worse than a missing one."""
+        root = self._tree()
+        try:
+            def change(data):
+                for figure in data["figures"]:
+                    if figure["name"] == "benign samples verifying end to end":
+                        figure["hub_name"] = "Kit samples verified"
+            self._edit(change)
+            result = self._check(root)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("hub label", result.stderr)
+            self.assertIn("two figures claim the hub label", result.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
     def test_prose_that_has_no_field_to_read_is_still_required_to_appear(self):
         """A number kept in prose because the correction is the point cannot be dropped."""
         root = self._tree()

@@ -576,10 +576,15 @@ class WorktreeIndexTests(unittest.TestCase):
             fh.write(b"one\ntwo\nthref\n")
         self.assertEqual(self._guard().returncode, 1)
         self._git("update-index", "--no-assume-unchanged", "notes.txt")
-        # checkout-index -f, not `checkout --`: git decided the path was unchanged from
-        # its stat cache and skipped writing it, which is the very hazard under test.
-        # On macOS that left the edited bytes in place and failed this test.
-        self._git("checkout-index", "-f", "--", "notes.txt")
+        # Restored by writing the blob's own bytes, not by asking git to check the file
+        # out. `checkout --` skipped the write because its stat cache said the path was
+        # unchanged (macOS), and `checkout-index -f` still left a difference Windows
+        # called an edit. Writing the bytes removes git's opinion from the test.
+        import subprocess
+        blob = subprocess.run(["git", "-C", self.root, "cat-file", "blob", "HEAD:notes.txt"],
+                              capture_output=True).stdout
+        with open(self.path, "wb") as fh:
+            fh.write(blob)
         self.assertEqual(self._guard().returncode, 0)
 
     def test_every_tracked_file_is_the_blob_the_index_holds(self):

@@ -3,7 +3,7 @@
   "runtime_seconds": 18.2,
   "kits": {
     "n": 29,
-    "chainfish_harvest_detected": 9,
+    "chainfish_harvest_detected": 10,
     "chainfish_exfil_named": 9,
     "chainfish_verify_pass": 29,
     "password_grep": [
@@ -2423,5 +2423,11 @@
         "error": "No module named 'phishkit'"
       }
     }
-  ]
+  ],
+  "kits_provenance": {
+    "measured": "2026-12-28T11:52:37Z",
+    "by": "eval/kits_remeasure.py, pages restored from the public zip repository and pinned by sha256",
+    "legit_rows_from": "2026-12-24T07:27:28Z",
+    "why": "the login pages in eval/corpus-manifest.json are not redistributable, so the legit half keeps the run recorded on that date; the kit half is re-measured whenever the code changes"
+  }
 }

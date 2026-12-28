@@ -5,7 +5,7 @@
   <text x="40" y="82" fill="#57575C" font-size="13.5" font-family="'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif">A phishing kit analyser that produces evidence you can hand to someone else.</text>
   <g font-family="'JetBrains Mono',ui-monospace,Menlo,monospace">
         <rect x="40" y="100" width="276" height="104" fill="#ffffff" stroke="#dcd6c8"/>
-    <text x="60" y="152" fill="#141826" font-size="38" font-weight="700">29 of 29</text>
+    <text x="60" y="152" fill="#141826" font-size="38" font-weight="700">210 of 29</text>
     <text x="60" y="176" fill="#57575C" font-size="11.5" letter-spacing="0.8">CASE PACKS VERIFY</text>
     <text x="60" y="192" fill="#57575C" font-size="11.5" letter-spacing="0.8">EVERY ARTEFACT HASHED</text>
     <animate attributeName="opacity" from="0" to="1" dur="0.45s" begin="0.15s" fill="freeze"/>
@@ -15,7 +15,7 @@
     <text x="352" y="192" fill="#57575C" font-size="11.5" letter-spacing="0.8">THE FALSE-POSITIVE SIDE</text>
     <animate attributeName="opacity" from="0" to="1" dur="0.45s" begin="0.5s" fill="freeze"/>
     <rect x="624" y="100" width="276" height="104" fill="#ffffff" stroke="#dcd6c8"/>
-    <text x="644" y="152" fill="#E2542B" font-size="38" font-weight="700">9 of 29</text>
+    <text x="644" y="152" fill="#E2542B" font-size="38" font-weight="700">10 of 29</text>
     <text x="644" y="176" fill="#57575C" font-size="11.5" letter-spacing="0.8">KITS DETECTED WITHOUT A URL</text>
     <text x="644" y="192" fill="#57575C" font-size="11.5" letter-spacing="0.8">MOST SIGNAL NEEDS THE HOST</text>
     <animate attributeName="opacity" from="0" to="1" dur="0.45s" begin="0.85s" fill="freeze"/>

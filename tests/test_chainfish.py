@@ -633,3 +633,25 @@ class PageHostTests(unittest.TestCase):
     def test_a_brand_inside_another_word_is_not_a_brand_in_the_host(self):
         res = self._res("https://pineapple.example/news")
         self.assertNotIn("host-claims-brand", self._codes(res))
+
+
+class EncodingRecordTests(unittest.TestCase):
+    """A page saved with a byte-order mark keeps a pack that verifies."""
+
+    def test_a_bom_page_verifies_because_the_codec_is_recorded(self):
+        root = tempfile.mkdtemp(prefix="cf-bom-")
+        try:
+            from chainfish import cli
+            path = os.path.join(root, "bom.html")
+            with open(path, "wb") as fh:
+                fh.write(b"\xef\xbb\xbf" + b'<html><body><form action="https://collect.example/x" method="post">'
+                         b'<input type="password" name="p"></form></body></html>')
+            case_dir = os.path.join(root, "case")
+            self.assertEqual(cli.main(["analyze", path, "--out", case_dir, "--quiet"]), 0)
+            report = json.load(open(os.path.join(case_dir, "report.json"), encoding="utf-8"))
+            self.assertEqual(report["case"]["encoding"], "utf-8-sig")
+            from chainfish import verify
+            ok, lines = verify.verify_case(case_dir)
+            self.assertTrue(ok, "\n".join(lines))
+        finally:
+            shutil.rmtree(root, ignore_errors=True)

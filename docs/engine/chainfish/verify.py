@@ -33,6 +33,7 @@ def _read_ledger(path: str) -> List[Dict[str, object]]:
 
 def verify_case(root: str) -> Tuple[bool, List[str]]:
     root = os.path.abspath(root)
+    recorded_encoding = None
     lines: List[str] = []
     ok = True
 
@@ -101,6 +102,8 @@ def verify_case(root: str) -> Tuple[bool, List[str]]:
     if os.path.exists(report_path):
         with open(report_path, "r", encoding="utf-8") as fh:
             report = json.load(fh)
+        case_block = report.get("case") if isinstance(report.get("case"), dict) else {}
+        recorded_encoding = case_block.get("encoding") or None
         reproduced = 0
         total = 0
         findings = report.get("analysis", {}).get("findings", []) if isinstance(report.get("analysis"), dict) else report.get("findings", [])
@@ -117,11 +120,17 @@ def verify_case(root: str) -> Tuple[bool, List[str]]:
                     ok = False
                     continue
                 with open(path, "rb") as fh:
-                    # Decode the stored bytes the way the analyser decoded them. The
-                    # excerpt offsets index text, not bytes, so a UTF-16 page hashed
-                    # and re-read as UTF-8 could not reproduce its own evidence and
-                    # failed verification for being saved in a different encoding.
-                    text = ingest.decode_text(fh.read())[0]
+                    # Decode the stored bytes exactly the way the analyser decoded
+                    # them: the excerpt offsets index text, not bytes. The codec is
+                    # recorded in the report when the case is written; without it, a
+                    # page saved with a byte-order mark was decoded one way when it was
+                    # analysed and another way here, and an intact pack failed.
+                    raw = fh.read()
+                    codec = recorded_encoding or "utf-8"
+                    try:
+                        text = raw.decode(codec, "replace")
+                    except LookupError:
+                        text = ingest.decode_text(raw)[0]
                 layer_text = dict(deobf.layers(text)).get(str(ev.get("layer")), "")
                 offset = int(ev.get("excerpt_offset", ev.get("offset", 0)))
                 excerpt = str(ev.get("excerpt", ""))

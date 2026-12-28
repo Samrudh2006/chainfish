@@ -38,9 +38,15 @@ class PageNumberTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_the_guard_fails_when_the_gain_is_typed_rather_than_derived(self):
-        """The page carried +45 while 9 of 29 and 20 of 29 give +38."""
-        self.assertIn("<b>+38</b>", self.page)
-        self.assert_fails(self.page.replace("<b>+38</b>", "<b>+45</b>", 1), "kit recall")
+        """Whatever the eval says the gain is, a page that types another number fails."""
+        import json
+        results = json.load(open(os.path.join(os.path.dirname(os.path.dirname(
+            os.path.abspath(__file__))), "eval", "results.json"), encoding="utf-8"))
+        bare = results["kits"]["chainfish_harvest_detected"] / results["kits"]["n"] * 100
+        with_url = results["kits_with_url"]["chainfish_harvest_detected"] / results["kits_with_url"]["n"] * 100
+        gain = round(with_url - bare)
+        self.assertIn("<b>+%d</b>" % gain, self.page)
+        self.assert_fails(self.page.replace("<b>+%d</b>" % gain, "<b>+%d</b>" % (gain + 7), 1), "kit recall")
 
     def test_the_guard_fails_when_a_stated_pair_is_wrong(self):
         """20 of 21 is not a pair any committed file produces, though 20 of 20 is."""

@@ -78,13 +78,16 @@ def run_chainfish(path, page_url=None):
         data = open(path, "rb").read()
         art = case.add_bytes(data, source=os.path.abspath(path), method="read from disk", label="input document")
         kind = ingest.sniff(data)
+        encoding = "utf-8"
         if kind == "eml":
             res = analyze.analyse_message(case, art, data)
         else:
-            res = analyze.analyse_document(case, art, data.decode("utf-8", "replace"), page_url=page_url)
+            text, encoding = ingest.decode_text(data)
+            res = analyze.analyse_document(case, art, text, page_url=page_url)
         res = analyze.score_and_verdict(res)
         res.limits = analyze.limits_for(res, False)
-        payload = {"analysis": res.to_dict(), "artefacts": case.artefacts}
+        payload = {"analysis": res.to_dict(), "artefacts": case.artefacts,
+                   "case": {"encoding": encoding}}
         from chainfish import report as report_mod
         report_mod.write_json(root, payload)
         case.seal({"verdict": res.verdict, "score": res.score})

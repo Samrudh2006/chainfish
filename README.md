@@ -1,6 +1,6 @@
 # ChainFish
 
-<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/chainfish/main/docs/img/chainfish-header.svg" alt="ChainFish: 29 of 29 case packs verify, 9 of 41 real login pages flagged, 9 of 29 kits detected without a URL" width="940"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/chainfish/main/docs/img/chainfish-header.svg" alt="ChainFish: 29 of 29 case packs verify, 9 of 41 real login pages flagged, 10 of 29 kits detected without a URL" width="940"></p>
 
 **[Live page: samrudh2006.github.io/chainfish](https://samrudh2006.github.io/chainfish/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
 
@@ -201,7 +201,7 @@ The same 29 kit pages and 41 login pages, run twice: once as bare files, once wi
 | Real login pages flagged (41) | 9 (22.0%) | **10 (24.4%)** |
 | Gap between the two | +9 points | **+45 points** |
 
-Giving the analyser a host is worth **38 points of recall for one extra false positive**. That is the structural claim, measured: the two facts that decide impersonation are the page's host and the host its form posts to, and a saved file has neither.
+Giving the analyser a host is worth **+34 points of recall (34.5%) for one extra false positive**. That is the structural claim, measured: the two facts that decide impersonation are the page's host and the host its form posts to, and a saved file has neither.
 
 ### Detection on bare files, in full
 
@@ -211,7 +211,7 @@ Giving the analyser a host is worth **38 points of recall for one extra false po
 |---|---|---|
 | 15 | 27/29 (93.1%) | 36/41 (87.8%) |
 | 25 | 20/29 (69.0%) | 29/41 (70.7%) |
-| 40 (default "suspicious") | 9/29 (31.0%) | 9/41 (22.0%) |
+| 40 (default "suspicious") | 10/29 (34.5%) | 9/41 (22.0%) |
 | 55 | 2/29 (6.9%) | 0/41 (0.0%) |
 
 Baselines on the same files: a password-input grep flags 29/29 kits and 41/41 login pages, which is a detector with no information in it; `phishkit-analyzer` flags 12/29 kits and 9/41 login pages (`eval/baselines.json`, which keeps that run because the current `eval/results.json` recorded a phishkit error for every file instead).
@@ -272,7 +272,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 68 tests, the runner CI uses
+python3 -m unittest discover -s tests -v   # 69 tests, the runner CI uses
 pip install pytest                          # so the parity check can compare the two runners
 python3 scripts/check_test_parity.py        # both runners must collect the same suite
 ```

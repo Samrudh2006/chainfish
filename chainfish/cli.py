@@ -211,6 +211,9 @@ def cmd_analyze(args: argparse.Namespace) -> int:
             "created": case.created,
             "input_source": source_label,
             "fetched": fetched,
+            # The codec the analyser used. verify decodes the stored bytes with this,
+            # so the evidence offsets it re-derives are the offsets that were recorded.
+            "encoding": encoding if not fetched else "utf-8",
         },
         "artefacts": case.artefacts,
         "server": server,

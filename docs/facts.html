@@ -38,7 +38,7 @@ code{background:#eef2f8;padding:1px 5px;border-radius:4px;font-size:13px}a{color
 <div class="tscroll"><table><tr><th>Tool</th><th>Kits flagged</th><th>Legit pages flagged</th></tr>
 <tr><td>password-input grep</td><td>29/29</td><td>41/41</td></tr>
 <tr><td>phishkit-analyzer</td><td>12/29</td><td>9/41</td></tr>
-<tr><td>ChainFish at threshold 40</td><td>9/29</td><td>9/41</td></tr>
+<tr><td>ChainFish at threshold 40</td><td>10/29</td><td>9/41</td></tr>
 </table></div>
 <p class="small">What this does not show: whether ChainFish is better at detection. On this corpus it is not, and the front page says so.</p>
 
@@ -48,7 +48,7 @@ code{background:#eef2f8;padding:1px 5px;border-radius:4px;font-size:13px}a{color
 <tr><td>bare file</td><td>9 (31.0%)</td><td>9 (22.0%)</td><td>+9 pts</td></tr>
 <tr><td>with <code>--page-url</code></td><td><b>20 (69.0%)</b></td><td><b>10 (24.4%)</b></td><td><b>+45 pts</b></td></tr>
 </table></div>
-<p class="small">A host is worth 38 points of recall for one extra false positive. Method: <code>eval/run.py</code>, second pass in the same process.</p>
+<p class="small">A host is worth +34 points of recall (34.5%) for one extra false positive. Method: <code>eval/run.py</code>, second pass in the same process.</p>
 
 <h2>5. A second corpus, openly licensed</h2>
 <p>PhreshPhish test split, one shard, 40 phishing pages and 40 benign pages, page bytes only. Licence CC-BY-4.0; dataset and paper at <code>huggingface.co/datasets/phreshphish/phreshphish</code> and arXiv:2507.10854. Method: <code>eval/phreshphish.py</code>, the same bare-file analysis the kit table uses; detection is verdict malicious or suspicious, the definition <code>eval/run.py</code> uses.</p>

@@ -1071,34 +1071,85 @@ class CiParityTests(unittest.TestCase):
 class FiguresTests(unittest.TestCase):
     """A published figure is derived from its file, not typed and not pinned to a commit."""
 
-    GUARD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                         "scripts", "check_figures.py")
+    REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    GUARD = os.path.join(REPO, "scripts", "render_figures.py")
 
     def test_every_published_figure_matches_the_file_that_owns_it(self):
         import subprocess
-        result = subprocess.run([sys.executable, self.GUARD], capture_output=True, text=True)
+        result = subprocess.run([sys.executable, self.GUARD, "--check"],
+                                capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_a_hand_edited_value_fails(self):
+    def _tree(self):
+        """A copy of the repository just large enough for the guard to run in."""
         root = tempfile.mkdtemp(prefix="cf-figures-")
+        for folder in ("scripts", "eval", "docs", "chainfish"):
+            os.makedirs(os.path.join(root, folder))
+        shutil.copy(self.GUARD, os.path.join(root, "scripts"))
+        shutil.copy(os.path.join(self.REPO, "chainfish", "__init__.py"),
+                    os.path.join(root, "chainfish", "__init__.py"))
+        for name in ("results.json", "phreshphish.json", "custody.json"):
+            shutil.copy(os.path.join(self.REPO, "eval", name), os.path.join(root, "eval", name))
+        shutil.copy(os.path.join(self.REPO, "docs", "facts.html"),
+                    os.path.join(root, "docs", "facts.html"))
+        os.makedirs(os.path.join(root, "results"))
+        self.published = os.path.join(root, "results", "figures.json")
+        shutil.copy(os.path.join(self.REPO, "results", "figures.json"), self.published)
+        return root
+
+    def _edit(self, change):
+        with open(self.published, encoding="utf-8") as fh:
+            data = json.load(fh)
+        change(data)
+        with open(self.published, "w", encoding="utf-8") as fh:
+            json.dump(data, fh)
+
+    def _check(self, root):
+        import subprocess
+        return subprocess.run([sys.executable, os.path.join(root, "scripts", "render_figures.py"),
+                               "--check"], cwd=root, capture_output=True, text=True)
+
+    def test_a_value_off_by_one_fails_and_names_the_file_and_key(self):
+        """The overmatch case: 18,826 published against 18,825 measured."""
+        root = self._tree()
         try:
-            for folder in ("scripts", "eval"):
-                os.makedirs(os.path.join(root, folder))
-            shutil.copy(self.GUARD, os.path.join(root, "scripts"))
-            shutil.copy(os.path.join(os.path.dirname(self.GUARD), "..", "eval", "figures.py"),
-                        os.path.join(root, "eval", "figures.py"))
-            repo = os.path.dirname(os.path.dirname(self.GUARD))
-            for name in ("results.json", "phreshphish.json"):
-                shutil.copy(os.path.join(repo, "eval", name), os.path.join(root, "eval", name))
-            with open(os.path.join(repo, "figures.json"), encoding="utf-8") as fh:
-                data = json.load(fh)
-            data["figures"][0]["value"] = "30 of 29"
-            with open(os.path.join(root, "figures.json"), "w", encoding="utf-8") as fh:
-                json.dump(data, fh)
-            import subprocess
-            result = subprocess.run([sys.executable, os.path.join(root, "scripts", "check_figures.py")],
-                                    cwd=root, capture_output=True, text=True)
+            def change(data):
+                for figure in data["figures"]:
+                    if figure["name"] == "kit pages detected without a URL":
+                        figure["value"] = "11 of 29 (34.5%)"
+            self._edit(change)
+            result = self._check(root)
             self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-            self.assertIn("30 of 29", result.stderr)
+            self.assertIn("publishes 11 of 29", result.stderr)
+            self.assertIn("kits.chainfish_harvest_detected", result.stderr)
+            self.assertIn("says 10 of 29", result.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_a_figure_pointed_at_the_wrong_key_fails(self):
+        root = self._tree()
+        try:
+            def change(data):
+                for figure in data["figures"]:
+                    if figure["name"] == "real login pages flagged without a URL":
+                        figure["keys"] = ["legit.chainfish_verify_pass", "legit.n"]
+            self._edit(change)
+            result = self._check(root)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("says 41 of 41", result.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_prose_that_has_no_field_to_read_is_still_required_to_appear(self):
+        """A number kept in prose because the correction is the point cannot be dropped."""
+        root = self._tree()
+        try:
+            def change(data):
+                data["figures"][-1]["value"] = "0 of 40 to 2 of 40"
+            self._edit(change)
+            result = self._check(root)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("docs/facts.html", result.stderr)
+            self.assertIn("is no longer in it", result.stderr)
         finally:
             shutil.rmtree(root, ignore_errors=True)

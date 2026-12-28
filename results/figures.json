@@ -1,0 +1,254 @@
+{
+ "_comment": "Every figure this tool publishes, with the file it lives in and the keys inside it. A citation reads this file at HEAD; a commit is provenance, not the gate.",
+ "tool": "chainfish",
+ "version": "1.0.0",
+ "measurement_generated": "2026-12-24T07:27:28Z",
+ "figures": [
+  {
+   "name": "case packs verifying end to end",
+   "value": "29 of 29",
+   "file": "eval/results.json",
+   "keys": [
+    "kits.chainfish_verify_pass",
+    "kits.n"
+   ],
+   "computed": [
+    29,
+    29
+   ],
+   "note": "every kit case pack re-verifies against its own record",
+   "derivable": true
+  },
+  {
+   "name": "kit pages detected without a URL",
+   "value": "10 of 29 (34.5%)",
+   "file": "eval/results.json",
+   "keys": [
+    "kits.chainfish_harvest_detected",
+    "kits.n"
+   ],
+   "computed": [
+    10,
+    29
+   ],
+   "note": "verdict malicious or suspicious with a named harvesting form, bare file",
+   "derivable": true
+  },
+  {
+   "name": "kit pages detected with a page URL",
+   "value": "20 of 29 (69.0%)",
+   "file": "eval/results.json",
+   "keys": [
+    "kits_with_url.chainfish_harvest_detected",
+    "kits_with_url.n"
+   ],
+   "computed": [
+    20,
+    29
+   ],
+   "note": "same pages with a neutral placeholder host, so the effect of having a host is isolated",
+   "derivable": true
+  },
+  {
+   "name": "real login pages flagged without a URL",
+   "value": "9 of 41 (22.0%)",
+   "file": "eval/results.json",
+   "keys": [
+    "legit.chainfish_flagged",
+    "legit.n"
+   ],
+   "computed": [
+    9,
+    41
+   ],
+   "note": "false positives on real login pages; the host is not supplied",
+   "derivable": true
+  },
+  {
+   "name": "real login pages flagged with a page URL",
+   "value": "10 of 41 (24.4%)",
+   "file": "eval/results.json",
+   "keys": [
+    "legit_with_url.chainfish_flagged",
+    "legit_with_url.n"
+   ],
+   "computed": [
+    10,
+    41
+   ],
+   "note": "the tool's own URL supplied; the cost of the host signals",
+   "derivable": true
+  },
+  {
+   "name": "distinct login page captures",
+   "value": "40 of 41",
+   "file": "eval/results.json",
+   "keys": [
+    "legit.distinct_sha256",
+    "legit.n"
+   ],
+   "computed": [
+    40,
+    41
+   ],
+   "note": "wpguardian.com and wpguardian.io serve byte-identical pages; both are counted, because the host is part of what the tool judges",
+   "derivable": true
+  },
+  {
+   "name": "openly licensed corpus, phishing pages detected",
+   "value": "1 of 40 (2.5%)",
+   "file": "eval/phreshphish.json",
+   "keys": [
+    "phish_detected",
+    "sample.phish"
+   ],
+   "computed": [
+    1,
+    40
+   ],
+   "note": "PhreshPhish test split, CC-BY-4.0, bare file; the worst number this project publishes",
+   "derivable": true
+  },
+  {
+   "name": "openly licensed corpus, benign pages flagged",
+   "value": "4 of 40 (10.0%)",
+   "file": "eval/phreshphish.json",
+   "keys": [
+    "benign_flagged",
+    "sample.benign"
+   ],
+   "computed": [
+    4,
+    40
+   ],
+   "note": "same sample, benign label",
+   "derivable": true
+  },
+  {
+   "name": "openly licensed corpus, phishing pages detected with the URL",
+   "value": "3 of 40 (7.5%)",
+   "file": "eval/phreshphish.json",
+   "keys": [
+    "phish_detected_with_url",
+    "sample.phish"
+   ],
+   "computed": [
+    3,
+    40
+   ],
+   "note": "same pages with a neutral placeholder host; the host signals are what move this column",
+   "derivable": true
+  },
+  {
+   "name": "openly licensed corpus, benign pages flagged with the URL",
+   "value": "6 of 40 (15.0%)",
+   "file": "eval/phreshphish.json",
+   "keys": [
+    "benign_flagged_with_url",
+    "sample.benign"
+   ],
+   "computed": [
+    6,
+    40
+   ],
+   "note": "the price of the same host signals on the benign column",
+   "derivable": true
+  },
+  {
+   "name": "phishing pages carrying a credential form",
+   "value": "2 of 40",
+   "file": "eval/phreshphish.json",
+   "keys": [
+    "phish_with_password_form",
+    "sample.phish"
+   ],
+   "computed": [
+    2,
+    40
+   ],
+   "note": "the rule needs a form to fire; most of these pages are redirect or interstitial stubs",
+   "derivable": true
+  },
+  {
+   "name": "phishing pages scoring zero",
+   "value": "13 of 40",
+   "file": "eval/phreshphish.json",
+   "keys": [
+    "phish_scoring_zero",
+    "sample.phish"
+   ],
+   "computed": [
+    13,
+    40
+   ],
+   "note": "the measured cause of the detection number above, not an excuse for it",
+   "derivable": true
+  },
+  {
+   "name": "custody case packs verifying end to end",
+   "value": "20 of 20",
+   "file": "eval/custody.json",
+   "keys": [
+    "verify_pass",
+    "samples"
+   ],
+   "computed": [
+    20,
+    20
+   ],
+   "note": "twenty kits sealed, then re-verified from the pack alone",
+   "derivable": true
+  },
+  {
+   "name": "ledger truncation caught",
+   "value": "20 of 20",
+   "file": "eval/custody.json",
+   "keys": [
+    "tamper_caught.ledger-truncate",
+    "samples"
+   ],
+   "computed": [
+    20,
+    20
+   ],
+   "note": "the last entry of the ledger removed, one case at a time",
+   "derivable": true
+  },
+  {
+   "name": "phishing detection at the weak-signal band, before and after the URL signals",
+   "value": "9 of 40 to 16 of 40",
+   "file": "docs/facts.html",
+   "keys": [],
+   "computed": null,
+   "note": "superseded: the band was measured by hand on this sample and no results file carries it",
+   "derivable": false
+  },
+  {
+   "name": "phishing pages a redirect rule fired on",
+   "value": "0 of 40",
+   "file": "docs/facts.html",
+   "keys": [],
+   "computed": null,
+   "note": "reverted rather than shipped: a rule that fires on nothing is a feature without evidence",
+   "derivable": false
+  },
+  {
+   "name": "phishing pages whose title names a brand the host does not own, after diacritic folding",
+   "value": "0 of 40 to 9 of 40",
+   "file": "docs/facts.html",
+   "keys": [],
+   "computed": null,
+   "note": "the matcher got better; the score did not",
+   "derivable": false
+  },
+  {
+   "name": "benign pages whose title names a brand the host does not own, after diacritic folding",
+   "value": "0 of 40 to 1 of 40",
+   "file": "docs/facts.html",
+   "keys": [],
+   "computed": null,
+   "note": "the other direction of the same change",
+   "derivable": false
+  }
+ ]
+}

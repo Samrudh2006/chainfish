@@ -40,7 +40,7 @@ def cross_repo_paths(root: str) -> set[str]:
     A hub that points at each tool's own results file is doing the right thing; the
     file lives in the tool's repo, not here, so it is not this repo's to carry.
     """
-    figures = os.path.join(root, "figures.json")
+    figures = os.path.join(root, "results", "figures.json")
     if not os.path.exists(figures):
         return set()
     try:

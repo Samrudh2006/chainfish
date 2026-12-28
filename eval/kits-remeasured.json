@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T11:52:37Z",
+  "generated": "2026-12-28T19:19:44Z",
   "source": "github.com/btcodes101/PhishingKitAnalysis (APWG eCrime 2022 leaky kits), pages pinned by sha256 in eval/corpus-manifest.json",
   "method": "eval/run.py's run_chainfish on each restored page, bare and with the same neutral host; a case counts as detected when its verdict is malicious or suspicious and it names a harvesting form",
   "restored": 29,

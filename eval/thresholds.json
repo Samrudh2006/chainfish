@@ -12,27 +12,27 @@
     },
     {
       "threshold": 25,
-      "kits_flagged": 20,
+      "kits_flagged": 21,
       "kits_n": 29,
-      "kits_pct": 69.0,
+      "kits_pct": 72.4,
       "legit_flagged": 29,
       "legit_n": 41,
       "legit_pct": 70.7
     },
     {
       "threshold": 40,
-      "kits_flagged": 9,
+      "kits_flagged": 10,
       "kits_n": 29,
-      "kits_pct": 31.0,
+      "kits_pct": 34.5,
       "legit_flagged": 9,
       "legit_n": 41,
       "legit_pct": 22.0
     },
     {
       "threshold": 55,
-      "kits_flagged": 2,
+      "kits_flagged": 4,
       "kits_n": 29,
-      "kits_pct": 6.9,
+      "kits_pct": 13.8,
       "legit_flagged": 0,
       "legit_n": 41,
       "legit_pct": 0.0

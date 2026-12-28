@@ -894,3 +894,52 @@ class PublishedRunTests(unittest.TestCase):
             self.assertIn("eval/demo-run.json says", result.stderr)
         finally:
             shutil.rmtree(root, ignore_errors=True)
+
+
+class ResultsConsistencyTests(unittest.TestCase):
+    """A measurement file cannot disagree with its own rows."""
+
+    GUARD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                         "scripts", "check_results_consistency.py")
+
+    def _tree(self, results):
+        root = tempfile.mkdtemp(prefix="cf-results-")
+        try:
+            os.makedirs(os.path.join(root, "scripts"))
+            os.makedirs(os.path.join(root, "eval"))
+            shutil.copy(self.GUARD, os.path.join(root, "scripts"))
+            with open(os.path.join(root, "eval", "results.json"), "w", encoding="utf-8") as fh:
+                json.dump(results, fh)
+            import subprocess
+            return root, subprocess.run([sys.executable, os.path.join(root, "scripts",
+                                                                     "check_results_consistency.py")],
+                                        cwd=root, capture_output=True, text=True)
+        finally:
+            pass
+
+    def _row(self, detected):
+        return {"chainfish": {"verdict": "malicious" if detected else "no-signal",
+                              "score": 100 if detected else 0, "harvest_form": detected,
+                              "verify_ok": True}}
+
+    def test_a_summary_that_disagrees_with_its_rows_fails(self):
+        root, result = self._tree({"kits": {"n": 2, "chainfish_harvest_detected": 2, "chainfish_verify_pass": 2},
+                                   "kit_rows": [self._row(True), self._row(False)]})
+        try:
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("kit_rows", result.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_a_consistent_file_passes(self):
+        root, result = self._tree({"kits": {"n": 2, "chainfish_harvest_detected": 1, "chainfish_verify_pass": 2},
+                                   "kit_rows": [self._row(True), self._row(False)]})
+        try:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_this_repository_passes(self):
+        import subprocess
+        result = subprocess.run([sys.executable, self.GUARD], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

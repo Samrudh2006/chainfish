@@ -199,7 +199,7 @@ The same 29 kit pages and 41 login pages, run twice: once as bare files, once wi
 
 | | Bare file | With a page URL |
 |---|---|---|
-| Real kit pages detected (29) | 9 (31.0%) | **20 (69.0%)** |
+| Real kit pages detected (29) | 10 (34.5%) | **20 (69.0%)** |
 | Real login pages flagged (41) | 9 (22.0%) | **10 (24.4%)** |
 | Gap between the two | +9 points | **+45 points** |
 
@@ -274,7 +274,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 85 tests, the runner CI uses
+python3 -m unittest discover -s tests -v   # 88 tests, the runner CI uses
 pip install pytest                          # so the parity check can compare the two runners
 python3 scripts/check_test_parity.py        # both runners must collect the same suite
 ```
@@ -293,6 +293,11 @@ the two sample pages come from this repository, the windows-1252 page is written
 `eval/console_fixtures.py` (which refuses to write a page whose sha256 is not the one measured), the
 phishing message is a pinned public download, and the saved GitHub login is marked not reproducible
 because it is a live page - one observation, not a re-runnable measurement.
+
+`scripts/check_results_consistency.py` fails when `eval/results.json` disagrees with its own rows: the
+summary counts must be what the per-file rows produce. Re-measuring the kit corpus once updated the summary
+and left the rows, so the file said 10 detected while its own rows said 9, and the curve derived from those
+rows printed a different number from the summary beside it.
 
 The console shows a verdict before its Python runtime loads: it carries a copy of the committed demo run
 (`eval/demo-run.json`), renders it labelled "published result" the moment the page opens, then recomputes the

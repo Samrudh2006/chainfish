@@ -113,6 +113,24 @@ def main(argv=None):
         results["kits"]["chainfish_verify_pass"] = summary["verify_pass"]
         results["kits_with_url"]["chainfish_harvest_detected"] = summary["kits_detected_with_url"]
         results["kits_with_url"]["chainfish_verify_pass"] = summary["verify_pass"]
+        # The per-file rows are what eval/thresholds.py derives the curve from, so the
+        # summary and the rows must come from the same run. Updating only the counts
+        # left results.json saying 10 detected while its own rows said 9.
+        by_sha = {row["sha256"]: row for row in results.get("kit_rows", [])}
+        for row in rows:
+            old = by_sha.get(row["sha256"], {})
+            old.update({
+                "kit": row["kit"],
+                "sha256": row["sha256"],
+                "bytes": old.get("bytes") or 0,
+                "chainfish": row["bare"],
+                "chainfish_with_url": row["with_url"],
+            })
+            old.setdefault("path", "restored by sha256 from the public kit repository")
+            old.setdefault("password_grep", {"flagged": True})
+            old.setdefault("phishkit", {"error": "not run in this re-measurement"})
+            by_sha[row["sha256"]] = old
+        results["kit_rows"] = list(by_sha.values())
         results["kits_provenance"] = {
             "measured": summary["generated"],
             "by": "eval/kits_remeasure.py, pages restored from the public zip repository and pinned by sha256",

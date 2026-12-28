@@ -47,15 +47,15 @@
       "sha256": "749ba2c7c8197d1ff7fe9ec17169c0dd608911d382a5f5da8abd23fbed6f6fad",
       "bytes": 7531,
       "chainfish": {
-        "verdict": "weak-signal",
-        "score": 25,
+        "verdict": "suspicious",
+        "score": 41,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "https://randyallbritton.com/na/New.php",
         "transport": "http-post-php",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 7
+        "findings": 6
       },
       "chainfish_with_url": {
         "verdict": "malicious",
@@ -150,7 +150,7 @@
       "bytes": 24068,
       "chainfish": {
         "verdict": "suspicious",
-        "score": 51,
+        "score": 58,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "login.php",
@@ -252,7 +252,7 @@
       "bytes": 12838,
       "chainfish": {
         "verdict": "suspicious",
-        "score": 42,
+        "score": 49,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "action_page2.php",
@@ -320,7 +320,7 @@
       "bytes": 76914,
       "chainfish": {
         "verdict": "suspicious",
-        "score": 54,
+        "score": 61,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "usuario.php",
@@ -490,14 +490,14 @@
       "bytes": 9406,
       "chainfish": {
         "verdict": "weak-signal",
-        "score": 25,
+        "score": 33,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "process.php",
         "transport": "http-post-php",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 5
+        "findings": 4
       },
       "chainfish_with_url": {
         "verdict": "suspicious",
@@ -565,7 +565,7 @@
         "transport": "http-post-php",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 6
+        "findings": 5
       },
       "chainfish_with_url": {
         "verdict": "suspicious",
@@ -592,14 +592,14 @@
       "bytes": 11054,
       "chainfish": {
         "verdict": "weak-signal",
-        "score": 25,
+        "score": 37,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "de.php",
         "transport": "http-post-php",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 6
+        "findings": 5
       },
       "chainfish_with_url": {
         "verdict": "suspicious",
@@ -626,14 +626,14 @@
       "bytes": 19007,
       "chainfish": {
         "verdict": "weak-signal",
-        "score": 17,
+        "score": 24,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "em.php",
         "transport": "http-post-php",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 4
+        "findings": 3
       },
       "chainfish_with_url": {
         "verdict": "weak-signal",
@@ -667,7 +667,7 @@
         "transport": "http-post-php",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 5
+        "findings": 4
       },
       "chainfish_with_url": {
         "verdict": "weak-signal",
@@ -762,7 +762,7 @@
       "bytes": 72141,
       "chainfish": {
         "verdict": "suspicious",
-        "score": 41,
+        "score": 53,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "login.php",
@@ -796,7 +796,7 @@
       "bytes": 3489,
       "chainfish": {
         "verdict": "suspicious",
-        "score": 42,
+        "score": 49,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "Logon.php",
@@ -932,14 +932,14 @@
       "bytes": 1774,
       "chainfish": {
         "verdict": "weak-signal",
-        "score": 22,
+        "score": 29,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "AA1.php",
         "transport": "http-post-php",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 4
+        "findings": 3
       },
       "chainfish_with_url": {
         "verdict": "weak-signal",
@@ -1000,14 +1000,14 @@
       "bytes": 9471,
       "chainfish": {
         "verdict": "weak-signal",
-        "score": 25,
+        "score": 37,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "Masukakun1.php",
         "transport": "http-post-php",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 6
+        "findings": 5
       },
       "chainfish_with_url": {
         "verdict": "suspicious",
@@ -2425,7 +2425,7 @@
     }
   ],
   "kits_provenance": {
-    "measured": "2026-12-28T11:52:37Z",
+    "measured": "2026-12-28T19:19:44Z",
     "by": "eval/kits_remeasure.py, pages restored from the public zip repository and pinned by sha256",
     "legit_rows_from": "2026-12-24T07:27:28Z",
     "why": "the login pages in eval/corpus-manifest.json are not redistributable, so the legit half keeps the run recorded on that date; the kit half is re-measured whenever the code changes"

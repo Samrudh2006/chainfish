@@ -1209,6 +1209,33 @@ class FiguresTests(unittest.TestCase):
         self.assertIn("at band 15 the table says 5 phishing caught", result.stdout + result.stderr)
         shutil.rmtree(os.path.dirname(path), ignore_errors=True)
 
+    def test_the_console_capture_prose_must_match_its_own_scores(self):
+        """The count of distinct scores is derived: it said four after a row moved to 100."""
+        import subprocess
+        guard = os.path.join(self.REPO, "scripts", "check_results_consistency.py")
+        result = subprocess.run([sys.executable, guard], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        with open(os.path.join(self.REPO, "eval", "console-inputs.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        data["distinct"] = "four distinct scores across five inputs (81, 8, 20, 25)"
+        data["distinct_scores"] = 4
+        root = tempfile.mkdtemp(prefix="cf-console-")
+        try:
+            os.makedirs(os.path.join(root, "scripts"))
+            os.makedirs(os.path.join(root, "eval"))
+            shutil.copy(guard, os.path.join(root, "scripts"))
+            shutil.copy(os.path.join(self.REPO, "eval", "results.json"),
+                        os.path.join(root, "eval", "results.json"))
+            with open(os.path.join(root, "eval", "console-inputs.json"), "w", encoding="utf-8") as fh:
+                json.dump(data, fh)
+            broken = subprocess.run([sys.executable, os.path.join(root, "scripts",
+                                                                 "check_results_consistency.py")],
+                                    capture_output=True, text=True)
+            self.assertEqual(broken.returncode, 1, broken.stdout + broken.stderr)
+            self.assertIn("distinct_scores", broken.stdout + broken.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
     def test_prose_that_has_no_field_to_read_is_still_required_to_appear(self):
         """A number kept in prose because the correction is the point cannot be dropped."""
         root = self._tree()

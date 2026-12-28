@@ -75,7 +75,7 @@
       "source": "https://raw.githubusercontent.com/rf-peixoto/phishing_pot/main/email/sample-1.eml, pinned by sha256"
     }
   ],
-  "distinct": "four distinct scores across five inputs (81, 8, 20, 25); every file-input row's SHA-256 equals sha256sum of that file on disk, including the windows-1252 page, so the verdict is a function of the bytes the visitor supplied and not of any decoding the browser chose",
+  "distinct": "five distinct scores across five inputs (100, 8, 20, 81, 25); every file-input row's SHA-256 equals sha256sum of that file on disk, including the windows-1252 page, so the verdict is a function of the bytes the visitor supplied and not of any decoding the browser chose. This said four until 2026-12-28: the office365 row had been captured at 81 and was re-measured to 100, so its score stopped matching the windows-1252 row's 81 and the count moved from four to five",
   "case_pack_from_the_tab": {
     "how": "windows-1252 input analysed in the tab, then 'Download the case pack' clicked in the same headless browser session",
     "file": "case-20261227T170921Z.zip",
@@ -97,5 +97,13 @@
   },
   "rechecked": "2026-12-28",
   "recheck_method": "verdict, score and finding count re-derived on the same bytes through the same engine the console runs (each row pinned by sha256), and the office365 row re-run on the deployed console to confirm the two agree (MALICIOUS 100/100, 6 findings, 486 ms); ms on the other rows is from the browser run of 2026-12-27",
-  "reproduce": "python3 eval/console_fixtures.py --out DIR rebuilds the windows-1252 page; the two samples come from the repository; the phishing message is a pinned public download; the saved GitHub login is not reproducible and each row says which it is"
+  "reproduce": "python3 eval/console_fixtures.py --out DIR rebuilds the windows-1252 page; the two samples come from the repository; the phishing message is a pinned public download; the saved GitHub login is not reproducible and each row says which it is",
+  "scores_in_order": [
+    100,
+    8,
+    20,
+    81,
+    25
+  ],
+  "distinct_scores": 5
 }

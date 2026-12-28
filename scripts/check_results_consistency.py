@@ -14,6 +14,7 @@ from __future__ import annotations
 import collections
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -23,6 +24,47 @@ RESULTS = os.path.join(ROOT, "eval", "results.json")
 def detected(row, key="chainfish"):
     case = row.get(key) or {}
     return case.get("verdict") in ("malicious", "suspicious") and bool(case.get("harvest_form"))
+
+
+CONSOLE = os.path.join(ROOT, "eval", "console-inputs.json")
+WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven",
+         8: "eight", 9: "nine", 10: "ten"}
+
+
+def console_problems() -> list:
+    """The console capture's prose about its own scores is derived, not typed.
+
+    The office365 row was re-measured from 81 to 100 and the sentence beside the rows
+    went on saying "four distinct scores across five inputs (81, 8, 20, 25)" - a claim
+    the rows had stopped supporting. The count is now computed here.
+    """
+    problems = []
+    with open(CONSOLE, encoding="utf-8") as fh:
+        capture = json.load(fh)
+    runs = capture.get("runs") or []
+    if not runs:
+        return ["console-inputs.json carries no runs, so its prose cannot be checked"]
+    scores = [run.get("score") for run in runs]
+    distinct = []
+    for score in scores:
+        if score not in distinct:
+            distinct.append(score)
+    if capture.get("scores_in_order") != scores:
+        problems.append("console-inputs.json scores_in_order says %s and its rows give %s"
+                        % (capture.get("scores_in_order"), scores))
+    if capture.get("distinct_scores") != len(set(scores)):
+        problems.append("console-inputs.json distinct_scores says %s and its rows hold %d distinct "
+                        "scores %s" % (capture.get("distinct_scores"), len(set(scores)), distinct))
+    prose = capture.get("distinct") or ""
+    word = WORDS.get(len(set(scores)))
+    if word and not re.search(r"\b%s distinct scores\b" % word, prose):
+        problems.append("console-inputs.json distinct says %r and its rows hold %s distinct scores"
+                        % (prose[:60], word))
+    for score in distinct:
+        if str(score) not in prose:
+            problems.append("console-inputs.json distinct does not name the score %d its rows hold"
+                            % score)
+    return problems
 
 
 def main() -> int:
@@ -108,6 +150,8 @@ def main() -> int:
             if entry.get("legit_flagged") != legit_flagged:
                 problems.append("thresholds.json says %d login pages at %d and the rows give %d"
                                 % (entry.get("legit_flagged"), threshold, legit_flagged))
+
+    problems += console_problems()
 
     if problems:
         for problem in problems:

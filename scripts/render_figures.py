@@ -36,6 +36,7 @@ OUT = os.path.join(ROOT, "results", "figures.json")
 RESULTS = "eval/results.json"
 PHRESH = "eval/phreshphish.json"
 CUSTODY = "eval/custody.json"
+THRESHOLDS = "eval/thresholds.json"
 FACTS = "docs/facts.html"
 
 
@@ -91,6 +92,12 @@ FIGURES = [
     ("phishing pages scoring zero", PHRESH,
      ["phish_scoring_zero", "sample.phish"], _of_n,
      "the measured cause of the detection number above, not an excuse for it"),
+    ("true positives at threshold 15", THRESHOLDS,
+     ["rows.{row}.kits_flagged", "rows.{row}.kits_n"], _of_n,
+     "kit pages flagged at the 15 band, bare file; the default band is 40 and flags 10 of 29"),
+    ("false positives at threshold 15", THRESHOLDS,
+     ["rows.{row}.legit_flagged", "rows.{row}.legit_n"], _of_n,
+     "real login pages flagged at the same band, bare file; the price of the low cutoff"),
     ("custody case packs verifying end to end", CUSTODY,
      ["verify_pass", "samples"], _of_n,
      "twenty kits sealed, then re-verified from the pack alone"),
@@ -104,6 +111,8 @@ FIGURES = [
 HUB = {
     "case packs verifying end to end": "Kit samples verified",
     "benign samples verifying end to end": "Benign samples verified",
+    "true positives at threshold 15": "True positives at threshold 15",
+    "false positives at threshold 15": "False positives at threshold 15",
 }
 
 # Kept in prose because there is no field to read: these were measured, written into
@@ -129,8 +138,21 @@ def _read(rel):
 def _resolve(document, key):
     node = document
     for part in key.split("."):
-        node = node[part]
+        node = node[int(part)] if isinstance(node, list) else node[part]
     return node
+
+
+def _row(document, threshold):
+    """The index of the threshold row this file holds, found by value and not by position.
+
+    The keys of a threshold figure name that row by index, so a reordering in the file
+    has to be noticed here rather than quietly publishing a different band.
+    """
+    for index, row in enumerate(document.get("rows") or []):
+        if row.get("threshold") == threshold:
+            return index
+    raise SystemExit("figures: %s has no row at threshold %s, so the figures that name it "
+                     "cannot be published" % (THRESHOLDS, threshold))
 
 
 def _version():
@@ -146,6 +168,8 @@ def build():
     figures = []
     for name, rel, keys, render, note in FIGURES:
         document = _read(rel)
+        if any("{row}" in key for key in keys):
+            keys = [key.replace("{row}", str(_row(document, 15))) for key in keys]
         values = [_resolve(document, key) for key in keys]
         figure = {
             "name": name,
@@ -203,6 +227,8 @@ def check():
         rel, keys, render, note = table[name]
         try:
             document = _read(entry.get("file") or "")
+            if any("{row}" in key for key in keys):
+                keys = [key.replace("{row}", str(_row(document, 15))) for key in keys]
             values = [_resolve(document, key) for key in (entry.get("keys") or [])]
             says = render(*values)
         except (OSError, ValueError, KeyError, TypeError, ZeroDivisionError) as exc:

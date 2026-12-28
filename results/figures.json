@@ -202,6 +202,38 @@
    "derivable": true
   },
   {
+   "name": "true positives at threshold 15",
+   "value": "27 of 29",
+   "file": "eval/thresholds.json",
+   "keys": [
+    "rows.0.kits_flagged",
+    "rows.0.kits_n"
+   ],
+   "computed": [
+    27,
+    29
+   ],
+   "note": "kit pages flagged at the 15 band, bare file; the default band is 40 and flags 10 of 29",
+   "derivable": true,
+   "hub_name": "True positives at threshold 15"
+  },
+  {
+   "name": "false positives at threshold 15",
+   "value": "36 of 41",
+   "file": "eval/thresholds.json",
+   "keys": [
+    "rows.0.legit_flagged",
+    "rows.0.legit_n"
+   ],
+   "computed": [
+    36,
+    41
+   ],
+   "note": "real login pages flagged at the same band, bare file; the price of the low cutoff",
+   "derivable": true,
+   "hub_name": "False positives at threshold 15"
+  },
+  {
    "name": "custody case packs verifying end to end",
    "value": "20 of 20",
    "file": "eval/custody.json",

@@ -1088,7 +1088,7 @@ class FiguresTests(unittest.TestCase):
         shutil.copy(self.GUARD, os.path.join(root, "scripts"))
         shutil.copy(os.path.join(self.REPO, "chainfish", "__init__.py"),
                     os.path.join(root, "chainfish", "__init__.py"))
-        for name in ("results.json", "phreshphish.json", "custody.json"):
+        for name in ("results.json", "phreshphish.json", "custody.json", "thresholds.json"):
             shutil.copy(os.path.join(self.REPO, "eval", name), os.path.join(root, "eval", name))
         shutil.copy(os.path.join(self.REPO, "docs", "facts.html"),
                     os.path.join(root, "docs", "facts.html"))
@@ -1153,6 +1153,23 @@ class FiguresTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
             self.assertIn("hub label", result.stderr)
             self.assertIn("two figures claim the hub label", result.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_a_threshold_row_that_moves_fails_instead_of_publishing_the_next_band(self):
+        """The threshold figures name their row by index, so a reordering must be red."""
+        root = self._tree()
+        try:
+            path = os.path.join(root, "eval", "thresholds.json")
+            with open(path, encoding="utf-8") as fh:
+                data = json.load(fh)
+            data["rows"] = [data["rows"][1], data["rows"][0]] + data["rows"][2:]
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(data, fh)
+            result = self._check(root)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("true positives at threshold 15", result.stderr)
+            self.assertIn("says 21 of 29", result.stderr)
         finally:
             shutil.rmtree(root, ignore_errors=True)
 

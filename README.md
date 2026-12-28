@@ -277,7 +277,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 93 tests, the runner CI uses
+python3 -m unittest discover -s tests -v   # 96 tests, the runner CI uses
 pip install pytest                          # so the parity check can compare the two runners
 python3 scripts/check_test_parity.py        # both runners must collect the same suite
 ```
@@ -296,6 +296,12 @@ the two sample pages come from this repository, the windows-1252 page is written
 `eval/console_fixtures.py` (which refuses to write a page whose sha256 is not the one measured), the
 phishing message is a pinned public download, and the saved GitHub login is marked not reproducible
 because it is a live page - one observation, not a re-runnable measurement.
+
+`scripts/check_ci_parity.py` (taken from soc-suite) fails when CI runs a check that the local runner never
+runs. `scripts/check_all.json` carries an empty `ci_parity_exceptions` block with a note: no declarations
+today, because every check CI runs is already run by the runner, and the block exists so the next check added
+cannot be invisible. `guards()` now enumerates `build_*.py --check` as well as `render_*.py --check`, so a
+builder added tomorrow is run locally the day it is added.
 
 `scripts/check_results_consistency.py` fails when `eval/results.json` disagrees with its own rows: the
 summary counts must be what the per-file rows produce. Re-measuring the kit corpus once updated the summary

@@ -1,5 +1,7 @@
 {
  "self_test_floor": 8,
- "expected_guards": 15,
- "note": "self_test_floor is the number of broken figures the self-test proves today; it is 8 of 8 because the self-test breaks figures in visible text only, and the page carries a check for its own version. expected_guards is how many check_*.py guards this repository carries - the test-suite line is not a guard, so it is not counted here. Raising either is welcome; lowering either is a red build"
+ "expected_guards": 16,
+ "note": "self_test_floor is the number of broken figures the self-test proves today; it is 8 of 8 because the self-test breaks figures in visible text only, and the page carries a check for its own version. expected_guards is how many check_*.py guards this repository carries - the test-suite line is not a guard, so it is not counted here. Raising either is welcome; lowering either is a red build",
+ "ci_parity_exceptions": {},
+ "ci_parity_note": "No declarations today: every check CI runs is already run by the runner, and this block exists so the next check added cannot be invisible. An entry here means a check CI runs that this runner cannot, and it has to carry the reason."
 }

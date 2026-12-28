@@ -51,11 +51,17 @@ def _supports(path: str, flag: str) -> bool:
 
 
 def guards() -> list:
-    """Every check script, plus every renderer that can verify without writing."""
+    """Every check script, plus every renderer or builder that can verify without writing.
+
+    The builders are enumerated by the same rule as the renderers: a script that answers
+    --check is a check, whatever it is called. Without this, a build_*.py added tomorrow
+    is run by CI and by nothing local, which is the failure check_ci_parity.py exists for.
+    """
     found = [(p, []) for p in _python_files("check_*.py") if not p.endswith("check_all.py")]
-    for path in _python_files("render_*.py"):
-        if _supports(path, "--check"):
-            found.append((path, ["--check"]))
+    for pattern in ("render_*.py", "build_*.py"):
+        for path in _python_files(pattern):
+            if _supports(path, "--check"):
+                found.append((path, ["--check"]))
     return found
 
 

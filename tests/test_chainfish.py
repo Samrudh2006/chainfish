@@ -1008,3 +1008,61 @@ class ResultsConsistencyDirectionTests(unittest.TestCase):
                            manifest={"kits": [{"sha256": "a" * 64}]})
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("no count can be derived", result.stderr)
+
+
+class CiParityTests(unittest.TestCase):
+    """CI cannot run a check that the local runner never runs."""
+
+    GUARD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                         "scripts", "check_ci_parity.py")
+
+    def test_this_repository_has_no_invisible_check(self):
+        import subprocess
+        result = subprocess.run([sys.executable, self.GUARD], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("0 declared", result.stdout)
+
+    def _tree(self, workflow, script="sync_widgets.py", declare=None):
+        root = tempfile.mkdtemp(prefix="cf-parity-")
+        try:
+            for folder in ("scripts", ".github/workflows", "tests"):
+                os.makedirs(os.path.join(root, folder))
+            for name in ("check_ci_parity.py", "check_all.py"):
+                shutil.copy(os.path.join(os.path.dirname(self.GUARD), name),
+                            os.path.join(root, "scripts", name))
+            config = {"expected_guards": 1, "ci_parity_exceptions": declare or {}}
+            with open(os.path.join(root, "scripts", "check_all.json"), "w", encoding="utf-8") as fh:
+                json.dump(config, fh)
+            with open(os.path.join(root, "scripts", script), "w", encoding="utf-8") as fh:
+                fh.write('#!/usr/bin/env python3\nprint("noop")\n')
+            with open(os.path.join(root, ".github", "workflows", "t.yml"), "w", encoding="utf-8") as fh:
+                fh.write(workflow)
+            import subprocess
+            return root, subprocess.run([sys.executable, os.path.join(root, "scripts", "check_ci_parity.py")],
+                                        cwd=root, capture_output=True, text=True)
+        finally:
+            pass
+
+    def test_a_check_ci_runs_and_the_runner_does_not_fails(self):
+        root, result = self._tree("name: t\njobs:\n  a:\n    steps:\n"
+                                  "      - run: python3 scripts/sync_widgets.py --check\n")
+        try:
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("UNACCOUNTED sync_widgets", result.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_a_declaration_with_a_reason_passes_and_a_thin_one_fails(self):
+        workflow = "name: t\njobs:\n  a:\n    steps:\n      - run: python3 scripts/sync_widgets.py --check\n"
+        root, result = self._tree(workflow, declare={
+            "sync_widgets": "the runner cannot run it: it needs a network fetch this repo does not do"})
+        try:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+        root, result = self._tree(workflow, declare={"sync_widgets": "later"})
+        try:
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("THIN sync_widgets", result.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)

@@ -1192,6 +1192,23 @@ class FiguresTests(unittest.TestCase):
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
+    def test_the_operating_point_table_is_checked_band_by_band(self):
+        """A set of (count, total) pairs cannot see one band swapped for another."""
+        import subprocess
+        with open(os.path.join(self.REPO, "docs", "facts.html"), encoding="utf-8") as fh:
+            body = fh.read()
+        moved = body.replace("<tr><td>15</td><td>9 (22.5%)</td><td>28 (70.0%)</td></tr>",
+                             "<tr><td>15</td><td>5 (12.5%)</td><td>19 (47.5%)</td></tr>")
+        self.assertNotEqual(body, moved, "the band-15 row this test moves is gone from the page")
+        path = os.path.join(tempfile.mkdtemp(prefix="cf-facts-"), "facts.html")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(moved)
+        result = subprocess.run([sys.executable, os.path.join(self.REPO, "scripts", "check_page.py"),
+                                 "--facts", path], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("at band 15 the table says 5 phishing caught", result.stdout + result.stderr)
+        shutil.rmtree(os.path.dirname(path), ignore_errors=True)
+
     def test_prose_that_has_no_field_to_read_is_still_required_to_appear(self):
         """A number kept in prose because the correction is the point cannot be dropped."""
         root = self._tree()

@@ -171,11 +171,61 @@ def known_pairs() -> set:
     return pairs
 
 
+def check_curve_table(raw: str) -> list:
+    """Each operating-point row against its own curve point.
+
+    A set of (count, total) pairs cannot see one band swapped with another band that
+    happens to share a pair, so the table is read row by row and compared with
+    eval/phreshphish.json, which carries a curve point per band.
+    """
+    problems = []
+    start = raw.find("The operating point, on this corpus")
+    if start == -1:
+        return ["facts: the operating-point table is gone, and the page argues from it"]
+    end = raw.find("</table>", start)
+    table = raw[start:end if end != -1 else len(raw)]
+    with open(PHRESH) as fh:
+        phresh = json.load(fh)
+    bare = {point["threshold"]: point for point in phresh["curve"] if point["mode"] == "bare"}
+    seen = set()
+    row = re.compile(r"<tr><td>([^<]+)</td><td>(?:<b>)?(\d+) \((\d+\.\d)%\)(?:</b>)?</td>"
+                     r"<td>(?:<b>)?(\d+) \((\d+\.\d)%\)(?:</b>)?</td></tr>")
+    for found in row.finditer(table):
+        band = re.match(r"\s*(\d+)", found.group(1))
+        if not band:
+            continue
+        threshold = int(band.group(1))
+        point = bare.get(threshold)
+        if point is None:
+            problems.append("facts: the operating-point table has a %d band and the curve has "
+                            "no point there" % threshold)
+            continue
+        seen.add(threshold)
+        for label, said, counted, total in (
+                ("phishing caught", int(found.group(2)), point["phish_caught"], point["phish_n"]),
+                ("benign flagged", int(found.group(4)), point["benign_flagged"], point["benign_n"])):
+            if said != counted:
+                problems.append("facts: at band %d the table says %d %s and eval/phreshphish.json "
+                                "says %d" % (threshold, said, label, counted))
+            said_pct = float(found.group(3) if label == "phishing caught" else found.group(5))
+            expected = round(100 * counted / total, 1) if total else 0.0
+            if abs(expected - said_pct) > 0.05:
+                problems.append("facts: at band %d %d of %d %s is %.1f%% and the table says %s%%"
+                                % (threshold, counted, total, label, expected, said_pct))
+    missing = sorted(set(bare) - seen)
+    if missing:
+        problems.append("facts: the operating-point table has no row at band(s) %s, and the "
+                        "curve measures them" % ", ".join(str(band) for band in missing))
+    return problems
+
+
 def check_facts(path: str) -> list:
     """The facts page claims a number for every row. Check each one against the file."""
     problems = []
     with open(path, encoding="utf-8") as fh:
-        text = visible_text(fh.read())
+        raw = fh.read()
+    text = visible_text(raw)
+    problems += check_curve_table(raw)
     pairs = known_pairs()
     rates = set()
     for count, total in pairs:

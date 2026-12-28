@@ -1,0 +1,123 @@
+"""Compare the page GitHub Pages is serving with the page this checkout commits.
+
+Every other guard reads docs/ from disk, which proves the repository is
+self-consistent and says nothing about what a visitor actually receives. A deploy
+that did not happen, or happened from an older commit, leaves stale numbers on the
+live page while every guard stays green.
+
+Two rules keep this usable rather than noisy:
+
+  * It asks the deployment which commit it was built from. When that is not this
+    checkout it prints "unverified: ..." and exits 0 - otherwise the guard is red
+    for the minutes between a page-changing push and the deploy that follows it,
+    and everyone learns to ignore it.
+  * A fetch that fails prints "unverified: could not fetch" and exits 0, because no
+    network is not a matching page.
+
+What it compares is the same checker the repository runs locally, pointed at the
+downloaded bytes, so a number cannot be checked one way here and another way there.
+
+    python3 scripts/check_live.py                 # fetch and compare
+    python3 scripts/check_live.py --offline       # print unverified, do nothing
+    python3 scripts/check_live.py --page-dir DIR  # compare files instead of fetching
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SITE = "https://samrudh2006.github.io/chainfish/"
+REPO = "Samrudh2006/chainfish"
+PAGES = ("index.html", "facts.html")
+
+
+def head_sha():
+    out = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True, text=True)
+    return out.stdout.strip() if out.returncode == 0 else ""
+
+
+def deployed_sha():
+    """The commit the live site was built from, or "" when it cannot be asked."""
+    url = ("https://api.github.com/repos/%s/actions/runs?branch=main&per_page=20"
+           % REPO)
+    try:
+        with urllib.request.urlopen(url, timeout=20) as fh:
+            runs = json.load(fh).get("workflow_runs", [])
+    except Exception:
+        return ""
+    for run in runs:
+        if run.get("name") == "pages build and deployment" and run.get("conclusion") == "success":
+            return str(run.get("head_sha", ""))
+    return ""
+
+
+def fetch(name, work):
+    try:
+        with urllib.request.urlopen(SITE + name, timeout=30) as fh:
+            body = fh.read()
+    except Exception as exc:
+        print("unverified: could not fetch %s%s (%s)" % (SITE, name, exc))
+        return None
+    path = os.path.join(work, name)
+    with open(path, "wb") as fh:
+        fh.write(body)
+    return path
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="compare the served page with this checkout")
+    parser.add_argument("--offline", action="store_true", help="do not touch the network")
+    parser.add_argument("--page-dir", help="compare these files instead of fetching")
+    parser.add_argument("--deployed-sha", help="the commit the deployment claims to be")
+    args = parser.parse_args(argv)
+
+    if args.offline:
+        print("unverified: offline, nothing fetched")
+        return 0
+
+    work = tempfile.mkdtemp(prefix="cf-live-")
+    if args.page_dir:
+        page = os.path.join(args.page_dir, "index.html")
+        facts = os.path.join(args.page_dir, "facts.html")
+        for path in (page, facts):
+            if not os.path.exists(path):
+                print("unverified: could not read %s" % path)
+                return 0
+    else:
+        page = fetch("index.html", work)
+        if page is None:
+            return 0
+        facts = fetch("facts.html", work)
+        if facts is None:
+            return 0
+
+    local = head_sha()
+    deployed = args.deployed_sha if args.deployed_sha is not None else deployed_sha()
+    if deployed and local and deployed != local:
+        print("unverified: GitHub Pages last deployed %s and this checkout is %s"
+              % (deployed[:7], local[:7]))
+        return 0
+    if not deployed and not args.page_dir:
+        print("unverified: could not ask GitHub which commit is deployed; comparing the bytes anyway")
+
+    result = subprocess.run([sys.executable, os.path.join(HERE, "check_page.py"),
+                             "--page", page, "--facts", facts],
+                            capture_output=True, text=True)
+    if result.returncode != 0:
+        for line in (result.stdout + result.stderr).splitlines():
+            print("live: %s" % line, file=sys.stderr)
+        print("FAIL  the page being served does not match this checkout")
+        return 1
+    print("live page matches this checkout: %s" % ", ".join(PAGES))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

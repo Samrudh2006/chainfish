@@ -655,3 +655,45 @@ class EncodingRecordTests(unittest.TestCase):
             self.assertTrue(ok, "\n".join(lines))
         finally:
             shutil.rmtree(root, ignore_errors=True)
+
+
+class LivePageTests(unittest.TestCase):
+    """The served page is compared with this checkout, and an unverified fetch passes."""
+
+    GUARD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                         "scripts", "check_live.py")
+    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def _run(self, *args):
+        import subprocess
+        return subprocess.run([sys.executable, self.GUARD] + list(args),
+                              cwd=self.ROOT, capture_output=True, text=True)
+
+    def test_offline_is_unverified_and_not_a_failure(self):
+        result = self._run("--offline")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("unverified", result.stdout)
+
+    def test_a_served_copy_that_differs_from_the_eval_fails(self):
+        root = tempfile.mkdtemp(prefix="cf-live-")
+        try:
+            for name in ("index.html", "facts.html"):
+                shutil.copy(os.path.join(self.ROOT, "docs", name), os.path.join(root, name))
+            path = os.path.join(root, "index.html")
+            with open(path, encoding="utf-8") as fh:
+                page = fh.read()
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(page.replace("10 of 29", "11 of 29", 1))
+            import subprocess
+            local = subprocess.run(["git", "-C", self.ROOT, "rev-parse", "HEAD"],
+                                   capture_output=True, text=True).stdout.strip()
+            result = self._run("--page-dir", root, "--deployed-sha", local)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("does not match this checkout", result.stdout + result.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_a_deployment_behind_this_checkout_is_unverified_not_red(self):
+        result = self._run("--deployed-sha", "0" * 40)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("unverified", result.stdout)

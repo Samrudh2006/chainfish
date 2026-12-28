@@ -26,6 +26,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DOCS = os.path.join(ROOT, "docs")
 PAGE = os.path.join(ROOT, "docs", "index.html")
 RESULTS = os.path.join(ROOT, "eval", "results.json")
 CUSTODY = os.path.join(ROOT, "eval", "custody.json")
@@ -245,10 +246,17 @@ def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     page_path = PAGE
     facts_path = FACTS
-    if argv[:1] == ["--page"] and len(argv) > 1:
-        page_path = argv[1]
-    if argv[:1] == ["--facts"] and len(argv) > 1:
-        facts_path = argv[1]
+    # Both flags, in either order: this checker is also run against pages fetched
+    # from the deployment, and there it needs to look at two downloaded files.
+    rest = list(argv)
+    while rest:
+        flag = rest.pop(0)
+        if flag == "--page" and rest:
+            page_path = rest.pop(0)
+        elif flag == "--facts" and rest:
+            facts_path = rest.pop(0)
+        else:
+            raise SystemExit("check_page: unknown argument %r" % flag)
     with open(page_path, encoding="utf-8") as fh:
         page = fh.read()
     with open(RESULTS) as fh:

@@ -272,7 +272,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 69 tests, the runner CI uses
+python3 -m unittest discover -s tests -v   # 72 tests, the runner CI uses
 pip install pytest                          # so the parity check can compare the two runners
 python3 scripts/check_test_parity.py        # both runners must collect the same suite
 ```
@@ -285,6 +285,12 @@ counts, so the verdict survives wherever stdout goes.
 `scripts/check_all.py` also enforces a floor on how many guards it found (`expected_guards` in
 `scripts/check_all.json`, 9 today). Enumerating by glob stops a guard being dropped from a list; the floor stops one
 being deleted from the repository. If you delete a guard on purpose, lower the floor in the same commit and say why.
+
+`scripts/check_live.py` compares the page GitHub Pages is actually serving with the page this checkout
+commits, by downloading it and running the same number checker the repository runs locally. It asks the
+deployment which commit it was built from: when that is not this checkout it prints `unverified: GitHub
+Pages last deployed X and this checkout is Y` and passes, and a fetch that fails prints `unverified: could
+not fetch` and passes too. A guard that goes red during every deploy teaches people to ignore it.
 
 `scripts/check_worktree_matches_index.py` re-reads every tracked file from disk and compares its
 git blob hash with the one the index holds, without consulting the stat cache. git decides a file

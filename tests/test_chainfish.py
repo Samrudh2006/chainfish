@@ -720,5 +720,12 @@ class CommitIdentityTests(unittest.TestCase):
         self.assertIn("Instinct Agent", result.stderr)
 
     def test_the_real_identity_passes(self):
-        result = self._run(None, "--staged-identity")
+        # Passed explicitly, not read from whatever this machine happens to have: the
+        # test is about the guard's rule, not about the ambient git config. A fresh
+        # clone with no identity is supposed to fail here, and does.
+        result = self._run({"GIT_AUTHOR_NAME": "Venkata Satya Samrudh Dwivedula",
+                            "GIT_AUTHOR_EMAIL": "samrudhdwivedula12@gmail.com",
+                            "GIT_COMMITTER_NAME": "Venkata Satya Samrudh Dwivedula",
+                            "GIT_COMMITTER_EMAIL": "samrudhdwivedula12@gmail.com"},
+                           "--staged-identity")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

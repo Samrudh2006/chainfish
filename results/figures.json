@@ -234,6 +234,96 @@
    "hub_name": "False positives at threshold 15"
   },
   {
+   "name": "phishing pages detected at the weak-signal band, bare file",
+   "value": "9 of 40 (22.5%)",
+   "file": "eval/phreshphish.json",
+   "keys": [
+    "curve.0.phish_caught",
+    "curve.0.phish_n"
+   ],
+   "computed": [
+    9,
+    40
+   ],
+   "note": "the band the page argues from; a low cutoff buys detection at a cost the next figure states",
+   "derivable": true
+  },
+  {
+   "name": "phishing pages detected at the weak-signal band with the URL",
+   "value": "16 of 40 (40.0%)",
+   "file": "eval/phreshphish.json",
+   "keys": [
+    "curve.5.phish_caught",
+    "curve.5.phish_n"
+   ],
+   "computed": [
+    16,
+    40
+   ],
+   "note": "the same band with the address the page came from; the host signals are what move it",
+   "derivable": true
+  },
+  {
+   "name": "phishing pages whose title names a brand the host does not own, before diacritic folding",
+   "value": "0 of 40",
+   "file": "eval/phreshphish.json",
+   "keys": [
+    "brand_claims_before.phish",
+    "sample.phish"
+   ],
+   "computed": [
+    0,
+    40
+   ],
+   "note": "measured on this sample before the folding and the trezor entry landed; no page claimed a brand in its title",
+   "derivable": true
+  },
+  {
+   "name": "phishing pages whose title names a brand the host does not own, after diacritic folding",
+   "value": "9 of 40",
+   "file": "eval/phreshphish.json",
+   "keys": [
+    "brand_claims_after.phish",
+    "sample.phish"
+   ],
+   "computed": [
+    9,
+    40
+   ],
+   "note": "the matcher got better; the score did not, because the finding still needs a credential form",
+   "derivable": true
+  },
+  {
+   "name": "benign pages whose title names a brand the host does not own, before diacritic folding",
+   "value": "0 of 40",
+   "file": "eval/phreshphish.json",
+   "keys": [
+    "brand_claims_before.benign",
+    "sample.benign"
+   ],
+   "computed": [
+    0,
+    40
+   ],
+   "note": "the other column of the same before measurement",
+   "derivable": true
+  },
+  {
+   "name": "benign pages whose title names a brand the host does not own, after diacritic folding",
+   "value": "1 of 40",
+   "file": "eval/phreshphish.json",
+   "keys": [
+    "brand_claims_after.benign",
+    "sample.benign"
+   ],
+   "computed": [
+    1,
+    40
+   ],
+   "note": "the other column of the same after measurement",
+   "derivable": true
+  },
+  {
    "name": "custody case packs verifying end to end",
    "value": "20 of 20",
    "file": "eval/custody.json",
@@ -264,39 +354,12 @@
    "derivable": true
   },
   {
-   "name": "phishing detection at the weak-signal band, before and after the URL signals",
-   "value": "9 of 40 to 16 of 40",
-   "file": "docs/facts.html",
-   "keys": [],
-   "computed": null,
-   "note": "superseded: the band was measured by hand on this sample and no results file carries it",
-   "derivable": false
-  },
-  {
    "name": "phishing pages a redirect rule fired on",
    "value": "0 of 40",
    "file": "docs/facts.html",
    "keys": [],
    "computed": null,
-   "note": "reverted rather than shipped: a rule that fires on nothing is a feature without evidence",
-   "derivable": false
-  },
-  {
-   "name": "phishing pages whose title names a brand the host does not own, after diacritic folding",
-   "value": "0 of 40 to 9 of 40",
-   "file": "docs/facts.html",
-   "keys": [],
-   "computed": null,
-   "note": "the matcher got better; the score did not",
-   "derivable": false
-  },
-  {
-   "name": "benign pages whose title names a brand the host does not own, after diacritic folding",
-   "value": "0 of 40 to 1 of 40",
-   "file": "docs/facts.html",
-   "keys": [],
-   "computed": null,
-   "note": "the other direction of the same change",
+   "note": "reverted rather than shipped: a rule that fires on nothing is a feature without evidence, and no results file carries a rule that no longer exists",
    "derivable": false
   }
  ]

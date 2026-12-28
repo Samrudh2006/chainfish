@@ -98,6 +98,27 @@ FIGURES = [
     ("false positives at threshold 15", THRESHOLDS,
      ["rows.{row}.legit_flagged", "rows.{row}.legit_n"], _of_n,
      "real login pages flagged at the same band, bare file; the price of the low cutoff"),
+    ("phishing pages detected at the weak-signal band, bare file", PHRESH,
+     ["curve.{curve:bare:15}.phish_caught", "curve.{curve:bare:15}.phish_n"], _of_n_pct,
+     "the band the page argues from; a low cutoff buys detection at a cost the next "
+     "figure states"),
+    ("phishing pages detected at the weak-signal band with the URL", PHRESH,
+     ["curve.{curve:with_url:15}.phish_caught", "curve.{curve:with_url:15}.phish_n"], _of_n_pct,
+     "the same band with the address the page came from; the host signals are what move it"),
+    ("phishing pages whose title names a brand the host does not own, before diacritic folding",
+     PHRESH, ["brand_claims_before.phish", "sample.phish"], _of_n,
+     "measured on this sample before the folding and the trezor entry landed; no page "
+     "claimed a brand in its title"),
+    ("phishing pages whose title names a brand the host does not own, after diacritic folding",
+     PHRESH, ["brand_claims_after.phish", "sample.phish"], _of_n,
+     "the matcher got better; the score did not, because the finding still needs a "
+     "credential form"),
+    ("benign pages whose title names a brand the host does not own, before diacritic folding",
+     PHRESH, ["brand_claims_before.benign", "sample.benign"], _of_n,
+     "the other column of the same before measurement"),
+    ("benign pages whose title names a brand the host does not own, after diacritic folding",
+     PHRESH, ["brand_claims_after.benign", "sample.benign"], _of_n,
+     "the other column of the same after measurement"),
     ("custody case packs verifying end to end", CUSTODY,
      ["verify_pass", "samples"], _of_n,
      "twenty kits sealed, then re-verified from the pack alone"),
@@ -119,14 +140,9 @@ HUB = {
 # the page, and are not carried by any results file. The correction is the point, so
 # they stay published rather than being dropped for being inconvenient to derive.
 SUPERSEDED = [
-    ("phishing detection at the weak-signal band, before and after the URL signals", "9 of 40 to 16 of 40",
-     FACTS, "superseded: the band was measured by hand on this sample and no results file carries it"),
     ("phishing pages a redirect rule fired on", "0 of 40",
-     FACTS, "reverted rather than shipped: a rule that fires on nothing is a feature without evidence"),
-    ("phishing pages whose title names a brand the host does not own, after diacritic folding",
-     "0 of 40 to 9 of 40", FACTS, "the matcher got better; the score did not"),
-    ("benign pages whose title names a brand the host does not own, after diacritic folding",
-     "0 of 40 to 1 of 40", FACTS, "the other direction of the same change"),
+     FACTS, "reverted rather than shipped: a rule that fires on nothing is a feature without "
+            "evidence, and no results file carries a rule that no longer exists"),
 ]
 
 
@@ -164,12 +180,33 @@ def _version():
         return None
 
 
+def _curve(document, mode, threshold):
+    """The index of a curve point, found by mode and threshold rather than by position."""
+    for index, point in enumerate(document.get("curve") or []):
+        if point.get("mode") == mode and point.get("threshold") == threshold:
+            return index
+    raise SystemExit("figures: %s has no %s curve point at threshold %s, so the figures that "
+                     "name it cannot be published" % (PHRESH, mode, threshold))
+
+
+def _fill(document, keys):
+    """Replace the {row} and {curve:mode:threshold} placeholders with real indices."""
+    out = []
+    for key in keys:
+        if "{row}" in key:
+            key = key.replace("{row}", str(_row(document, 15)))
+        for mode, threshold in re.findall(r"\{curve:(\w+):(\d+)\}", key):
+            key = key.replace("{curve:%s:%s}" % (mode, threshold),
+                              str(_curve(document, mode, int(threshold))))
+        out.append(key)
+    return out
+
+
 def build():
     figures = []
     for name, rel, keys, render, note in FIGURES:
         document = _read(rel)
-        if any("{row}" in key for key in keys):
-            keys = [key.replace("{row}", str(_row(document, 15))) for key in keys]
+        keys = _fill(document, keys)
         values = [_resolve(document, key) for key in keys]
         figure = {
             "name": name,
@@ -227,8 +264,7 @@ def check():
         rel, keys, render, note = table[name]
         try:
             document = _read(entry.get("file") or "")
-            if any("{row}" in key for key in keys):
-                keys = [key.replace("{row}", str(_row(document, 15))) for key in keys]
+            keys = _fill(document, keys)
             values = [_resolve(document, key) for key in (entry.get("keys") or [])]
             says = render(*values)
         except (OSError, ValueError, KeyError, TypeError, ZeroDivisionError) as exc:

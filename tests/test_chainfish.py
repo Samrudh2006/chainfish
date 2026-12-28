@@ -1173,6 +1173,25 @@ class FiguresTests(unittest.TestCase):
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
+    def test_a_curve_point_that_moves_fails(self):
+        """The band figures name their curve point by mode and threshold, not by position."""
+        root = self._tree()
+        try:
+            path = os.path.join(root, "eval", "phreshphish.json")
+            with open(path, encoding="utf-8") as fh:
+                data = json.load(fh)
+            for point in data["curve"]:
+                if point["mode"] == "bare" and point["threshold"] == 15:
+                    point["phish_caught"] = 11
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(data, fh)
+            result = self._check(root)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("weak-signal band, bare file", result.stderr)
+            self.assertIn("says 11 of 40", result.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
     def test_prose_that_has_no_field_to_read_is_still_required_to_appear(self):
         """A number kept in prose because the correction is the point cannot be dropped."""
         root = self._tree()

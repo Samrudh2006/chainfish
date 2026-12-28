@@ -405,9 +405,6 @@
       '<div><span class="lab">findings</span><b>' + findings + "</b></div>" +
       '<div><span class="lab">runtime</span><b>' + (timing.textContent || "-") + "</b></div>";
   }
-  sel.addEventListener("change", showPublished);
-  showPublished();
-
   runBtn.addEventListener("click", function () {
     if (!pyodide) { withEngine(function () { runBtn.click(); }); return; }
     var s = SAMPLES[sel.value];
@@ -622,6 +619,8 @@
   }
   var booted = params.get("run") === "1" ? ensureEngine() : null;
   if (params.get("run") === "1") booted.then(function () { if (!runBtn.disabled) runBtn.click(); });
+  sel.addEventListener("change", showPublished);
+  showPublished();
 })();
 </script>
 </body>

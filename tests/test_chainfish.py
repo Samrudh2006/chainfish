@@ -804,3 +804,55 @@ class ConsoleFixtureTests(unittest.TestCase):
             self.assertTrue(row.get("source"), row["input"][:40])
         self.assertFalse(all(row["reproducible"] for row in rows),
                          "if every row is reproducible, say how the live login page is")
+
+
+class PaletteTests(unittest.TestCase):
+    """A page cannot declare one palette and render another."""
+
+    GUARD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                         "scripts", "check_palette.py")
+
+    def _tree(self, body):
+        root = tempfile.mkdtemp(prefix="cf-palette-")
+        os.makedirs(os.path.join(root, "scripts"))
+        os.makedirs(os.path.join(root, "docs"))
+        shutil.copy(self.GUARD, os.path.join(root, "scripts"))
+        with open(os.path.join(root, "docs", "index.html"), "w", encoding="utf-8") as fh:
+            fh.write("<html><head><style>%s</style></head><body>x</body></html>\n" % body)
+        return root
+
+    def _run(self, root):
+        import subprocess
+        return subprocess.run([sys.executable, os.path.join(root, "scripts", "check_palette.py")],
+                              cwd=root, capture_output=True, text=True)
+
+    def test_a_second_root_block_fails(self):
+        root = self._tree(":root{--bg:#f5f5f3;--accent:#B3261E;--fg:#1b1e22}"
+                          ":root{--bg:#e9f0ec;--accent:#6f5010;--fg:#0f201c}")
+        try:
+            result = self._run(root)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("silently wins", result.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_a_colour_from_an_older_palette_fails(self):
+        root = self._tree(":root{--bg:#f5f5f3;--accent:#B3261E;--fg:#1b1e22}a{color:#0b5fff}")
+        try:
+            result = self._run(root)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("#0b5fff", result.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_the_assigned_palette_passes(self):
+        root = self._tree(":root{--bg:#f5f5f3;--accent:#B3261E;--fg:#1b1e22}a{color:var(--accent)}")
+        try:
+            self.assertEqual(self._run(root).returncode, 0)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_this_repository_passes(self):
+        import subprocess
+        result = subprocess.run([sys.executable, self.GUARD], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

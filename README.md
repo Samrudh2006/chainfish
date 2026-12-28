@@ -272,7 +272,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 79 tests, the runner CI uses
+python3 -m unittest discover -s tests -v   # 83 tests, the runner CI uses
 pip install pytest                          # so the parity check can compare the two runners
 python3 scripts/check_test_parity.py        # both runners must collect the same suite
 ```
@@ -291,6 +291,12 @@ the two sample pages come from this repository, the windows-1252 page is written
 `eval/console_fixtures.py` (which refuses to write a page whose sha256 is not the one measured), the
 phishing message is a pinned public download, and the saved GitHub login is marked not reproducible
 because it is a live page - one observation, not a re-runnable measurement.
+
+`scripts/check_palette.py` fails when a page declares one palette and renders another: a second `:root` block
+(the last one silently wins), a colour from an older palette, or a `theme-color` that disagrees with the page.
+chainfish had exactly that - index.html carried an older green `:root` below the warm palette, so the page was
+not the colour it declared - and the facts page and the report template were still blue. One palette now:
+graphite ink on off-white with a red accent, white allowed only on a printable report.
 
 `scripts/check_user_facing_names.py` reads the surfaces a reader actually sees - the site's HTML and JS,
 the README, the report templates, the CLI's messages, the samples - and fails when a page attributes the

@@ -203,6 +203,9 @@ The same 29 kit pages and 41 login pages, run twice: once as bare files, once wi
 | Real login pages flagged (41) | 9 (22.0%) | **10 (24.4%)** |
 | Gap between the two | +9 points | **+45 points** |
 
+Two of the 41 login hosts, wpguardian.com and wpguardian.io, serve byte-identical pages, so those 41
+captures are 40 distinct byte sequences; both are counted, because the host is part of what the tool judges.
+
 Giving the analyser a host is worth **+34 points of recall (34.5%) for one extra false positive**. That is the structural claim, measured: the two facts that decide impersonation are the page's host and the host its form posts to, and a saved file has neither.
 
 ### Detection on bare files, in full

@@ -272,7 +272,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 72 tests, the runner CI uses
+python3 -m unittest discover -s tests -v   # 74 tests, the runner CI uses
 pip install pytest                          # so the parity check can compare the two runners
 python3 scripts/check_test_parity.py        # both runners must collect the same suite
 ```
@@ -330,7 +330,10 @@ console runs the copy in `docs/engine/`, and `scripts/check_engine_sync.py` fail
 package ever differ by a byte. The copy is there so the page and the code it executes are one deploy, and a build guard fails if they ever stop
 being the same bytes.
 
-`scripts/check_commit_identity.py` reads the whole history (all 77 commits today, about
+`scripts/check_commit_identity.py` reads the whole history and, in the same run, the identity the next
+commit would use - so a fresh clone with no local identity fails before the commit exists rather than after
+it is public. `--staged-identity` asks only that question and `--history-only` asks only the other. It reads
+the whole history (all 88 commits today, about
 0.1 s), the identity the next commit would use, and the pre-commit hook, and fails on
 anything that is not his. `--limit N` narrows it to a window when you want one. CI runs
 it on every push. No commit in this repository has ever carried another identity; the

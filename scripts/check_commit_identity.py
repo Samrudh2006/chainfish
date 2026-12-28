@@ -141,10 +141,21 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="fail when a commit is not his")
     parser.add_argument("--limit", type=int, default=0,
                         help="how many commits to read; 0 (the default) is all of them")
+    parser.add_argument("--history-only", action="store_true",
+                        help="skip the check on the identity the next commit would use")
     parser.add_argument("--staged-identity", action="store_true")
     args = parser.parse_args(argv)
 
-    problems = staged_identity() if args.staged_identity else check_history(args.limit)
+    if args.staged_identity:
+        problems = staged_identity()
+    else:
+        # Both, by default: the history is what was committed, and the staged identity
+        # is what the next commit would record. A fresh clone with no local identity is
+        # how an agent's name ends up on a public commit, and reading only the history
+        # cannot see that until the commit exists.
+        problems = check_history(args.limit)
+        if not args.history_only:
+            problems += staged_identity()
     if problems:
         for problem in problems:
             print("FAIL: %s" % problem, file=sys.stderr)
@@ -154,6 +165,11 @@ def main(argv=None) -> int:
         return 1
     if args.staged_identity:
         print("identity ok: %s <%s>" % (NAME, EMAIL))
+    elif not args.history_only:
+        count = len(history(args.limit))
+        where = ("all %d commits" % count) if not args.limit else ("the last %d commits" % count)
+        print("%s in this history are %s <%s> as author and committer, and so is the identity "
+              "the next commit would use" % (where, NAME, EMAIL))
     else:
         count = len(history(args.limit))
         where = ("all %d commits" % count) if not args.limit else ("the last %d commits" % count)

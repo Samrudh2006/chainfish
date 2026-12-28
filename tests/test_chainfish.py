@@ -697,3 +697,28 @@ class LivePageTests(unittest.TestCase):
         result = self._run("--deployed-sha", "0" * 40)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("unverified", result.stdout)
+
+
+class CommitIdentityTests(unittest.TestCase):
+    """A clone that would commit as an agent fails before the commit exists."""
+
+    GUARD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                         "scripts", "check_commit_identity.py")
+
+    def _run(self, env_extra=None, *args):
+        import subprocess
+        env = dict(os.environ)
+        env.update(env_extra or {})
+        return subprocess.run([sys.executable, self.GUARD] + list(args),
+                              env=env, capture_output=True, text=True)
+
+    def test_the_fallback_identity_is_refused_before_a_commit_is_made(self):
+        result = self._run({"GIT_AUTHOR_NAME": "Instinct Agent", "GIT_AUTHOR_EMAIL": "agent@instinct.com",
+                            "GIT_COMMITTER_NAME": "Instinct Agent", "GIT_COMMITTER_EMAIL": "agent@instinct.com"},
+                           "--staged-identity")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("Instinct Agent", result.stderr)
+
+    def test_the_real_identity_passes(self):
+        result = self._run(None, "--staged-identity")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

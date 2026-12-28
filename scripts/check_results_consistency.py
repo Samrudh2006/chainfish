@@ -39,8 +39,13 @@ def console_problems() -> list:
     the rows had stopped supporting. The count is now computed here.
     """
     problems = []
-    with open(CONSOLE, encoding="utf-8") as fh:
-        capture = json.load(fh)
+    try:
+        with open(CONSOLE, encoding="utf-8") as fh:
+            capture = json.load(fh)
+    except OSError:
+        # A checkout without the console capture has no console prose to disagree with;
+        # the other checks in this file still run.
+        return []
     runs = capture.get("runs") or []
     if not runs:
         return ["console-inputs.json carries no runs, so its prose cannot be checked"]

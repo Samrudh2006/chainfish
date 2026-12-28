@@ -1066,3 +1066,39 @@ class CiParityTests(unittest.TestCase):
             self.assertIn("THIN sync_widgets", result.stderr)
         finally:
             shutil.rmtree(root, ignore_errors=True)
+
+
+class FiguresTests(unittest.TestCase):
+    """A published figure is derived from its file, not typed and not pinned to a commit."""
+
+    GUARD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                         "scripts", "check_figures.py")
+
+    def test_every_published_figure_matches_the_file_that_owns_it(self):
+        import subprocess
+        result = subprocess.run([sys.executable, self.GUARD], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_hand_edited_value_fails(self):
+        root = tempfile.mkdtemp(prefix="cf-figures-")
+        try:
+            for folder in ("scripts", "eval"):
+                os.makedirs(os.path.join(root, folder))
+            shutil.copy(self.GUARD, os.path.join(root, "scripts"))
+            shutil.copy(os.path.join(os.path.dirname(self.GUARD), "..", "eval", "figures.py"),
+                        os.path.join(root, "eval", "figures.py"))
+            repo = os.path.dirname(os.path.dirname(self.GUARD))
+            for name in ("results.json", "phreshphish.json"):
+                shutil.copy(os.path.join(repo, "eval", name), os.path.join(root, "eval", name))
+            with open(os.path.join(repo, "figures.json"), encoding="utf-8") as fh:
+                data = json.load(fh)
+            data["figures"][0]["value"] = "30 of 29"
+            with open(os.path.join(root, "figures.json"), "w", encoding="utf-8") as fh:
+                json.dump(data, fh)
+            import subprocess
+            result = subprocess.run([sys.executable, os.path.join(root, "scripts", "check_figures.py")],
+                                    cwd=root, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("30 of 29", result.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)

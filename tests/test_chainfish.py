@@ -139,6 +139,36 @@ class AnalysisTests(unittest.TestCase):
         self.assertIn("auth-dmarc", codes)
 
 
+    def test_an_ordinary_message_is_extracted_and_left_quiet(self):
+        """The limits say the message path extracts infrastructure and stays quiet
+        on ordinary mail. Both halves, on one ordinary receipt: aligned
+        authentication, the sender's own links, no credential form. It must return
+        no-signal with no findings and no harvest target, while still recording the
+        sender domain, the originating IP and the three verdicts it was given -
+        a path that went quiet by extracting nothing would pass a test that only
+        looked at the verdict.
+        """
+        eml = (b"From: Northwind Receipts <receipts@northwind.example>\n"
+               b"Return-Path: <bounce@northwind.example>\n"
+               b"Subject: Your order NW-1042 has shipped\nMessage-ID: <9@northwind.example>\n"
+               b"Received: from mx.northwind.example (mx.northwind.example [198.51.100.7]) "
+               b"by inbox.example; Mon, 1 Jan 2026 00:00:00 +0000\n"
+               b"Authentication-Results: inbox.example; spf=pass smtp.mailfrom=northwind.example; "
+               b"dkim=pass header.d=northwind.example; dmarc=pass header.from=northwind.example\n"
+               b"Content-Type: text/html\n\n<html><body><p>Your order has shipped. Track it at "
+               b"<a href='https://northwind.example/orders/NW-1042'>northwind.example</a>.</p>"
+               b"<p>Questions? Reply to this email.</p></body></html>")
+        art = self.case.add_bytes(eml, source="memory", method="test", label="message")
+        res = analyze.analyse_message(self.case, art, eml)
+        self.assertEqual(res.verdict, "no-signal")
+        self.assertEqual([f.code for f in res.findings], [])
+        self.assertEqual(getattr(res, "harvest", []), [])
+        self.assertEqual(res.sender["from_domain"], "northwind.example")
+        self.assertEqual(res.sender["originating_ip"], "198.51.100.7")
+        self.assertIn("spf=pass", res.sender["authentication_results"])
+        self.assertIn("dkim=pass", res.sender["authentication_results"])
+        self.assertIn("dmarc=pass", res.sender["authentication_results"])
+
 class ExtractionTests(unittest.TestCase):
     def test_deobfuscation_layers(self):
         text = 'var a="\\x68\\x74\\x74\\x70";var b=atob("aHR0cHM6Ly9leGFtcGxlLm9yZy8=");'

@@ -1,0 +1,8 @@
+{
+ "_comment": "The figures each SVG draws, named so scripts/check_svg_claims.py can resolve them in results/figures.json. A number drawn in a picture is read by no page guard, which is how the header drew 210 of 29 for a day.",
+ "docs/img/chainfish-header.svg": [
+  "case packs verifying end to end",
+  "real login pages flagged without a URL",
+  "kit pages detected without a URL"
+ ]
+}

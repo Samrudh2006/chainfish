@@ -33,8 +33,8 @@ td{overflow-wrap:anywhere}th{white-space:nowrap}
  th,td{padding:6px 6px;font-size:13px}
  .tscroll:has(table.stack){overflow-x:visible}
  .tscroll table.stack{width:100%;min-width:0}
- table.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
- table.stack tr:first-child:has(th){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ table.stack thead{display:none}
+ table.stack tr:first-child:has(th){display:none}
  table.stack tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}
  table.stack td{display:block;border:none;padding:2px 0;overflow-wrap:anywhere}
  table.stack td[data-l]:before{content:attr(data-l);display:block;color:var(--muted);font-size:10px;letter-spacing:.1em;text-transform:uppercase}

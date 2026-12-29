@@ -62,6 +62,11 @@ h1{font-size:58px;line-height:1.02;letter-spacing:-.032em;font-weight:700;margin
 .why li:before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;background:var(--accent);border-radius:50%}
 .why b{color:var(--fg)}
 .vstats{border-top:1px solid var(--rule2)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:26px 0 8px}
+.charts figure{margin:0;border:1px solid var(--rule);border-radius:3px;background:var(--bg2);overflow:hidden}
+.charts img{display:block;width:100%;height:auto;border-bottom:1px solid var(--rule)}
+.charts figcaption{font-size:12.5px;color:var(--muted);line-height:1.5;padding:12px 16px 14px}
+@media (max-width:900px){.charts{grid-template-columns:1fr}}
 .shot{margin:26px 0 0;border:1px solid var(--rule);border-radius:3px;background:var(--bg2);overflow:hidden}
 .shot img{display:block;width:100%;height:auto;border-bottom:1px solid var(--rule)}
 .shot figcaption{font-size:12.5px;color:var(--muted);line-height:1.5;padding:12px 16px 14px}
@@ -260,6 +265,13 @@ section.hero:before,section.hero:after{display:none}
 .casefile{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
 .casefile b{color:var(--accent);font-weight:500}
 html.mo-done .mo{opacity:1 !important;transform:none !important;transition:none !important}
+/* Motion that never hides content: the charts and figures rise a few pixels as they come
+   into view, and nothing starts at opacity 0. Under reduced motion they do not move at all. */
+@media (prefers-reduced-motion: no-preference){
+  .charts figure,.shot{animation:rise .5s ease-out both}
+  .charts figure:nth-child(2){animation-delay:.08s}
+  @keyframes rise{from{transform:translateY(10px)}to{transform:translateY(0)}}
+}
 /* the section spine is a hairline in the left margin on a wide screen. On a phone
    the margin is the 20px .wrap padding, so left:21px drew the line through the
    first character of every line. Keep the hairline, move it into the gutter. */
@@ -421,6 +433,16 @@ verify      <span class="g">PASS</span>  5 checks on this case</pre>
       <span class="mono">suspicious</span> threshold, and the page URL rows use a neutral placeholder host because the
       corpus records what each kit contained, not where it was served.</p></div></div>
   <div class="tscroll wrap"><table><thead><tr><th>measure</th><th>result</th><th>file</th></tr></thead><tbody><tr><td>kits flagged, bare file</td><td>10 of 29</td><td>results.json &rarr; kits</td></tr><tr><td>kits flagged, with a page URL</td><td><b>20 of 29</b></td><td>results.json &rarr; kits_with_url</td></tr><tr><td>login pages flagged, bare</td><td>9 of 41</td><td>results.json &rarr; legit</td></tr><tr><td>login pages flagged, with a page URL</td><td>10 of 41</td><td>results.json &rarr; legit_with_url</td></tr><tr><td>phishing messages yielding a URL</td><td>147 of 157 (93.6%)</td><td>eval/labelled-eml.csv</td></tr><tr><td>phishing messages yielding the origin IP</td><td><b>157 of 157 (100%)</b></td><td>eval/labelled-eml.csv</td></tr><tr><td>landing candidate off the sender domain</td><td>145 of 157 (92.4%)</td><td>eval/labelled-eml.csv</td></tr><tr><td>ham messages flagged</td><td><b>0 of 300 (0.0%)</b></td><td>eval/labelled-eml.csv</td></tr></tbody></table></div>
+  <div class="charts">
+    <figure><img src="./img/curve-kit-legit.svg" width="640" height="320"
+      alt="Line chart: at each score threshold from 15 to 55, the percentage of 29 kit pages flagged (accent line) and of 41 real login pages flagged (dashed line), drawn from eval/thresholds.json.">
+      <figcaption>The kit and login corpora across every band the score can sit in. Read the two lines
+        together: they never separate cleanly, which is why the page states a scope rather than a win.</figcaption></figure>
+    <figure><img src="./img/curve-phreshphish.svg" width="640" height="320"
+      alt="Line chart: on the PhreshPhish sample, at each band from 15 to 70, the percentage of 40 phishing pages caught (accent line) and 40 benign pages flagged (dashed line), drawn from eval/phreshphish.json.">
+      <figcaption>The openly licensed corpus, same question. At every point where it catches anything it
+        flags more benign pages than phishing ones; that is the honest limit, drawn rather than asserted.</figcaption></figure>
+  </div>
   <p class="note">One row per sample, with the exact SHA-256 that was analysed, is in
     <span class="mono">eval/labelled.csv</span> and <span class="mono">eval/labelled-eml.csv</span>.
     <span class="mono">docs/BENCHMARK.md</span> says where the labels come from and what the table cannot tell you.</p>

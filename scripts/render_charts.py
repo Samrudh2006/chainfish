@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Draw the measured curves as pictures, from the files that hold the numbers.
+
+A chart on a landing page is a number with axes, and it drifts exactly like a typed number
+does: the curve moves and the picture keeps the old shape. So the two charts this page shows
+are generated from eval/thresholds.json and eval/phreshphish.json, and --check fails when the
+committed SVG and the measurement disagree.
+
+    python3 eval/render_charts.py            # write docs/img/*.svg
+    python3 eval/render_charts.py --check    # fail when a drawn value is stale
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the repository
+ROOT = HERE
+EVAL = os.path.join(ROOT, "eval")
+OUT = os.path.join(ROOT, "docs", "img")
+
+W, H = 640, 320
+PAD_L, PAD_R, PAD_T, PAD_B = 52, 18, 62, 46
+INK = "#1b1e22"
+MUTED = "#57575c"
+RULE = "#dcd6c8"
+ACCENT = "#B3261E"
+GROUND = "#fbfbfa"
+
+
+def _axes(xs, labels, title, subtitle):
+    plot_w = W - PAD_L - PAD_R
+    plot_h = H - PAD_T - PAD_B
+    out = ['<rect x="0" y="0" width="%d" height="%d" fill="%s"/>' % (W, H, GROUND),
+           '<text x="%d" y="20" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="%s">%s</text>'
+           % (PAD_L, INK, title),
+           '<text x="%d" y="38" font-family="ui-monospace,monospace" font-size="10.5" fill="%s">%s</text>'
+           % (PAD_L, MUTED, subtitle)]
+    # y grid at 0/25/50/75/100%
+    for pct in (0, 25, 50, 75, 100):
+        y = PAD_T + plot_h - plot_h * pct / 100.0
+        out.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="%s" stroke-width="1"/>'
+                   % (PAD_L, y, W - PAD_R, y, RULE))
+        out.append('<text x="%d" y="%.1f" font-family="ui-monospace,monospace" font-size="9" fill="%s" text-anchor="end">%d%%</text>'
+                   % (PAD_L - 6, y + 3, MUTED, pct))
+    # x labels
+    for i, label in enumerate(labels):
+        x = PAD_L + plot_w * (i + 0.5) / len(labels)
+        out.append('<text x="%.1f" y="%d" font-family="ui-monospace,monospace" font-size="10" fill="%s" text-anchor="middle">%s</text>'
+                   % (x, H - PAD_B + 16, MUTED, label))
+    return out, plot_w, plot_h
+
+
+def _series(xs, plot_w, plot_h, colour, dashed=False):
+    pts = []
+    for i, value in enumerate(xs):
+        x = PAD_L + plot_w * (i + 0.5) / len(xs)
+        y = PAD_T + plot_h - plot_h * value / 100.0
+        pts.append((x, y))
+    path = " ".join("%s%.1f,%.1f" % ("M" if i == 0 else "L", x, y) for i, (x, y) in enumerate(pts))
+    out = ['<path d="%s" fill="none" stroke="%s" stroke-width="2"%s stroke-linejoin="round"/>'
+           % (path, colour, ' stroke-dasharray="5 4"' if dashed else "")]
+    for x, y in pts:
+        out.append('<circle cx="%.1f" cy="%.1f" r="3" fill="%s"/>' % (x, y, colour))
+    return out, pts
+
+
+def _svg(body):
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" '
+            'role="img" aria-label="measured curve">\n  ' % (W, H, W, H)
+            + "\n  ".join(body) + "\n</svg>\n")
+
+
+def kit_legit_chart():
+    with open(os.path.join(EVAL, "thresholds.json"), encoding="utf-8") as fh:
+        rows = json.load(fh)["rows"]
+    labels = ["%d" % row["threshold"] for row in rows]
+    kits = [row["kits_pct"] for row in rows]
+    legit = [row["legit_pct"] for row in rows]
+    body, plot_w, plot_h = _axes(kits, labels,
+                                 "Kits flagged vs real login pages flagged",
+                                 "eval/thresholds.json, 29 kits and 41 login pages, bare files")
+    kits_body, kits_pts = _series(kits, plot_w, plot_h, ACCENT)
+    legit_body, legit_pts = _series(legit, plot_w, plot_h, MUTED, dashed=True)
+    body += kits_body + legit_body
+    for (x, y), value in zip(kits_pts, kits):
+        body.append('<text x="%.1f" y="%.1f" font-family="ui-monospace,monospace" font-size="9.5" fill="%s" text-anchor="middle">%.1f%%</text>'
+                    % (x, y - 8 if y - 8 > PAD_T + 4 else y + 15, ACCENT, value))
+    body.append('<text x="%d" y="%d" font-family="ui-monospace,monospace" font-size="9.5" fill="%s">'
+                '- kits flagged (accent)</text>' % (PAD_L, PAD_T - 12, ACCENT))
+    body.append('<text x="%d" y="%d" font-family="ui-monospace,monospace" font-size="9.5" fill="%s">'
+                '-- login pages flagged</text>' % (PAD_L + 150, PAD_T - 12, MUTED))
+    return _svg(body)
+
+
+def phreshphish_chart():
+    with open(os.path.join(EVAL, "phreshphish.json"), encoding="utf-8") as fh:
+        curve = [point for point in json.load(fh)["curve"] if point["mode"] == "bare"]
+    labels = ["%d" % point["threshold"] for point in curve]
+    phish = [round(100.0 * point["phish_caught"] / point["phish_n"], 1) for point in curve]
+    benign = [round(100.0 * point["benign_flagged"] / point["benign_n"], 1) for point in curve]
+    body, plot_w, plot_h = _axes(phish, labels,
+                                 "PhreshPhish: caught vs flagged, by band",
+                                 "eval/phreshphish.json, 40 phishing and 40 benign, bare files")
+    phish_body, phish_pts = _series(phish, plot_w, plot_h, ACCENT)
+    benign_body, benign_pts = _series(benign, plot_w, plot_h, MUTED, dashed=True)
+    body += phish_body + benign_body
+    for (x, y), value in zip(benign_pts, benign):
+        if value < 5.0:
+            # The tail of this curve sits on zero; labelling every point there prints numbers
+            # on top of each other, which is the same defect as text nobody can read.
+            continue
+        body.append('<text x="%.1f" y="%.1f" font-family="ui-monospace,monospace" font-size="9.5" fill="%s" text-anchor="middle">%.1f%%</text>'
+                    % (x, y - 8 if y - 8 > PAD_T + 4 else y + 15, MUTED, value))
+    body.append('<text x="%d" y="%d" font-family="ui-monospace,monospace" font-size="9.5" fill="%s">'
+                '- phishing caught (accent)</text>' % (PAD_L, PAD_T - 12, ACCENT))
+    body.append('<text x="%d" y="%d" font-family="ui-monospace,monospace" font-size="9.5" fill="%s">'
+                '-- benign flagged</text>' % (PAD_L + 185, PAD_T - 12, MUTED))
+    return _svg(body)
+
+
+CHARTS = {"curve-kit-legit.svg": kit_legit_chart, "curve-phreshphish.svg": phreshphish_chart}
+
+
+def main() -> int:
+    check = "--check" in sys.argv[1:]
+    problems = []
+    for name, build in CHARTS.items():
+        wanted = build()
+        path = os.path.join(OUT, name)
+        if check:
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    have = fh.read()
+            except OSError:
+                problems.append("docs/img/%s is missing; run python3 eval/render_charts.py" % name)
+                continue
+            if have != wanted:
+                problems.append("docs/img/%s no longer matches the measurement that draws it" % name)
+        else:
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(wanted)
+    if check:
+        for problem in problems:
+            print("charts: " + problem, file=sys.stderr)
+        if problems:
+            return 1
+        print("charts: %d drawn curves match the files that hold their numbers" % len(CHARTS))
+        return 0
+    print("wrote %d charts to docs/img/" % len(CHARTS))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

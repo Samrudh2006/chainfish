@@ -1,0 +1,61 @@
+# The free tools in this category, compared
+
+The README used to say the kit analysis "no free tool in this category does". That is not
+a claim anyone can check, and a universal negative is how a sentence becomes unfalsifiable.
+This file replaces it with a named list: every free tool here is named, and the sentence in
+the README is a claim about this list.
+
+Each row was tested by running the tool, not by reading what its own page says about itself.
+A tool's own claim about itself is the same class of evidence as a page asserting a number.
+
+## What "this category" means here
+
+A tool in this category takes the bytes of one page you already have - a saved phishing
+kit, a login page, an HTML attachment - and tells you what the page does. It is not a feed
+of known-bad URLs, not a crawler that finds kits for you, and not a mail gateway.
+
+## The comparison
+
+| Tool | Licence | What it reads | Tested how | Result on the same bytes | Names the collection endpoint | Produces a verifiable pack |
+|---|---|---|---|---|---|---|
+| chainfish (this repository) | MIT | the page bytes, optionally with the URL it came from | `eval/run.py` and `eval/phreshphish.py`, both in this repository | kit corpus: 10 of 29 detected bare, 20 of 29 with the URL, 9 of 41 real login pages flagged. PhreshPhish: 1 of 40 detected bare, 4 of 40 benign flagged | yes - the form action, whether it is cross-origin, and the method, recorded as a harvest target | yes - hash-chained ledger, sealed manifest, anchor outside the pack, re-verifiable with `chainfish verify` |
+| phishkit-analyzer (B0bTheSkull) | see its `LICENSE` | the page bytes | cloned at HEAD and run in this environment on `samples/office365-demo.html`; corpus numbers from `eval/baselines.json`, measured on the same 70 files on 2026-12-24 | kit corpus: 12 of 29 kits flagged, 9 of 41 real login pages flagged. On the sample page: score 55, severity medium, two risk factors (a Telegram exfil pattern, a password form) | it lists the URL among its IOCs, next to the page's own logo URL, so the answer is there and not separated from ordinary links | no - a report, with no record that can be re-verified after the fact |
+| password-input grep | not a tool, a one-line detector | the page bytes | `eval/run.py`, same 70 files | kit corpus: 29 of 29 kits flagged, 41 of 41 real login pages flagged - a detector with no information in it | no | no |
+| Icewater YARA rules (SupportIntelligence) | see its `LICENSE` | the page bytes, matched against 16,432 rule files | cloned at HEAD; the first 200 rule files compiled with `yara-python` 4.5.4 and matched against `samples/office365-demo.html` | 0 hits on the sample page from the 200 rules compiled | no | no |
+
+## Not compared, and why
+
+A tool that cannot be run here is not a row in the table, because a row nobody tested is a
+claim, not a measurement.
+
+- **phishing-detector (PyPI 0.1.1)**: `Detector(api_key=...)` is required before it will
+  answer, so it is a client for a hosted service rather than a tool that runs on your
+  machine. Comparing it would mean an account, a quota and a network call per page, which
+  is a different kind of measurement from the rows above.
+- **Crawlers and feeds** (URL blocklists, kit-hunting crawlers that scan the web for new
+  kits): they answer "what is out there", not "what does this page do", so they are a
+  different category and are not compared here.
+- **Icewater in full**: only 200 of its 16,432 rule files were compiled and matched here.
+  The row states what was run. Running all of them is a longer measurement than this file
+  has had, and saying "0 hits" without that qualifier would overstate it.
+
+## What the README sentence is allowed to say
+
+Given the table: of the four tools compared here, chainfish is the only one that produces a
+verifiable pack - a ledger, a sealed manifest and an anchor that a second party can check
+without trusting the first. phishkit-analyzer does byte-level kit analysis and does surface
+the collection URL, so the honest difference is not that it cannot analyse a kit; it is that
+its answer is a report you have to trust, and it does not separate the harvest target from
+the page's ordinary links.
+
+## Reproducing a row
+
+    python3 eval/run.py                 # the kit corpus rows, needs /workspace/corpus
+    python3 eval/phreshphish.py --shard test-000.parquet --per-label 40   # the open corpus
+    git clone https://github.com/B0bTheSkull/phishkit-analyzer && \
+      PYTHONPATH=phishkit-analyzer python3 -c \
+      "from phishkit.analyzer import analyze_html; print(analyze_html(open('samples/office365-demo.html').read()))"
+
+The corpus rows cannot be rebuilt from this repository alone: the kit corpus is a release
+whose licence does not allow redistributing the pages, which is why `eval/corpus-manifest.json`
+pins every file by sha256 instead.

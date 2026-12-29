@@ -100,6 +100,48 @@ def threshold_rows(text: str, pairs: set) -> list:
     return problems
 
 
+WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
+         "eight": 8, "nine": 9, "ten": 10}
+
+
+def comparison_claim(text: str) -> list:
+    """A claim about "the N free tools compared in docs/COMPARISON.md" has to match that file.
+
+    The README carried "no free tool in this category does this", which nothing can check.
+    A named list makes the claim falsifiable, and this keeps the count in the sentence and
+    the rows in the file from drifting apart.
+    """
+    problems = []
+    path = os.path.join(ROOT, "docs", "COMPARISON.md")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            comparison = fh.read()
+    except OSError:
+        return ["README points at docs/COMPARISON.md and the file is not there"]
+    section = comparison.split("## The comparison", 1)
+    if len(section) != 2:
+        return ["docs/COMPARISON.md has no '## The comparison' section"]
+    table = section[1].split("\n## ", 1)[0]
+    rows = [line for line in table.splitlines()
+            if line.startswith("| ") and not line.startswith("| Tool") and "---" not in line]
+    claims = re.findall(r"of the (\w+) free tools compared in `?docs/COMPARISON\.md`?", text)
+    if not claims:
+        return ["README no longer makes a claim about docs/COMPARISON.md, so the comparison "
+                "has nothing pointing at it"]
+    for word in claims:
+        said = WORDS.get(word.lower())
+        if said is None:
+            problems.append("README says 'of the %s free tools compared', which is not a number "
+                            "this check can count" % word)
+        elif said != len(rows):
+            problems.append("README says the comparison covers %s free tools and docs/COMPARISON.md "
+                            "has %d rows" % (word, len(rows)))
+    for superlative in ("no free tool", "no other tool", "the only tool"):
+        if superlative in text:
+            problems.append("README still says %r, which is a claim no file can check" % superlative)
+    return problems
+
+
 def main() -> int:
     with open(README, encoding="utf-8") as fh:
         text = fh.read()
@@ -126,6 +168,7 @@ def main() -> int:
             continue
         problems.append("README states %s%%, which no committed count produces" % found.group(1))
     problems += threshold_rows(text, pairs)
+    problems += comparison_claim(text)
 
     if problems:
         for problem in sorted(set(problems)):

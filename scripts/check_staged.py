@@ -215,11 +215,15 @@ def main(argv: list[str] | None = None) -> int:
             # file executable - which is exactly how a hook arrives non-executable.
             head_mode = mode_at_head(path)
             work_mode = mode_worktree(path)
+            index_mode = mode_in_index(path)
+            if head_mode and index_mode and index_mode != head_mode:
+                # The commit carries the index mode, not the working tree's. A staged
+                # mode-only change is a real change and must not be refused as "identical".
+                continue
             if head_mode and work_mode != head_mode:
-                if mode_in_index(path) != work_mode:
-                    problems.append(
-                        "%s changed mode only (%s -> %s) and that mode is not staged"
-                        % (path, head_mode, work_mode))
+                problems.append(
+                    "%s changed mode only (%s -> %s) and that mode is not staged"
+                    % (path, head_mode, work_mode))
                 continue
             problems.append(
                 "%s is byte-identical to HEAD, so the commit cannot change it - if you edited "

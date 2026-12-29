@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240" role="img" aria-label="what the rules have to fire on">
+  <rect x="0" y="0" width="640" height="240" fill="#fbfbfa"/>
+  <text x="24" y="26" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#1b1e22">What the rules have to fire on, of 40 phishing pages</text>
+  <text x="24" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="#57575c">eval/phreshphish.json, bare files, no page URL</text>
+  <text x="208" y="96" font-family="ui-monospace,monospace" font-size="11" fill="#57575c" text-anchor="end">carry a credential form</text>
+  <rect x="220" y="74" width="18.0" height="34" fill="#dcd6c8" rx="2"/>
+  <text x="246.0" y="96" font-family="ui-monospace,monospace" font-size="11" fill="#1b1e22">2 of 40</text>
+  <text x="208" y="148" font-family="ui-monospace,monospace" font-size="11" fill="#57575c" text-anchor="end">score zero</text>
+  <rect x="220" y="126" width="117.0" height="34" fill="#dcd6c8" rx="2"/>
+  <text x="345.0" y="148" font-family="ui-monospace,monospace" font-size="11" fill="#1b1e22">13 of 40</text>
+  <text x="208" y="200" font-family="ui-monospace,monospace" font-size="11" fill="#57575c" text-anchor="end">detected bare</text>
+  <rect x="220" y="178" width="9.0" height="34" fill="#B3261E" rx="2"/>
+  <text x="237.0" y="200" font-family="ui-monospace,monospace" font-size="11" fill="#1b1e22">1 of 40</text>
+</svg>

@@ -455,6 +455,10 @@ verify      <span class="g">PASS</span>  5 checks on this case</pre>
 </div></section>
 <section id="honest"><div class="wrap">
   <div class="shead"><div><p class="k">the honest part</p><h2>Where it is weak</h2></div>
+    <div><figure class="shot"><img src="./img/gap-phreshphish.svg" width="640" height="240"
+      alt="Bar chart of 40 PhreshPhish phishing pages: 2 carry a credential form, 13 score zero, 1 is detected bare, drawn from eval/phreshphish.json.">
+      <figcaption>The reason the open-corpus number is what it is: the rule needs a credential form to fire, and
+        two of these forty pages carry one. The bar that matters is the last one.</figcaption></figure></div>
     <div><div class="weak"><h3>What this does not claim</h3><ul><li>A saved kit page is a weak input: 10 of 29 detected bare, and 9 of 41 login pages flagged. The tool is not good at impersonation without a host, because the two facts that decide impersonation are the page's host and the host its form posts to.</li><li>Giving it a host buys +34 points of recall (34.5%) for one extra false positive. That is the structural claim, and it is also the limit: without the URL, most of the signal is gone.</li><li>10 of 41 real login pages are flagged when the URL is given. Those are legitimate pages whose forms post somewhere the analyser does not expect.</li><li>The message path is an extraction tool, not a verdict tool. It finds infrastructure; it does not tell you the mail is phishing.</li><li>The baselines keep no bytes at all: phishkit-analyzer, password-grep, the IOK ruleset and urlscan workflows preserve 0 artefacts for a later re-check. That is a comparison of evidence handling, not of detection quality.</li></ul></div></div></div>
 </div></section>
 <section id="rebuild"><div class="wrap">

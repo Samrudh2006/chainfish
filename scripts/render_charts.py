@@ -120,7 +120,45 @@ def phreshphish_chart():
     return _svg(body)
 
 
-CHARTS = {"curve-kit-legit.svg": kit_legit_chart, "curve-phreshphish.svg": phreshphish_chart}
+def gap_chart():
+    """Why the open corpus is weak, as counts rather than as an excuse.
+
+    The limit is stated in prose on the page; this draws the same three counts from the same
+    file so a reader can see that the rule has almost nothing to fire on there.
+    """
+    with open(os.path.join(EVAL, "phreshphish.json"), encoding="utf-8") as fh:
+        data = json.load(fh)
+    total = data["sample"]["phish"]
+    bars = [("carry a credential form", data["phish_with_password_form"]),
+            ("score zero", data["phish_scoring_zero"]),
+            ("detected bare", data["phish_detected"])]
+    W2, H2, L, R = 640, 240, 220, 60
+    bar_h, gap = 34, 18
+    out = ['<rect x="0" y="0" width="%d" height="%d" fill="%s"/>' % (W2, H2, GROUND),
+           '<text x="24" y="26" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="%s">'
+           'What the rules have to fire on, of %d phishing pages</text>' % (INK, total),
+           '<text x="24" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="%s">'
+           'eval/phreshphish.json, bare files, no page URL</text>' % MUTED]
+    for i, (label, value) in enumerate(bars):
+        y = 74 + i * (bar_h + gap)
+        width = (W2 - L - R) * value / total if total else 0
+        out.append('<text x="%d" y="%d" font-family="ui-monospace,monospace" font-size="11" fill="%s" text-anchor="end">%s</text>'
+                   % (L - 12, y + bar_h * 0.65, MUTED, label))
+        out.append('<rect x="%d" y="%d" width="%.1f" height="%d" fill="%s" rx="2"/>'
+                   % (L, y, max(width, 2), bar_h, ACCENT if i == 2 else RULE))
+        out.append('<text x="%.1f" y="%d" font-family="ui-monospace,monospace" font-size="11" fill="%s">%d of %d</text>'
+                   % (L + max(width, 2) + 8, y + bar_h * 0.65, INK, value, total))
+    return _svg2(out, W2, H2)
+
+
+def _svg2(body, w, h):
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" '
+            'role="img" aria-label="what the rules have to fire on">\n  ' % (w, h, w, h)
+            + "\n  ".join(body) + "\n</svg>\n")
+
+
+CHARTS = {"curve-kit-legit.svg": kit_legit_chart, "curve-phreshphish.svg": phreshphish_chart,
+          "gap-phreshphish.svg": gap_chart}
 
 
 def main() -> int:

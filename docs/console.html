@@ -227,7 +227,8 @@
   var ENGINE = ["chainfish/__init__.py", "chainfish/__main__.py", "chainfish/anchor.py", "chainfish/analyze.py", "chainfish/brands.py",
                 "chainfish/case.py", "chainfish/cli.py", "chainfish/deobf.py", "chainfish/extract.py",
                 "chainfish/fetch.py", "chainfish/ingest.py", "chainfish/report.py", "chainfish/verify.py",
-                "chainfish/rules/kits.json", "chainfish/data/popular-domains-top100k.txt"];
+                "chainfish/rules/kits.json", "chainfish/data/popular-domains-top100k.txt",
+                "chainfish/data/public-suffix-second-levels.txt"];
   var statusEl = document.getElementById("status"), out = document.getElementById("out");
   var pageStarted = performance.now();
   function phase(text) { statusEl.textContent = text + " · " + (Math.round((performance.now() - pageStarted) / 100) / 10) + " s"; }

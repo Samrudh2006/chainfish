@@ -76,7 +76,7 @@ def measure(pages, kit_hunter):
     rows = []
     for page in pages:
         row = {"host": page["host"],
-               "chainfish": harness.run_chainfish(page["path"]),
+               "chainfish": harness.run_chainfish(page["path"], page_url=page["url"]),
                "password_grep": harness.run_password_grep(page["path"]),
                "phishkit": harness.run_phishkit(page["path"])}
         rows.append(row)
@@ -101,10 +101,18 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     parser.add_argument("--manifest", default=os.path.join(HERE, "corpus-manifest.json"))
     parser.add_argument("--measure", action="store_true")
+    parser.add_argument("--measure-dir", default=None,
+                        help="measure a directory already fetched, using the urls recorded in eval/legit-live.json")
     parser.add_argument("--kit-hunter", default=None)
     args = parser.parse_args(argv)
     hosts = [entry["host"] for entry in json.load(open(args.manifest, encoding="utf-8"))["legit"]]
-    pages, skipped = fetch(hosts, args.out)
+    if args.measure_dir:
+        previous = json.load(open(os.path.join(HERE, "legit-live.json"), encoding="utf-8"))
+        pages = [{"host": p["host"], "url": p["url"], "sha256": p["sha256"], "bytes": p["bytes"],
+                  "path": os.path.join(args.measure_dir, p["host"] + "__login.html")} for p in previous["pages"]]
+        skipped = previous["skipped_hosts"]
+    else:
+        pages, skipped = fetch(hosts, args.out)
     summary = {
         "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "source": ("the 41 hosts in eval/corpus-manifest.json, refetched live; the bytes are not the "

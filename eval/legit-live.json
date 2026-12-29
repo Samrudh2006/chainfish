@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29T06:01:00Z",
+  "generated": "2026-12-29T06:08:33Z",
   "source": "the 41 hosts in eval/corpus-manifest.json, refetched live; the bytes are not the 2026-12-24 corpus bytes, which cannot be restored",
   "method": "GET https://<host>{/login,/signin,/account/login,/} in that order, keep the first page whose bytes contain a password input",
   "hosts": 41,
@@ -244,5 +244,797 @@
       "host": "unsplash.com",
       "reason": "no page with a password field"
     }
-  ]
+  ],
+  "measured": {
+    "chainfish_flagged": 10,
+    "password_grep_flagged": 36,
+    "phishkit_flagged": 14,
+    "phishkit_errors": 0,
+    "kit_hunter_flagged": 23,
+    "kit_hunter_seconds": 14.9,
+    "n": 36,
+    "rows": [
+      {
+        "host": "amazon.co.jp",
+        "chainfish": {
+          "verdict": "malicious",
+          "score": 88,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://www.amazon.co.jp/ax/claim?policy_handle=Retail-Checkout&openid.mode=checkid_setup&openid.assoc_handle=jpflex&arb=d9017e7b-c14d-4d0f-9a69-54ef9e744ba6&openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0&openid.return_to=https%3A%2F%2Fwww.amazon.co.jp%2Fgp%2Fcss%2Forder-history%3Fie%3DUTF8%26ref_%3Dya_orders",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 10
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 10
+        }
+      },
+      {
+        "host": "amazon.fr",
+        "chainfish": {
+          "verdict": "malicious",
+          "score": 88,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://www.amazon.fr/ax/claim?policy_handle=Retail-Checkout&openid.return_to=https%3A%2F%2Fwww.amazon.fr%2Fgp%2Fyourstore%2Fhome%3Fie%3DUTF8%26ref_%3Dgno_signin&openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0&arb=781e1261-90fb-42f1-8a0a-718dddb4b31d&openid.assoc_handle=frflex&openid.mode=checkid_setup",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 10
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 25
+        }
+      },
+      {
+        "host": "applovin.com",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 25,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://applovin.com/en/login",
+          "transport": "http-get",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 6
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 10
+        }
+      },
+      {
+        "host": "arxiv.org",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 20,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://arxiv.org/login",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 6
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 10
+        }
+      },
+      {
+        "host": "branch.io",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 25,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://www.branch.io/wp-login.php?wpe-login=true",
+          "transport": "http-post-php",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 5
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 10
+        }
+      },
+      {
+        "host": "cbsnews.com",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 24,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://www.cbsnews.com/login",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 7
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 10
+        }
+      },
+      {
+        "host": "cnn.com",
+        "chainfish": {
+          "verdict": "malicious",
+          "score": 74,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://www.cnn.com/account/log-in",
+          "transport": "http-get",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 10
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": true,
+          "score": 55
+        }
+      },
+      {
+        "host": "creativecommons.org",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 25,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://creativecommons.org/wp-login.php",
+          "transport": "http-post-php",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 5
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 25
+        }
+      },
+      {
+        "host": "ddnss.de",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 16,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://ddnss.de/login",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 5
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 10
+        }
+      },
+      {
+        "host": "deepl.com",
+        "chainfish": {
+          "verdict": "no-signal",
+          "score": 12,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://w.deepl.com",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 4
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 10
+        }
+      },
+      {
+        "host": "dyndns.org",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 16,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://account.dyn.com/entrance/?return=/",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 5
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 10
+        }
+      },
+      {
+        "host": "facebook.com",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 25,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://www.facebook.com/login",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 6
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": true,
+          "score": 40
+        }
+      },
+      {
+        "host": "fb.com",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 25,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://www.facebook.com/login",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 6
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": true,
+          "score": 40
+        }
+      },
+      {
+        "host": "fbcdn.net",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 25,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://www.facebook.com/",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 6
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": true,
+          "score": 40
+        }
+      },
+      {
+        "host": "github.com",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 20,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://github.com/session",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 6
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": true,
+          "score": 40
+        }
+      },
+      {
+        "host": "grammarly.com",
+        "chainfish": {
+          "verdict": "suspicious",
+          "score": 61,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://www.grammarly.com/signin",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 11
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": true,
+          "score": 100
+        }
+      },
+      {
+        "host": "harvard.edu",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 25,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://www.harvard.edu/wp-login.php",
+          "transport": "http-post-php",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 6
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 25
+        }
+      },
+      {
+        "host": "independent.co.uk",
+        "chainfish": {
+          "verdict": "suspicious",
+          "score": 60,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://www.independent.co.uk/login",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 9
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": true,
+          "score": 70
+        }
+      },
+      {
+        "host": "instagram.com",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 25,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://www.instagram.com/accounts/login/?next=https%3A%2F%2Fwww.instagram.com%2Flogin&is_from_rle",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 6
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": true,
+          "score": 40
+        }
+      },
+      {
+        "host": "issuu.com",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 25,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://issuu.com/signin",
+          "transport": "http-get",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 10
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 10
+        }
+      },
+      {
+        "host": "mediafire.com",
+        "chainfish": {
+          "verdict": "suspicious",
+          "score": 53,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://www.mediafire.com/login/",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 9
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": true,
+          "score": 65
+        }
+      },
+      {
+        "host": "name.com",
+        "chainfish": {
+          "verdict": "suspicious",
+          "score": 48,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://www.name.com/account/login",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 9
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": true,
+          "score": 55
+        }
+      },
+      {
+        "host": "ok.ru",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 25,
+          "harvest_form": false,
+          "exfil_named": false,
+          "endpoint": "",
+          "transport": "",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 9
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 15
+        }
+      },
+      {
+        "host": "openstreetmap.org",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 32,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://www.openstreetmap.org/login",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 5
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 10
+        }
+      },
+      {
+        "host": "r2zb9by05ne1mdf3-a.com",
+        "chainfish": {
+          "verdict": "no-signal",
+          "score": 8,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://r2zb9by05ne1mdf3-a.com/login",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 3
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 10
+        }
+      },
+      {
+        "host": "rubiconproject.com",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 25,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://www.magnite.com/wp-login.php?wpe-login=true",
+          "transport": "http-post-php",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 5
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 10
+        }
+      },
+      {
+        "host": "selectel.ru",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 25,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://selectel.ru/",
+          "transport": "http-get",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 8
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 20
+        }
+      },
+      {
+        "host": "steamcommunity.com",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 16,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://steamcommunity.com/login",
+          "transport": "http-get",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 5
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": true,
+          "score": 40
+        }
+      },
+      {
+        "host": "steampowered.com",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 20,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://store.steampowered.com/login",
+          "transport": "http-get",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 6
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 10
+        }
+      },
+      {
+        "host": "stripchat.com",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 25,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://stripchat.com/login",
+          "transport": "http-get",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 9
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 10
+        }
+      },
+      {
+        "host": "techcrunch.com",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 25,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://techcrunch.com/wp-login.php",
+          "transport": "http-post-php",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 6
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 25
+        }
+      },
+      {
+        "host": "weather.com",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 25,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://weather.com/login",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 9
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 10
+        }
+      },
+      {
+        "host": "wordpress.org",
+        "chainfish": {
+          "verdict": "suspicious",
+          "score": 54,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://login.wordpress.org/wp-login.php",
+          "transport": "http-post-php",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 8
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": true,
+          "score": 40
+        }
+      },
+      {
+        "host": "wpguardian.com",
+        "chainfish": {
+          "verdict": "weak-signal",
+          "score": 25,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://wpguardian.com/wp-login.php",
+          "transport": "http-post-php",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 6
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": false,
+          "score": 25
+        }
+      },
+      {
+        "host": "wpguardian.io",
+        "chainfish": {
+          "verdict": "suspicious",
+          "score": 44,
+          "harvest_form": true,
+          "exfil_named": true,
+          "endpoint": "https://wpguardian.com/signin#gf_1",
+          "transport": "http-post",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 8
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": true,
+          "score": 55
+        }
+      },
+      {
+        "host": "youtube.com",
+        "chainfish": {
+          "verdict": "suspicious",
+          "score": 45,
+          "harvest_form": false,
+          "exfil_named": false,
+          "endpoint": "",
+          "transport": "",
+          "artefacts": 1,
+          "verify_ok": true,
+          "findings": 7
+        },
+        "password_grep": {
+          "flagged": true
+        },
+        "phishkit": {
+          "flagged": true,
+          "score": 30
+        }
+      }
+    ],
+    "kit_hunter_files": [
+      "amazon.co.jp__login.html",
+      "amazon.fr__login.html",
+      "applovin.com__login.html",
+      "cbsnews.com__login.html",
+      "cnn.com__login.html",
+      "facebook.com__login.html",
+      "fb.com__login.html",
+      "fbcdn.net__login.html",
+      "grammarly.com__login.html",
+      "independent.co.uk__login.html",
+      "instagram.com__login.html",
+      "issuu.com__login.html",
+      "mediafire.com__login.html",
+      "name.com__login.html",
+      "ok.ru__login.html",
+      "openstreetmap.org__login.html",
+      "r2zb9by05ne1mdf3-a.com__login.html",
+      "selectel.ru__login.html",
+      "stripchat.com__login.html",
+      "weather.com__login.html",
+      "wordpress.org__login.html",
+      "wpguardian.io__login.html",
+      "youtube.com__login.html"
+    ]
+  }
 }

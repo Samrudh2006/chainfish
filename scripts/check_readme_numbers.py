@@ -57,7 +57,7 @@ def demo_pairs(pairs: set) -> set:
 
 
 ROW = re.compile(r"^\|\s*(\d+)(?:\s*\([^)]*\))?\s*\|\s*(\d+)/(\d+)\s*\(([\d.]+)%\)\s*\|"
-                 r"\s*(\d+)/(\d+)\s*\(([\d.]+)%\)\s*\|\s*$", re.M)
+                 r"\s*(\d+)/(\d+)\s*\(([\d.]+)%\)\s*\|(?:[^|]*\|)?\s*$", re.M)
 
 
 def threshold_rows(text: str, pairs: set) -> list:

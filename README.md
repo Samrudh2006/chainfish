@@ -212,12 +212,12 @@ Giving the analyser a host is worth **+34 points of recall (34.5%) for one extra
 
 29 real phishing kit pages from the APWG eCrime leaky-kits release, and 41 real login pages fetched once each from the Tranco top 800. Both sets were analysed as bare files with no URL, which is the hardest case.
 
-| Score threshold | Kits flagged | Legit pages flagged |
-|---|---|---|
-| 15 | 27/29 (93.1%) | 36/41 (87.8%) |
-| 25 | 21/29 (72.4%) | 29/41 (70.7%) |
-| 40 (default "suspicious") | 10/29 (34.5%) | 9/41 (22.0%) |
-| 55 | 4/29 (13.8%) | 0/41 (0.0%) |
+| Score threshold | Kits flagged | Legit pages flagged | Read from |
+|---|---|---|---|
+| 15 | 27/29 (93.1%) | 36/41 (87.8%) | `eval/thresholds.json` -> `rows[0]` |
+| 25 | 21/29 (72.4%) | 29/41 (70.7%) | `eval/thresholds.json` -> `rows[1]` |
+| 40 (default "suspicious") | 10/29 (34.5%) | 9/41 (22.0%) | `eval/thresholds.json` -> `rows[2]` |
+| 55 | 4/29 (13.8%) | 0/41 (0.0%) | `eval/thresholds.json` -> `rows[3]` |
 
 Baselines on the same files: a password-input grep flags 29/29 kits and 41/41 login pages, which is a detector with no information in it; `phishkit-analyzer` flags 12/29 kits and 9/41 login pages (`eval/baselines.json`, which keeps that run because the current `eval/results.json` recorded a phishkit error for every file instead).
 

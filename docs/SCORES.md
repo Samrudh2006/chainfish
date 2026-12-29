@@ -14,6 +14,18 @@ Page: https://samrudh2006.github.io/chainfish/
 
 Largest Contentful Paint 1.2s, Total Blocking Time 60ms, Cumulative Layout Shift 0.
 
+Page: https://samrudh2006.github.io/chainfish/console.html - the page that runs the analyser in
+the tab, measured the same way after its sample picker was given a label.
+
+| run | performance | accessibility | best practices | SEO | CLS |
+|---|---|---|---|---|---|
+| 2026-12-29, Lighthouse 13.9.1 | 100 | 100 | 100 | 100 | 0 |
+
+Largest Contentful Paint 0.9s, Total Blocking Time 20ms, Cumulative Layout Shift 0.
+
+The console scored 93 on accessibility before that fix: `select#sample` had no label, no
+aria-label and no wrapping label. It carries a visually hidden one now.
+
 ## What these numbers do not claim
 
 - A single cold run. Re-running moves each score by a point or two; treat a one-point difference as noise, not a change.

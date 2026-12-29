@@ -58,16 +58,23 @@ def summarise(report: dict, url: str) -> dict:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--url", default=SERVED)
+    ap.add_argument("--url", action="append", default=None,
+                    help="page to measure; repeat for several (default: the landing page)")
     ap.add_argument("--lighthouse", default="/tmp/node_modules/lighthouse")
-    ap.add_argument("--from-json", default=None, help="summarise an existing report instead of running one")
+    ap.add_argument("--from-json", action="append", default=None,
+                    help="summarise an existing report instead of running one; pair with --url in order")
     args = ap.parse_args(argv)
+    urls = args.url or [SERVED]
+    runs = []
     if args.from_json:
-        summary = summarise(json.load(open(args.from_json, encoding="utf-8")), args.url)
+        for path, url in zip(args.from_json, urls):
+            runs.append(summarise(json.load(open(path, encoding="utf-8")), url))
     else:
-        summary = summarise(run(args.url, args.lighthouse), args.url)
-    json.dump(summary, open(OUT, "w", encoding="utf-8"), indent=2)
-    print(json.dumps(summary, indent=2))
+        for url in urls:
+            runs.append(summarise(run(url, args.lighthouse), url))
+    record = {"generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "runs": runs}
+    json.dump(record, open(OUT, "w", encoding="utf-8"), indent=2)
+    print(json.dumps(record, indent=2))
 
 
 if __name__ == "__main__":

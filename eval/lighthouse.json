@@ -1,35 +1,75 @@
 {
-  "url": "https://samrudh2006.github.io/chainfish/",
-  "lighthouse_version": "13.9.1",
-  "generated": "2026-12-29T17:51:55Z",
-  "form_factor": "mobile",
-  "categories": {
-    "performance": 100,
-    "accessibility": 100,
-    "best-practices": 100,
-    "seo": 100
-  },
-  "metrics": {
-    "largest-contentful-paint": {
-      "display": "1.2\u00a0s",
-      "value": 1189.344
+  "generated": "2026-12-29T17:57:20Z",
+  "runs": [
+    {
+      "url": "https://samrudh2006.github.io/chainfish/",
+      "lighthouse_version": "13.9.1",
+      "generated": "2026-12-29T17:57:20Z",
+      "form_factor": "mobile",
+      "categories": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "largest-contentful-paint": {
+          "display": "1.2\u00a0s",
+          "value": 1189.344
+        },
+        "cumulative-layout-shift": {
+          "display": "0",
+          "value": 0
+        },
+        "total-blocking-time": {
+          "display": "60\u00a0ms",
+          "value": 63
+        },
+        "first-contentful-paint": {
+          "display": "1.2\u00a0s",
+          "value": 1189.344
+        },
+        "speed-index": {
+          "display": "1.4\u00a0s",
+          "value": 1387.950382902175
+        }
+      },
+      "note": "one cold run on mobile emulation; a point or two of movement between runs is noise, and a different Lighthouse major version is a different instrument"
     },
-    "cumulative-layout-shift": {
-      "display": "0",
-      "value": 0
-    },
-    "total-blocking-time": {
-      "display": "60\u00a0ms",
-      "value": 63
-    },
-    "first-contentful-paint": {
-      "display": "1.2\u00a0s",
-      "value": 1189.344
-    },
-    "speed-index": {
-      "display": "1.4\u00a0s",
-      "value": 1387.950382902175
+    {
+      "url": "https://samrudh2006.github.io/chainfish/console.html",
+      "lighthouse_version": "13.9.1",
+      "generated": "2026-12-29T17:57:20Z",
+      "form_factor": "mobile",
+      "categories": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "largest-contentful-paint": {
+          "display": "0.9\u00a0s",
+          "value": 864.256
+        },
+        "cumulative-layout-shift": {
+          "display": "0",
+          "value": 0
+        },
+        "total-blocking-time": {
+          "display": "20\u00a0ms",
+          "value": 18
+        },
+        "first-contentful-paint": {
+          "display": "0.9\u00a0s",
+          "value": 864.256
+        },
+        "speed-index": {
+          "display": "0.9\u00a0s",
+          "value": 864.256
+        }
+      },
+      "note": "one cold run on mobile emulation; a point or two of movement between runs is noise, and a different Lighthouse major version is a different instrument"
     }
-  },
-  "note": "one cold run on mobile emulation; a point or two of movement between runs is noise, and a different Lighthouse major version is a different instrument"
+  ]
 }

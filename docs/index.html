@@ -56,7 +56,7 @@ h1{font-size:48px;line-height:1.02;letter-spacing:-.032em;font-weight:700;margin
 .rcard pre{font-size:11px;line-height:1.62;white-space:pre-wrap}
 .rfoot{padding:10px 14px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:11px;color:var(--muted)}
 .why{border:1px solid var(--rule);background:var(--panel);border-radius:8px;padding:16px 18px}
-.why h3{font-size:14px;margin-bottom:10px;letter-spacing:-.01em}
+.why h3,.why h2{font-size:14px;margin-bottom:10px;letter-spacing:-.01em}
 .why ul{list-style:none;display:flex;flex-direction:column;gap:9px;font-size:14px;color:var(--soft);line-height:1.55}
 .why li{padding-left:14px;position:relative}
 .why li:before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;background:var(--accent);border-radius:50%}
@@ -373,7 +373,7 @@ verify      <span class="g">PASS</span>  5 checks on this case</pre>
       <div class="rfoot">captured output, 2026-12-28 &middot; the same run the console produces in your tab</div>
     </div>
     <div class="why">
-      <h3>Why it decided this</h3>
+      <h2>Why it decided this</h2>
       <ul>
         <li><b>The form posts off-domain.</b> The page says Office 365, the form sends the password to
           <span class="mono">collect.example</span>. Host and post target disagree, which is the fact the

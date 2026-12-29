@@ -143,14 +143,14 @@
   },
   {
    "name": "openly licensed corpus, phishing pages detected with the URL",
-   "value": "3 of 40 (7.5%)",
+   "value": "4 of 40 (10.0%)",
    "file": "eval/phreshphish.json",
    "keys": [
     "phish_detected_with_url",
     "sample.phish"
    ],
    "computed": [
-    3,
+    4,
     40
    ],
    "note": "same pages with a neutral placeholder host; the host signals are what move this column",

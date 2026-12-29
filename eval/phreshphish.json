@@ -12,9 +12,9 @@
   "benign_flagged": 4,
   "phish_rate_pct": 2.5,
   "benign_rate_pct": 10.0,
-  "phish_detected_with_url": 3,
+  "phish_detected_with_url": 4,
   "benign_flagged_with_url": 6,
-  "phish_rate_with_url_pct": 7.5,
+  "phish_rate_with_url_pct": 10.0,
   "benign_rate_with_url_pct": 15.0,
   "curve": [
     {
@@ -76,7 +76,7 @@
     {
       "mode": "with_url",
       "threshold": 40,
-      "phish_caught": 3,
+      "phish_caught": 4,
       "phish_n": 40,
       "benign_flagged": 6,
       "benign_n": 40
@@ -84,7 +84,7 @@
     {
       "mode": "with_url",
       "threshold": 55,
-      "phish_caught": 1,
+      "phish_caught": 3,
       "phish_n": 40,
       "benign_flagged": 3,
       "benign_n": 40
@@ -482,7 +482,7 @@
       },
       "with_url": {
         "verdict": "suspicious",
-        "score": 43,
+        "score": 57,
         "findings": 4,
         "harvest_form": false
       }
@@ -553,8 +553,8 @@
         "harvest_form": false
       },
       "with_url": {
-        "verdict": "weak-signal",
-        "score": 35,
+        "verdict": "suspicious",
+        "score": 49,
         "findings": 2,
         "harvest_form": false
       }
@@ -626,7 +626,7 @@
       },
       "with_url": {
         "verdict": "suspicious",
-        "score": 50,
+        "score": 64,
         "findings": 4,
         "harvest_form": false
       }

@@ -1,0 +1,46 @@
+#!/bin/sh
+# Commit as him, with the identity set here rather than typed, and refuse before writing.
+#
+# This environment runs git with core.hooksPath=/dev/null on the command line, and a
+# command-line config beats .git/config, so the pre-commit hook in .githooks never runs in
+# this clone. The hook stays wired for clones where hooks do run; this script is what
+# enforces the identity where they do not.
+#
+# It sets all four identity variables itself, so there is no place left to type the name;
+# it checks the staged identity before committing and refuses with the wrong value named;
+# it commits; then it reads the commit back and fails if the name on it is not his.
+#
+#   scripts/commit.sh -F message.txt
+#   scripts/commit.sh -m "one line"
+set -eu
+
+NAME="Venkata Satya Samrudh Dwivedula"
+EMAIL="samrudhdwivedula12@gmail.com"
+
+export GIT_AUTHOR_NAME="$NAME" GIT_AUTHOR_EMAIL="$EMAIL"
+export GIT_COMMITTER_NAME="$NAME" GIT_COMMITTER_EMAIL="$EMAIL"
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+# 1. what the commit would carry, before it exists
+staged_name=$(git config user.name || true)
+staged_email=$(git config user.email || true)
+if [ "$staged_name" != "$NAME" ] || [ "$staged_email" != "$EMAIL" ]; then
+  echo "refusing: the repository identity is '$staged_name <$staged_email>'" >&2
+  echo "          it must be '$NAME <$EMAIL>'; run:" >&2
+  echo "          git config user.name \"$NAME\" && git config user.email \"$EMAIL\"" >&2
+  exit 1
+fi
+
+# 2. nothing unstaged that a commit would leave behind
+python3 scripts/check_staged.py --intends-all
+
+# 3. commit, then read it back
+git commit "$@"
+read_back=$(git log -1 --format='%an <%ae> / %cn <%ce>')
+echo "$read_back"
+case "$read_back" in
+  "$NAME <$EMAIL> / $NAME <$EMAIL>") ;;
+  *) echo "the commit carries the wrong identity: $read_back" >&2; exit 1 ;;
+esac

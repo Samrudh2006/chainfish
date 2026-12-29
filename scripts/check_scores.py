@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""The Lighthouse scores in docs/SCORES.md must be the ones eval/lighthouse.json recorded.
+"""The Lighthouse table in docs/SCORES.md must be the runs eval/lighthouse.json recorded.
 
-The file carried four 100s and three timings with no version, no date and nothing to check
-them against, which is the same shape as a claim. The run is recorded now, and this holds the
-page's copy of it to the record.
+The file used to carry four 100s and three timings with no version, no date and nothing to
+check them against, which is the same shape as a claim. Every page is measured and recorded
+now, and this holds each row of the table to its own run: the four categories, the CLS cell,
+and the page's name.
 
     python3 scripts/check_scores.py
     python3 scripts/check_scores.py --self-test
@@ -20,47 +21,55 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCORES = os.path.join(ROOT, "docs", "SCORES.md")
 RECORD = os.path.join(ROOT, "eval", "lighthouse.json")
-ROW = re.compile(r"^\|\s*([^|]+?)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*([\d.]+)\s*\|", re.M)
+ROW = re.compile(r"^\|\s*([\w.-]+\.html)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*([\d.]+)\s*\|", re.M)
 METRIC = re.compile(r"(Largest Contentful Paint|Total Blocking Time|Cumulative Layout Shift)\s+([\d.]+)\s*(s|ms)?")
+
+
+def page_name(url: str) -> str:
+    tail = url.rstrip("/").rsplit("/", 1)[-1]
+    return tail if tail.endswith(".html") else "index.html"
 
 
 def problems(text: str, record: dict) -> list:
     out = []
-    rows = ROW.findall(text)
+    runs = record.get("runs") or []
+    if not runs:
+        return ["eval/lighthouse.json records no runs"]
+    version = runs[0]["lighthouse_version"]
+    if version not in text:
+        out.append("docs/SCORES.md does not name Lighthouse %s, the version that produced these runs"
+                   % version)
+    rows = {name: values for name, *values in ROW.findall(text)}
     if not rows:
         return ["docs/SCORES.md states no score table"]
-    runs = record.get("runs") or [record]
-    current = runs[0]["categories"]
-    metrics = runs[0]["metrics"]
-    newest = rows[0]
-    said = [int(v) for v in newest[1:5]]
-    want = [current.get(k) for k in ("performance", "accessibility", "best-practices", "seo")]
-    if said != want:
-        out.append("the newest row says %s and eval/lighthouse.json says %s" % (said, want))
-    if runs[0]["lighthouse_version"] not in newest[0]:
-        out.append("the newest row does not name Lighthouse %s, the version that produced it"
-                   % runs[0]["lighthouse_version"])
-    if abs(float(newest[5]) - float(metrics["cumulative-layout-shift"]["display"])) > 0.01:
-        out.append("the newest row says CLS %s and the record says %s"
-                   % (newest[5], metrics["cumulative-layout-shift"]["display"]))
-    # the metrics appear in page order: three per page, in the order the runs are recorded
-    stated = METRIC.findall(text)
-    order = ("Largest Contentful Paint", "Total Blocking Time", "Cumulative Layout Shift")
-    for index, run in enumerate(runs):
-        chunk = stated[index * 3:(index + 1) * 3]
-        if len(chunk) < 3:
-            out.append("docs/SCORES.md states %d metric sentence(s) for run %d" % (len(chunk), index))
+    for run in runs:
+        name = page_name(run["url"])
+        if name not in rows:
+            out.append("docs/SCORES.md has no row for %s, which eval/lighthouse.json measured" % name)
             continue
-        for (label, value, unit), key in zip(chunk, ("largest-contentful-paint", "total-blocking-time",
-                                                     "cumulative-layout-shift")):
-            if label not in order:
-                out.append("docs/SCORES.md states an unexpected metric %r" % label)
+        said = [int(v) for v in rows[name][:4]]
+        want = [run["categories"].get(k) for k in ("performance", "accessibility", "best-practices", "seo")]
+        if said != want:
+            out.append("%s: the table says %s and the record says %s" % (name, said, want))
+        cls_said = float(rows[name][4])
+        cls_want = float(run["metrics"]["cumulative-layout-shift"]["display"].replace("\u00a0", " ").strip() or 0)
+        if abs(cls_said - cls_want) > 0.01:
+            out.append("%s: the table says CLS %s and the record says %s" % (name, cls_said, cls_want))
+    # the landing page's three metrics are also stated as a sentence
+    stated = dict((label, (value, unit)) for label, value, unit in METRIC.findall(text))
+    landing = next((r for r in runs if page_name(r["url"]) == "index.html"), None)
+    if landing:
+        for label, key in (("Largest Contentful Paint", "largest-contentful-paint"),
+                           ("Total Blocking Time", "total-blocking-time"),
+                           ("Cumulative Layout Shift", "cumulative-layout-shift")):
+            if label not in stated:
+                out.append("docs/SCORES.md no longer states %s" % label)
                 continue
-            display = run["metrics"][key]["display"].replace("\u00a0", " ").strip()
+            value, unit = stated[label]
             said = (value.rstrip(".") + (unit or "")).lower().replace(" ", "")
-            if said != display.lower().replace(" ", ""):
-                out.append("docs/SCORES.md says %s %s and the record for %s says %s"
-                           % (label, value, run["url"], display))
+            display = landing["metrics"][key]["display"].replace("\u00a0", " ").strip().lower().replace(" ", "")
+            if said != display:
+                out.append("docs/SCORES.md says %s %s and the record says %s" % (label, value, display))
     return out
 
 
@@ -71,9 +80,10 @@ def main(argv=None) -> int:
     text = open(SCORES, encoding="utf-8").read()
     record = json.load(open(RECORD, encoding="utf-8"))
     if args.self_test:
-        broken = text.replace("| 100 | 100 | 100 | 100 | 0 |", "| 100 | 100 | 100 | 99 | 0 |", 1)
+        broken = text.replace("| facts.html | 100 | 100 | 100 | 100 | 0 |",
+                              "| facts.html | 100 | 100 | 100 | 99 | 0 |", 1)
         if not problems(broken, record):
-            print("FAIL: a wrong SEO score passed", file=sys.stderr)
+            print("FAIL: a wrong SEO score on facts.html passed", file=sys.stderr)
             return 1
         print("ok   a wrong score was rejected")
         return 0
@@ -82,9 +92,8 @@ def main(argv=None) -> int:
         print("FAIL: " + line, file=sys.stderr)
     if found:
         return 1
-    runs = record.get("runs") or [record]
-    print("scores: docs/SCORES.md matches eval/lighthouse.json (%d page(s), Lighthouse %s)"
-          % (len(runs), runs[0]["lighthouse_version"]))
+    print("scores: docs/SCORES.md matches eval/lighthouse.json (%d pages, Lighthouse %s)"
+          % (len(record["runs"]), record["runs"][0]["lighthouse_version"]))
     return 0
 
 

@@ -15,6 +15,7 @@ teaches people to ignore it.
 from __future__ import annotations
 
 import argparse
+import glob
 import hashlib
 import os
 import subprocess
@@ -24,6 +25,21 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = "docs/index.html"
 DEFAULT_URL = "https://samrudh2006.github.io/chainfish/"
+
+
+def pages() -> list:
+    """Every page the site serves, as (repo path, served path).
+
+    index.html is checked on its own and reported as the build, which hid a real state:
+    after a commit that touched only console.html, index.html matched the new commit and
+    this script said "0 commits behind" while the console was still the old build. A build
+    is as new as its oldest page.
+    """
+    found = []
+    for path in sorted(glob.glob(os.path.join(ROOT, "docs", "*.html"))):
+        name = os.path.basename(path)
+        found.append((os.path.relpath(path, ROOT), "" if name == "index.html" else name))
+    return found
 
 
 def served_hash(url: str) -> str:
@@ -47,27 +63,65 @@ def commit_hashes(depth: int) -> list:
     return out
 
 
+def commit_hash_for(path: str, sha: str):
+    blob = subprocess.run(["git", "-C", ROOT, "show", "%s:%s" % (sha, path)], capture_output=True)
+    if blob.returncode != 0:
+        return None
+    return hashlib.sha256(blob.stdout).hexdigest()
+
+
+def behind(path: str, sha: str) -> int:
+    out = subprocess.run(["git", "-C", ROOT, "rev-list", "--count", "%s..HEAD" % sha, "--", path],
+                         capture_output=True, text=True).stdout.strip()
+    return int(out or 0)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--url", default=DEFAULT_URL)
     ap.add_argument("--depth", type=int, default=25)
+    ap.add_argument("--index-only", action="store_true", help="check index.html alone")
     args = ap.parse_args()
 
-    live = served_hash(args.url)
-    for sha, digest in commit_hashes(args.depth):
-        if digest == live:
-            head = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"],
-                                  capture_output=True, text=True).stdout.strip()
-            behind = subprocess.run(["git", "-C", ROOT, "rev-list", "--count",
-                                     "%s..HEAD" % sha], capture_output=True, text=True).stdout.strip()
-            print("served page is commit %s (%d commit(s) behind local HEAD %s)"
-                  % (sha[:9], int(behind or 0), head))
-            print("served sha256 %s" % live)
-            return 0
-    print("served page matches no commit in the last %d; it is either mid-deploy or older "
-          "than this window" % args.depth)
-    print("served sha256 %s" % live)
-    return 1
+    shas = subprocess.run(["git", "-C", ROOT, "log", "--format=%H", "-n", str(args.depth)],
+                          capture_output=True, text=True).stdout.split()
+    if not shas:
+        raise SystemExit("git log returned nothing")
+    head = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"],
+                          capture_output=True, text=True).stdout.strip()
+    targets = pages() if not args.index_only else [(PAGE, "")]
+    results = []
+    for path, served_path in targets:
+        url = args.url.rstrip("/") + ("/" if not served_path else "/" + served_path)
+        try:
+            live = served_hash(url)
+        except Exception as exc:
+            results.append((path, None, "fetch failed: %s" % str(exc)[:60], None))
+            continue
+        match = None
+        for sha in shas:
+            if commit_hash_for(path, sha) == live:
+                match = sha
+                break
+        if match:
+            results.append((path, match[:9], "%d commit(s) behind on this file" % behind(path, match), live))
+        else:
+            results.append((path, None, "matches no commit in the last %d" % args.depth, live))
+
+    for path, sha, note, live in results:
+        print("%-22s %-10s %s" % (os.path.basename(path), sha or "-", note))
+    matched = [r for r in results if r[1]]
+    if not matched:
+        print("\nserved build: no page matches a commit in the last %d" % args.depth)
+        return 1
+    newest = matched[0]
+    print("\nserved page is commit %s (%s, local HEAD %s)" % (newest[1], newest[2], head))
+    print("served sha256 %s" % newest[3])
+    stale = [r for r in results if not r[1]]
+    if stale:
+        print("NOT CURRENT: %s" % ", ".join(os.path.basename(r[0]) for r in stale))
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

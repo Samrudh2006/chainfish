@@ -65,11 +65,20 @@ def main(argv: list[str] | None = None) -> int:
 
     intended = list(args.intends)
     if args.intends_all:
-        changed = git("diff", "--name-only").splitlines()
+        # `git diff --name-only` is empty once everything is staged, which is exactly the state
+        # a pre-commit hook runs in: as a hook it compared nothing and passed. Against HEAD it
+        # lists what the commit would carry, staged or not.
+        changed = git("diff", "HEAD", "--name-only").splitlines()
         intended.extend(p for p in changed if p not in intended)
     if not intended:
         # Bare invocation happens in the repo-wide check sweep; this check needs the list of
-        # files a commit intends to change, so with none it has nothing to say and says so.
+        # files a commit intends to change. With --intends-all and nothing to compare, the run
+        # is not coverage and says so by failing.
+        if args.intends_all:
+            print("STAGING: --intends-all found no file that differs from HEAD, so nothing was "
+                  "compared - a pre-commit hook that compares nothing is not a hook",
+                  file=sys.stderr)
+            return 1
         print("no files named as intended, so nothing was compared - this is not coverage; run "
               "it before a commit with --intends or --intends-all")
         return 0

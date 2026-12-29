@@ -73,8 +73,8 @@ def refetch_pairs(pairs: set) -> set:
     measured = data.get("measured") or {}
     total = measured.get("n")
     if isinstance(total, int) and total:
-        for key in ("chainfish_flagged", "phishkit_flagged", "password_grep_flagged",
-                    "kit_hunter_flagged"):
+        for key in ("chainfish_flagged", "chainfish_bare_flagged", "phishkit_flagged",
+                    "password_grep_flagged", "kit_hunter_flagged"):
             count = measured.get(key)
             if isinstance(count, int):
                 pairs.add((count, total))

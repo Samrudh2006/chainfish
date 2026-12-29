@@ -1341,3 +1341,27 @@ class FiguresTests(unittest.TestCase):
             self.assertIn("is no longer in it", result.stderr)
         finally:
             shutil.rmtree(root, ignore_errors=True)
+
+
+class BaseHrefWithoutUrlTests(unittest.TestCase):
+    """A page with a <base href> and no page URL must analyse, not raise.
+
+    Found by refetching real login pages: analyse_document took the host from
+    page_url or the page's base href, then read page_url again to classify it, so a
+    page carrying <base> and analysed as a bare file raised TypeError. Every bare-file
+    number in this repository is produced by exactly that call.
+    """
+
+    def test_a_base_href_page_analyses_without_a_page_url(self):
+        import tempfile
+        from chainfish import analyze
+        from chainfish.case import Case
+        root = tempfile.mkdtemp()
+        case = Case(root)
+        data = (b'<html><head><base href="https://login.example/"></head><body>'
+                b'<form method="post" action="/collect.php">'
+                b'<input type="password" name="p"></form></body></html>')
+        art = case.add_bytes(data, source="test", method="read from disk", label="input")
+        res = analyze.analyse_document(case, art, data.decode(), page_url=None)
+        self.assertEqual(res.page.get("host"), "login.example")
+        self.assertTrue(res.findings, "a page with a password form and a host should find something")

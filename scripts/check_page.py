@@ -123,8 +123,8 @@ def known_pairs() -> set:
             continue
         measured = data.get("measured") or {}
         if isinstance(measured.get("n"), int):
-            for key in ("chainfish_flagged", "phishkit_flagged", "password_grep_flagged",
-                        "kit_hunter_flagged"):
+            for key in ("chainfish_flagged", "chainfish_bare_flagged", "phishkit_flagged",
+                        "password_grep_flagged", "kit_hunter_flagged"):
                 if isinstance(measured.get(key), int):
                     pairs.add((measured[key], measured["n"]))
         for row in data.get("rows") or []:

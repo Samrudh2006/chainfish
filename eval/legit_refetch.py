@@ -77,6 +77,7 @@ def measure(pages, kit_hunter):
     for page in pages:
         row = {"host": page["host"],
                "chainfish": harness.run_chainfish(page["path"], page_url=page["url"]),
+               "chainfish_bare": harness.run_chainfish(page["path"]),
                "password_grep": harness.run_password_grep(page["path"]),
                "phishkit": harness.run_phishkit(page["path"])}
         rows.append(row)
@@ -128,6 +129,8 @@ def main(argv=None):
         phishkit_rows = [r for r in rows if "error" not in r["phishkit"]]
         summary["measured"] = {
             "chainfish_flagged": sum(1 for r in rows if r["chainfish"]["verdict"] in ("malicious", "suspicious")),
+            "chainfish_bare_flagged": sum(1 for r in rows
+                                          if r["chainfish_bare"]["verdict"] in ("malicious", "suspicious")),
             "password_grep_flagged": sum(1 for r in rows if r["password_grep"]["flagged"]),
             "phishkit_flagged": sum(1 for r in phishkit_rows if r["phishkit"]["flagged"]),
             "phishkit_errors": len(rows) - len(phishkit_rows),

@@ -231,7 +231,11 @@ def analyse_document(case: Case, art: Dict[str, object], text: str,
     seen: set = {f.code for f in res.findings}
 
     page = ingest.parse_page(text)
-    host = extract.host_of(page_url or page.base or "")
+    # The address the host came from: the URL it was fetched from, or the page's own
+    # <base href> when there is none. Kept as one string so the host check below cannot
+    # read page_url after this line has decided the host came from somewhere else.
+    page_address = page_url or page.base or ""
+    host = extract.host_of(page_address)
     res.page = {
         "title": page.title,
         "base_href": page.base,
@@ -364,7 +368,7 @@ def analyse_document(case: Case, art: Dict[str, object], text: str,
     # cloaked landing pages with no form at all, so these are read on their own rather
     # than only as a support act for a password field.
     if host:
-        own = extract.classify(("http://" + host) if "://" not in page_url else page_url)
+        own = extract.classify(page_address if "://" in page_address else "http://" + page_address)
         flags = [k for k in ("is_ip", "is_punycode", "is_shortener", "is_free_host",
                              "high_abuse_tld", "has_credentials_in_url") if own.get(k)]
         if flags and "page-host-risky" not in seen:

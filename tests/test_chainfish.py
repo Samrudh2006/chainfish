@@ -1236,6 +1236,35 @@ class FiguresTests(unittest.TestCase):
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
+    def test_the_readme_header_figures_must_be_the_measured_ones(self):
+        """The header draws its numbers as text, so no page guard sees them."""
+        import subprocess
+        guard = os.path.join(self.REPO, "scripts", "check_header_svg.py")
+        result = subprocess.run([sys.executable, guard], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        root = tempfile.mkdtemp(prefix="cf-header-")
+        try:
+            for folder in ("scripts", "eval", os.path.join("docs", "img")):
+                os.makedirs(os.path.join(root, folder))
+            shutil.copy(guard, os.path.join(root, "scripts"))
+            shutil.copy(os.path.join(self.REPO, "eval", "results.json"),
+                        os.path.join(root, "eval", "results.json"))
+            shutil.copy(os.path.join(self.REPO, "README.md"), os.path.join(root, "README.md"))
+            with open(os.path.join(self.REPO, "docs", "img", "chainfish-header.svg"),
+                      encoding="utf-8") as fh:
+                svg = fh.read()
+            self.assertIn(">29 of 29<", svg)
+            with open(os.path.join(root, "docs", "img", "chainfish-header.svg"), "w",
+                      encoding="utf-8") as fh:
+                fh.write(svg.replace(">29 of 29<", ">210 of 29<"))
+            broken = subprocess.run([sys.executable, os.path.join(root, "scripts",
+                                                                 "check_header_svg.py")],
+                                    capture_output=True, text=True)
+            self.assertEqual(broken.returncode, 1, broken.stdout + broken.stderr)
+            self.assertIn("210 of 29", broken.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
     def test_prose_that_has_no_field_to_read_is_still_required_to_appear(self):
         """A number kept in prose because the correction is the point cannot be dropped."""
         root = self._tree()

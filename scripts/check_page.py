@@ -114,6 +114,24 @@ ALLOWED_FACTS = {
 def known_pairs() -> set:
     """Every (count, total) pair the committed measurement files actually contain."""
     pairs = set()
+    # the refetch curve: derived from two committed files, so its counts are measurements
+    for name in ("legit-live.json", "thresholds-refetch.json"):
+        path = os.path.join(ROOT, "eval", name)
+        try:
+            data = json.load(open(path, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        measured = data.get("measured") or {}
+        if isinstance(measured.get("n"), int):
+            for key in ("chainfish_flagged", "phishkit_flagged", "password_grep_flagged",
+                        "kit_hunter_flagged"):
+                if isinstance(measured.get(key), int):
+                    pairs.add((measured[key], measured["n"]))
+        for row in data.get("rows") or []:
+            for flagged, total in ((row.get("kits_flagged"), row.get("kits_n")),
+                                   (row.get("legit_flagged"), row.get("legit_n"))):
+                if isinstance(flagged, int) and isinstance(total, int) and total:
+                    pairs.add((flagged, total))
     with open(RESULTS) as fh:
         results = json.load(fh)
     with open(CUSTODY) as fh:

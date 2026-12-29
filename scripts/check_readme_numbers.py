@@ -81,6 +81,26 @@ def refetch_pairs(pairs: set) -> set:
     return pairs
 
 
+def refetch_curve_pairs(pairs: set) -> set:
+    """The refetch curve's counts, which the README states band by band.
+
+    eval/thresholds-refetch.json is derived from two committed measurement files, so its
+    counts are measurements rather than restatements; the README quotes four of them.
+    """
+    import json
+    try:
+        with open(os.path.join(ROOT, "eval", "thresholds-refetch.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        return pairs
+    for row in data.get("rows") or []:
+        for flagged, total in ((row.get("kits_flagged"), row.get("kits_n")),
+                               (row.get("legit_flagged"), row.get("legit_n"))):
+            if isinstance(flagged, int) and isinstance(total, int) and total:
+                pairs.add((flagged, total))
+    return pairs
+
+
 ROW = re.compile(r"^\|\s*(\d+)(?:\s*\([^)]*\))?\s*\|\s*(\d+)/(\d+)\s*\(([\d.]+)%\)\s*\|"
                  r"\s*(\d+)/(\d+)\s*\(([\d.]+)%\)\s*\|(?:[^|]*\|)?\s*$", re.M)
 
@@ -172,7 +192,7 @@ def main() -> int:
         text = fh.read()
     # A badge URL carries a version like 3.8%2B, which is not a figure the README states.
     text = re.sub(r"https?://\S+", " ", text)
-    pairs = refetch_pairs(demo_pairs(check_page.known_pairs()))
+    pairs = refetch_curve_pairs(refetch_pairs(demo_pairs(check_page.known_pairs())))
     rates = {round(100 * count / total, 1) for count, total in pairs if total}
     problems = []
     seen = set()

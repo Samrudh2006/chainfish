@@ -1,0 +1,56 @@
+{
+  "generated": "2026-12-29T10:24:16Z",
+  "method": "chainfish's score on each page, bare (no page URL), counted at each threshold in eval/thresholds.json; kits from eval/kits-remeasured.json (the same bytes as the corpus, restored by sha256), login pages from eval/legit-live.json (refetched 2026-12-29, so different bytes)",
+  "kits_note": "the kit column reproduces eval/thresholds.json exactly at every band",
+  "legit_note": "the login column is a different set of pages, so it is not a correction of the corpus column",
+  "rows": [
+    {
+      "threshold": 15,
+      "kits_flagged": 27,
+      "kits_n": 29,
+      "kits_pct": 93.1,
+      "corpus_kits_flagged": 27,
+      "legit_flagged": 34,
+      "legit_n": 36,
+      "legit_pct": 94.4,
+      "corpus_legit_flagged": 36,
+      "corpus_legit_n": 41
+    },
+    {
+      "threshold": 25,
+      "kits_flagged": 21,
+      "kits_n": 29,
+      "kits_pct": 72.4,
+      "corpus_kits_flagged": 21,
+      "legit_flagged": 27,
+      "legit_n": 36,
+      "legit_pct": 75.0,
+      "corpus_legit_flagged": 29,
+      "corpus_legit_n": 41
+    },
+    {
+      "threshold": 40,
+      "kits_flagged": 10,
+      "kits_n": 29,
+      "kits_pct": 34.5,
+      "corpus_kits_flagged": 10,
+      "legit_flagged": 10,
+      "legit_n": 36,
+      "legit_pct": 27.8,
+      "corpus_legit_flagged": 9,
+      "corpus_legit_n": 41
+    },
+    {
+      "threshold": 55,
+      "kits_flagged": 4,
+      "kits_n": 29,
+      "kits_pct": 13.8,
+      "corpus_kits_flagged": 4,
+      "legit_flagged": 5,
+      "legit_n": 36,
+      "legit_pct": 13.9,
+      "corpus_legit_flagged": 0,
+      "corpus_legit_n": 41
+    }
+  ]
+}

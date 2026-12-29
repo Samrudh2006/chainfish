@@ -14,6 +14,10 @@ A tool in this category takes the bytes of one page you already have - a saved p
 kit, a login page, an HTML attachment - and tells you what the page does. It is not a feed
 of known-bad URLs, not a crawler that finds kits for you, and not a mail gateway.
 
+One row, Kit Hunter, reads a directory of files rather than a single page. It is in the
+table because it answers the same question about a folder of saved kits instead of one
+page, and its "What it reads" column says so rather than leaving a reader to find out.
+
 ## The comparison
 
 | Tool | Licence | What it reads | Tested how | Result on the same bytes | Names the collection endpoint | Produces a verifiable pack |
@@ -42,7 +46,7 @@ claim, not a measurement.
 
 ## What the README sentence is allowed to say
 
-Given the table: of the four tools compared here, chainfish is the only one that produces a
+Given the table: of the five tools compared here, chainfish is the only one that produces a
 verifiable pack - a ledger, a sealed manifest and an anchor that a second party can check
 without trusting the first. phishkit-analyzer does byte-level kit analysis and does surface
 the collection URL, so the honest difference is not that it cannot analyse a kit; it is that

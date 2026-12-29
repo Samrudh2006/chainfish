@@ -34,6 +34,56 @@ LABELS = (
 )
 
 
+def claim_labels(texts: list) -> list:
+    """Each claim in docs/svg-claims.json must name the label the figure is actually drawn with.
+
+    The shared check resolves a claimed number inside the label's group, and a number that
+    appears twice in one picture can satisfy the wrong claim: this header draws "29 of 29"
+    under CASE PACKS VERIFY and also "10 of 29" under KITS DETECTED, so claiming 29 of 29
+    for the kit label passed. This reads the text node immediately above the claimed label
+    and requires it to be that figure's value.
+    """
+    problems = []
+    path = os.path.join(ROOT, "docs", "svg-claims.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            claims = json.load(fh)
+    except (OSError, ValueError):
+        return ["docs/svg-claims.json is missing or unreadable, so a claim cannot be checked "
+                "against the label it is drawn with"]
+    try:
+        with open(os.path.join(ROOT, "results", "figures.json"), encoding="utf-8") as fh:
+            values = {figure["name"]: figure["value"]
+                      for figure in json.load(fh).get("figures") or []}
+    except (OSError, ValueError) as exc:
+        return ["results/figures.json is missing or unreadable (%s)" % exc]
+    for svg, entries in claims.items():
+        if svg.startswith("_") or not isinstance(entries, list):
+            continue
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            name, label = entry.get("figure"), entry.get("label")
+            if name not in values:
+                problems.append("docs/svg-claims.json claims %r, which results/figures.json does "
+                                "not carry" % name)
+                continue
+            if label not in texts:
+                problems.append("docs/svg-claims.json claims the label %r and the picture does not "
+                                "draw it" % label)
+                continue
+            at = texts.index(label)
+            drawn = texts[at - 1] if at else ""
+            # A figure's value may carry its rate beside the count ("9 of 41 (22.0%)");
+            # the picture draws the count. Compare the count.
+            headline = re.match(r"\d+ of \d+", str(values[name]))
+            want = headline.group(0) if headline else str(values[name])
+            if drawn != want:
+                problems.append("%s: docs/svg-claims.json says %r is drawn under %r and the "
+                                "picture draws %r there" % (svg, name, label, drawn))
+    return problems
+
+
 def main() -> int:
     with open(RESULTS, encoding="utf-8") as fh:
         results = json.load(fh)
@@ -70,6 +120,8 @@ def main() -> int:
         if found and text.strip() not in expected:
             problems.append("the header draws %r, which is not one of the figures this check "
                             "derives: %s" % (text.strip(), ", ".join(expected)))
+
+    problems += claim_labels(texts)
 
     if problems:
         for problem in problems:

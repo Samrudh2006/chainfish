@@ -1,8 +1,8 @@
 {
- "_comment": "The figures each SVG draws, named so scripts/check_svg_claims.py can resolve them in results/figures.json. A number drawn in a picture is read by no page guard, which is how the header drew 210 of 29 for a day.",
+ "_comment": "The figures each SVG draws, named so scripts/check_svg_claims.py can resolve them in results/figures.json. Each claim also names the label the figure is drawn with, so a number that drifts to another label fails as WRONG LABEL rather than passing as a number that exists somewhere in the picture.",
  "docs/img/chainfish-header.svg": [
-  "case packs verifying end to end",
-  "real login pages flagged without a URL",
-  "kit pages detected without a URL"
+  {"figure": "case packs verifying end to end", "label": "CASE PACKS VERIFY"},
+  {"figure": "real login pages flagged without a URL", "label": "REAL LOGIN PAGES FLAGGED"},
+  {"figure": "kit pages detected without a URL", "label": "KITS DETECTED WITHOUT A URL"}
  ]
 }

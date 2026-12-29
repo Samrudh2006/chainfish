@@ -1,0 +1,7 @@
+#!/bin/sh
+# Refuse a commit whose files git will not actually carry.
+#
+# After a sandbox restart a restored file can keep an older mtime, so git's stat cache
+# calls it unchanged: `git add` skips it, `git status` reports a clean tree, and the
+# commit ships without the edit. This compares blob hashes, not status output.
+exec python3 scripts/check_staged.py --intends-all

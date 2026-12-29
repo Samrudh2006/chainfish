@@ -388,8 +388,20 @@ def analyse_document(case: Case, art: Dict[str, object], text: str,
         host_words = [w for w in re.split(r"[.\-_]+", host) if w]
         brand_in_host = [name for name, entry in brands.BRANDS.items()
                          if any(tok.strip() and tok.strip() in host_words for tok in entry["tokens"])]
-        owned = [name for name in brand_in_host
-                 if own_reg in [d.lower() for d in brands.BRANDS[name]["domains"]]]
+        # A brand owns its own domains, and it also owns its label sitting directly
+        # under a known ccTLD second level: paypal.co.uk is PayPal's, while
+        # paypal.co.uk.example.com and paypal-login.co.uk are not - the label is not
+        # the registrable domain's first label in either of those.
+        def _owns(name: str) -> bool:
+            domains = [d.lower() for d in brands.BRANDS[name]["domains"]]
+            if own_reg in domains:
+                return True
+            parts = own_reg.split(".")
+            if len(parts) == 3 and ".".join(parts[1:]) in extract.second_levels():
+                return parts[0] in [d.split(".")[0] for d in domains]
+            return False
+
+        owned = [name for name in brand_in_host if _owns(name)]
         unowned = [name for name in brand_in_host if name not in owned]
         if unowned and "host-claims-brand" not in seen:
             seen.add("host-claims-brand")

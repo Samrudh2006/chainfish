@@ -7,6 +7,8 @@ Telegram token somewhere in this page" cannot be checked; a finding that says
 
 from __future__ import annotations
 
+import os
+
 import re
 from typing import Dict, Iterable, List, Optional, Tuple
 from urllib.parse import urlsplit, urlunsplit
@@ -45,16 +47,47 @@ def host_of(url: str) -> str:
         return ""
 
 
-def registrable(host: str) -> str:
-    """Approximate registrable domain: last two labels.
+SECOND_LEVELS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                  "data", "public-suffix-second-levels.txt")
+_SECOND_LEVELS = None
 
-    A real public-suffix list is not bundled (it changes weekly and would add a
-    network dependency), so ccTLD second levels such as co.uk are reported as
-    'co.uk'. Every place this approximation matters says so in the output.
+
+def second_levels() -> set:
+    """The ccTLD second levels this build knows, loaded once.
+
+    Not the Public Suffix List: a short bundled list of the second levels the
+    brands and captures here actually appear under. A second level missing from
+    it makes registrable() report one label too high, which can only miss an
+    ownership, never invent one.
+    """
+    global _SECOND_LEVELS
+    if _SECOND_LEVELS is None:
+        _SECOND_LEVELS = set()
+        try:
+            with open(SECOND_LEVELS_PATH, "r", encoding="utf-8") as fh:
+                for line in fh:
+                    line = line.strip().lower()
+                    if line and not line.startswith("#"):
+                        _SECOND_LEVELS.add(line)
+        except OSError:
+            pass
+    return _SECOND_LEVELS
+
+
+def registrable(host: str) -> str:
+    """Registrable domain: the last two labels, or three under a known second level.
+
+    A full public-suffix list is not bundled (it changes weekly), so this uses the
+    short list in data/public-suffix-second-levels.txt. Without that list a host
+    like www.paypal.co.uk came back as "co.uk", which threw away the label that
+    carries the brand and made the brand rule call PayPal's own UK sign-in an
+    impostor. Every place this approximation matters says so in the output.
     """
     labels = [l for l in (host or "").split(".") if l]
     if len(labels) <= 2:
         return ".".join(labels)
+    if ".".join(labels[-2:]) in second_levels():
+        return ".".join(labels[-3:])
     return ".".join(labels[-2:])
 
 

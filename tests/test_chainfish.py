@@ -507,6 +507,51 @@ class AnchorGuardTests(unittest.TestCase):
 class BrandFoldingTests(unittest.TestCase):
     """A brand mangled with diacritics is still that brand."""
 
+    def test_the_registrable_domain_keeps_the_label_under_a_country_second_level(self):
+        cases = {
+            "www.paypal.co.uk": "paypal.co.uk",
+            "paypal.co.uk": "paypal.co.uk",
+            "shop.example.com.au": "example.com.au",
+            "a.b.example.com": "example.com",
+            "paypal.co.uk.example.com": "example.com",
+            "paypal-login.co.uk": "paypal-login.co.uk",
+            "example.test": "example.test",
+        }
+        for host, want in cases.items():
+            self.assertEqual(extract.registrable(host), want, host)
+
+    def test_a_brand_country_domain_is_not_an_impersonation(self):
+        """PayPal's own UK sign-in and Google's own India sign-in are the brands' own.
+
+        Both were reported as "the host names a brand that does not own it" at
+        severity 5, because the registrable domain came back as the bare "co.uk"
+        and "co.in" and the label carrying the brand was thrown away. A stranger
+        testing the tool on PayPal UK read that PayPal was the impostor.
+        """
+        html = ("<html><head><title>Log in</title></head><body>"
+                "<form method='post' action='%s'><input type='email' name='e'>"
+                "<input type='password' name='p'><button>Log In</button></form></body></html>")
+        for host in ("https://www.paypal.co.uk/signin", "https://accounts.google.co.in/signin"):
+            d = tempfile.mkdtemp(); case = Case(d)
+            art = case.add_bytes((html % host).encode(), source=host, method="test", label="page")
+            res = analyze.analyse_document(case, art, html % host, page_url=host)
+            self.assertNotIn("host-claims-brand", {f.code for f in res.findings},
+                             "%s is the brand's own country domain" % host)
+
+    def test_a_brand_label_under_a_host_that_merely_contains_it_still_fires(self):
+        """The negative cases of the country-domain rule, which is where it earns its keep."""
+        html = ("<html><head><title>Log in</title></head><body>"
+                "<form method='post' action='%s'><input type='email' name='e'>"
+                "<input type='password' name='p'><button>Log In</button></form></body></html>")
+        for host in ("https://paypal.co.uk.attacker.example/signin",
+                     "https://paypal-login.co.uk/signin",
+                     "https://paypal.co.uk.example.com/signin"):
+            d = tempfile.mkdtemp(); case = Case(d)
+            art = case.add_bytes((html % host).encode(), source=host, method="test", label="page")
+            res = analyze.analyse_document(case, art, html % host, page_url=host)
+            self.assertIn("host-claims-brand", {f.code for f in res.findings},
+                          "%s names PayPal without owning it" % host)
+
     def test_a_diacritic_mangled_brand_is_still_found(self):
         from chainfish import brands
         self.assertIn("trezor", brands.matches("Trez\u00f5r\u00ae Br\u00efdge\u00ae | Secure Crypto Management",

@@ -1,0 +1,90 @@
+# Second levels under a country-code top-level domain that the registry itself
+# operates, so the registrable domain is three labels, not two.
+#
+# This is a short list, not the Public Suffix List. It holds the second levels
+# that the brands in brands.py and the captures in eval/ actually appear under.
+# A host whose second level is missing here is reported one label too high, which
+# makes the tool more cautious, not less: it can miss an ownership, never invent one.
+# Keep the count in README.md's honest-limits line in step with this file
+# (scripts/check_suffix_list.py holds the two together).
+ac.uk
+co.uk
+gov.uk
+net.uk
+nhs.uk
+org.uk
+sch.uk
+ac.nz
+co.nz
+geek.nz
+govt.nz
+net.nz
+org.nz
+asn.au
+com.au
+edu.au
+gov.au
+net.au
+org.au
+co.in
+firm.in
+gen.in
+ind.in
+net.in
+org.in
+co.jp
+ac.jp
+ad.jp
+ed.jp
+go.jp
+gr.jp
+lg.jp
+ne.jp
+or.jp
+co.kr
+or.kr
+go.kr
+ac.kr
+com.br
+net.br
+org.br
+gov.br
+com.mx
+com.ar
+com.co
+com.pe
+com.ve
+com.tr
+com.cn
+net.cn
+org.cn
+gov.cn
+com.hk
+com.tw
+com.sg
+com.my
+co.id
+com.ph
+com.vn
+co.th
+com.pk
+com.sa
+com.eg
+com.ng
+co.ke
+co.za
+org.za
+net.za
+co.il
+org.il
+com.ua
+co.ug
+com.gh
+com.pl
+com.cy
+com.mt
+co.ao
+com.do
+com.gt
+com.ec
+co.cr

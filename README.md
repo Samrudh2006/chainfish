@@ -260,7 +260,7 @@ it names, and evidence you can hand to someone else.
 
 - Static analysis only. No JavaScript is executed, so a kit that builds itself at run time is judged on the text it shipped.
 - SPF, DKIM and DMARC verdicts are quoted from the receiving server's header, not recomputed.
-- Registrable domains are the last two labels; a public-suffix list is not bundled, so `co.uk` style second levels are shown as `co.uk`.
+- Registrable domains are the last two labels, or three under a country-code second level. The full public suffix list is not bundled (it changes weekly); this build ships a short list of the 81 ccTLD second levels its brands and captures actually appear under, in `chainfish/data/public-suffix-second-levels.txt`, and that is not the full public suffix list. A host whose second level is missing from it is read one label too high, which can only miss an ownership, never invent one.
 - A kit marker is a lead. It names a kit family whose string appears in the source, not the person or group behind it.
 - The anchor proves a pack is the one that was captured only to someone who trusts the anchor file. If the attacker controls the pack and the anchor, nothing in this tool helps; that is why the anchor is a file you keep elsewhere, not a claim inside the case.
 - Absence from the top-100k domain list is not proof of anything on its own.
@@ -279,7 +279,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 113 tests, the runner CI uses
+python3 -m unittest discover -s tests -v   # 116 tests, the runner CI uses
 pip install pytest                          # so the parity check can compare the two runners
 python3 scripts/check_test_parity.py        # both runners must collect the same suite
 ```

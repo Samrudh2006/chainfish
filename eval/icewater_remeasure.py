@@ -35,6 +35,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="match Icewater against the corpus")
     parser.add_argument("--rules", required=True, help="checkout of the Icewater repository")
     parser.add_argument("--repo", required=True, help="checkout of the PhishingKitAnalysis repository")
+    parser.add_argument("--legit-dir", default=None,
+                        help="directory of refetched login pages (eval/legit_refetch.py) to measure false positives on")
     args = parser.parse_args(argv)
     import yara
 
@@ -65,6 +67,18 @@ def main(argv=None):
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
+    legit_rows = []
+    if args.legit_dir and os.path.isdir(args.legit_dir):
+        for name in sorted(os.listdir(args.legit_dir)):
+            if not name.endswith(".html"):
+                continue
+            path = os.path.join(args.legit_dir, name)
+            try:
+                hits = [m.rule for m in rules.match(path, timeout=60)]
+            except Exception as exc:
+                legit_rows.append({"page": name, "error": str(exc)[:120]})
+                continue
+            legit_rows.append({"page": name, "hits": hits})
     kits = [r for r in rows if r["kind"] == "kit" and "error" not in r]
     summary = {
         "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -77,6 +91,9 @@ def main(argv=None):
         "kits_flagged": sum(1 for r in kits if r.get("hits")),
         "kits_n": len(kits),
         "samples": [r for r in rows if r["kind"] == "sample"],
+        "legit_n": len(legit_rows),
+        "legit_flagged": sum(1 for r in legit_rows if r.get("hits")),
+        "legit_rows": legit_rows,
         "missing": missing,
         "rows": rows,
     }

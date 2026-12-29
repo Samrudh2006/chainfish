@@ -134,7 +134,7 @@ Indicators
 - **Obfuscation is peeled, not ignored.** Hex escapes, `\u` escapes, `String.fromCharCode`, `atob`, base64 blobs, `document.write(unescape(...))` are decoded in layers; a match reports which layer and which offset it came from.
 - **What the server showed, hashed at capture.** With `--fetch`, the same moment that stores the bytes also records the address the host answered from and the certificate it presented - subject, issuer, validity, and the SHA-256 of the DER - as artefacts in the ledger, each with the method that asked for it (endpoint, resolver answer, handshake mode). A page can be changed or taken down a minute later; these cannot be, which is what makes them provenance. A certificate that does not validate is kept and labelled rather than dropped, because for a kit on a hostname it does not own that failure is the interesting part. `eval/server-probe.json` is a live record of what the code reads from two real hosts.
 - **A re-sealed pack is caught, if the case was anchored.** A hash chain proves the pack is internally consistent; it cannot prove the pack in your hands is the one that was captured, because whoever can edit a case can recompute its hashes. `--anchor FILE` writes the pack's root to a file outside the pack at capture time, and `verify --anchor` then fails a pack that was re-sealed after it. `eval/anchor.py` plays the attacker: the re-sealed pack passes the chain alone 2 of 2 times and is caught by the anchor 2 of 2 times. The limit is stated rather than hidden: an anchor file the attacker also controls proves nothing, so keep it off the box the case lives on.
-- **Passive by default.** Nothing touches the network unless you pass `--fetch`, which makes exactly one GET per URL, stores the bytes, records the request and response headers, refuses private address space, and never submits a form.
+- **Passive by default.** Nothing touches the network unless you pass `--fetch`, which makes exactly one GET per URL, stores the bytes, records the request and response headers, refuses private address space, and never submits a form. A redirect is followed and each hop is recorded rather than collapsed, so a URL that bounces you somewhere else keeps both ends as evidence.
 
 ## The case directory
 
@@ -279,7 +279,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 110 tests, the runner CI uses
+python3 -m unittest discover -s tests -v   # 112 tests, the runner CI uses
 pip install pytest                          # so the parity check can compare the two runners
 python3 scripts/check_test_parity.py        # both runners must collect the same suite
 ```

@@ -218,6 +218,101 @@ class ServerFactsTests(unittest.TestCase):
         self.assertIn("no application data sent", facts["method"])
         self.assertIsNone(facts["tls"])
 
+    def test_a_fetch_asks_for_the_page_once_and_nothing_the_page_points_at(self):
+        """The limits say --fetch makes one GET and never follows what the page contains.
+
+        Proven against a local server that counts every request: a page carrying a
+        script src, an image src and a link must produce exactly one request, for the
+        page itself. Python runs no JavaScript either way, but a fetcher that pulled
+        subresources would make the same network contact a browser does, which is the
+        behaviour the sentence promises is absent.
+        """
+        import http.server
+        import threading
+
+        seen = []
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                seen.append(self.path)
+                body = {
+                    "/page.html": b'<html><head><script src="/evil.js"></script></head>'
+                                  b'<body><img src="/pixel.png"><a href="/next.html">x</a></body></html>',
+                    "/evil.js": b"window.x=1",
+                    "/pixel.png": b"\x89PNG",
+                    "/next.html": b"<html>next</html>",
+                }.get(self.path, b"")
+                code = 200 if body else 404
+                self.send_response(code)
+                self.send_header("Content-Type", "text/html")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *a):
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+        port = server.server_address[1]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        original = fetch._check_host
+        fetch._check_host = lambda url: None
+        try:
+            hops, body, _headers = fetch.get("http://127.0.0.1:%d/page.html" % port)
+        finally:
+            fetch._check_host = original
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+
+        self.assertEqual(seen, ["/page.html"], "the fetch asked for something the page only points at")
+        self.assertEqual(len(hops), 1)
+        self.assertEqual(hops[0]["status"], 200)
+        self.assertIn(b"<script src=", body)
+        self.assertNotIn("/evil.js", [h["url"] for h in hops])
+
+    def test_a_fetch_follows_a_redirect_but_still_asks_for_nothing_else(self):
+        import http.server
+        import threading
+
+        seen = []
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                seen.append(self.path)
+                if self.path == "/r":
+                    self.send_response(302)
+                    self.send_header("Location", "/page.html")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                body = b'<html><body><script src="/evil.js"></script>end</body></html>'
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *a):
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+        port = server.server_address[1]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        original = fetch._check_host
+        fetch._check_host = lambda url: None
+        try:
+            hops, _body, _headers = fetch.get("http://127.0.0.1:%d/r" % port)
+        finally:
+            fetch._check_host = original
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+
+        self.assertEqual(seen, ["/r", "/page.html"])
+        self.assertEqual([h["status"] for h in hops], [302, 200])
+
     def test_a_certificate_that_does_not_validate_is_recorded_not_raised(self):
         import ssl as ssl_mod
         import socket as socket_mod

@@ -302,7 +302,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_an = sub.add_parser("analyze", help="analyse a saved page, message or URL")
     p_an.add_argument("target", help="path to a .eml or .html file, or a URL with --fetch")
     p_an.add_argument("--out", help="case directory to create (default: ./case-<utc timestamp>)")
-    p_an.add_argument("--fetch", action="store_true", help="allow exactly one GET for a URL target")
+    p_an.add_argument("--fetch", action="store_true", help="allow one GET per address for a URL target, following at most five redirects")
     p_an.add_argument("--page-url", help="the URL this page was served from, when you know it")
     p_an.add_argument("--json", action="store_true", help="print the whole case as JSON")
     p_an.add_argument("--quiet", action="store_true", help="no console summary")

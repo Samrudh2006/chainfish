@@ -1,10 +1,12 @@
 """One passive GET, recorded as evidence.
 
 This is the only part of ChainFish that touches the network, it is opt-in, and
-it does three things and no more: it asks for the page once, it stores the bytes
-it got, and it records the request and response headers with a timestamp. It
-never submits a form, never sends credentials, never runs the page's JavaScript
-and never follows a link the page contains.
+it does three things and no more: it asks for the address once - and once more
+for each redirect the server answers with, up to five, so a chain is recorded hop
+by hop rather than collapsed - it stores the bytes it got, and it records the
+request and response headers with a timestamp. It never submits a form, never
+sends credentials, never runs the page's JavaScript and never requests anything
+the page's own markup points at.
 """
 
 from __future__ import annotations
@@ -148,12 +150,33 @@ def _cert_facts(parsed: Dict[str, object], der: bytes) -> Dict[str, object]:
     return facts
 
 
-def get(url: str) -> Tuple[List[Dict[str, object]], bytes, Dict[str, str]]:
-    """Fetch a URL once. Returns (hops, body, final_headers).
+class _RedirectAsResponse(urllib.request.HTTPRedirectHandler):
+    """Turn a redirect into the response it is, so the loop below records it.
 
-    Each hop is a dict with url, status, request headers, response headers and
-    the bytes received at that hop, so a redirect chain is preserved rather than
-    collapsed into 'the page I ended up on'.
+    urllib follows redirects by default and hands back only the final response,
+    which collapsed a chain into "the page I ended up on" - the one thing the
+    evidence is supposed to keep. Returning None here makes urllib raise the
+    redirect as an HTTPError instead, and the loop records that hop and asks for
+    the next one itself.
+    """
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_REDIRECTS_ARE_RESPONSES = urllib.request.build_opener(_RedirectAsResponse)
+
+REDIRECT_CODES = {301, 302, 303, 307, 308}
+
+
+def get(url: str) -> Tuple[List[Dict[str, object]], bytes, Dict[str, str]]:
+    """Fetch a URL, once per hop. Returns (hops, body, final_headers).
+
+    One GET is made for the address asked for, and one more for each redirect the
+    server answers with, up to MAX_REDIRECTS. Nothing the page's own markup points
+    at is ever requested. Each hop is a dict with url, status, request headers,
+    response headers and the bytes received at that hop, so a redirect chain is
+    recorded hop by hop rather than collapsed into "the page I ended up on".
     """
     hops: List[Dict[str, object]] = []
     current = url
@@ -166,7 +189,7 @@ def get(url: str) -> Tuple[List[Dict[str, object]], bytes, Dict[str, str]]:
             "Cache-Control": "no-cache",
         })
         try:
-            with urllib.request.urlopen(req, timeout=20) as resp:
+            with _REDIRECTS_ARE_RESPONSES.open(req, timeout=20) as resp:
                 body = resp.read(MAX_BYTES)
                 hops.append({
                     "url": current,
@@ -175,24 +198,23 @@ def get(url: str) -> Tuple[List[Dict[str, object]], bytes, Dict[str, str]]:
                     "response_headers": dict(resp.headers.items()),
                     "bytes": len(body),
                 })
-                if resp.status in {301, 302, 303, 307, 308}:
-                    location = resp.headers.get("Location")
-                    if location:
-                        from urllib.parse import urljoin
-
-                        current = urljoin(current, location)
-                        continue
                 return hops, body, dict(resp.headers.items())
         except urllib.error.HTTPError as exc:
             body = exc.read(MAX_BYTES) if exc.fp else b""
+            headers = dict(exc.headers.items()) if exc.headers else {}
             hops.append({
                 "url": current,
                 "status": exc.code,
                 "request_headers": dict(req.header_items()),
-                "response_headers": dict(exc.headers.items()) if exc.headers else {},
+                "response_headers": headers,
                 "bytes": len(body),
             })
-            return hops, body, dict(exc.headers.items()) if exc.headers else {}
+            if exc.code in REDIRECT_CODES and headers.get("Location"):
+                from urllib.parse import urljoin
+
+                current = urljoin(current, headers["Location"])
+                continue
+            return hops, body, headers
         except (urllib.error.URLError, TimeoutError, socket.timeout) as exc:
             raise Refused("fetch failed: %s" % exc)
     raise Refused("more than %d redirects" % MAX_REDIRECTS)

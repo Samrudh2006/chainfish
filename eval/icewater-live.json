@@ -1,0 +1,215 @@
+{
+  "generated": "2026-12-29T05:53:59Z",
+  "source": "github.com/SupportIntelligence/Icewater rules; pages from eval/corpus-manifest.json",
+  "method": "yara.compile over every .yar/.yara in the checkout, then rules.match on each page; a page is flagged when at least one rule matches",
+  "rule_files": 16432,
+  "rules_compiled": 16431,
+  "compile_seconds": 1.5,
+  "kits_flagged": 1,
+  "kits_n": 29,
+  "samples": [
+    {
+      "kind": "sample",
+      "kit": null,
+      "path": "office365-demo.html",
+      "hits": []
+    },
+    {
+      "kind": "sample",
+      "kit": null,
+      "path": "legit-login-demo.html",
+      "hits": []
+    }
+  ],
+  "missing": [],
+  "rows": [
+    {
+      "kind": "sample",
+      "kit": null,
+      "path": "office365-demo.html",
+      "hits": []
+    },
+    {
+      "kind": "sample",
+      "kit": null,
+      "path": "legit-login-demo.html",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "01022022164009-TOOFINE",
+      "path": "2.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "01182022234529-CN4E",
+      "path": "index.html",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "01252022233244-Office365",
+      "path": "index.html",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "01312022212301-Linkedin",
+      "path": "index.html",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "02012022175019-OneDrive-SharePoint-Diff",
+      "path": "error.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "02032022200234-Owa",
+      "path": "index.php",
+      "hits": [
+        "k3f7_19931cc1c8000b12"
+      ]
+    },
+    {
+      "kind": "kit",
+      "kit": "02052022091857-onedrive",
+      "path": "index2.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "02092022214456-officecom",
+      "path": "pass.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "02172022091958-https",
+      "path": "Login.html",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "03042022090240-allDomainEnglish",
+      "path": "index.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "03182022091237-78569",
+      "path": "index.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "03242022090859-auth.sso.biglobe.ne.jp3",
+      "path": "index.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "03312022091020-OneDrivePage",
+      "path": "index.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "04022022091935-square-working",
+      "path": "lojhjfhg587g85g7hfghifg58g7h5h58g.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "04052022091648-zk.t",
+      "path": "index.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "04072022091423-Einlog",
+      "path": "confir.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "04092021141358-btele",
+      "path": "index.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "04102022090408-mtbnemail",
+      "path": "email.htm",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "04152022175242-IsraelPost",
+      "path": "wp-login.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "04232022144659-MSthOffice",
+      "path": "pass.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "04242022101657-fleek",
+      "path": "index.html",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "04302022090236-PP-EN",
+      "path": "login.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "05122022133435-DHL33",
+      "path": "c5gjogll0idrwpodqjbbfzj3.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "05172022090102-form-request",
+      "path": "banane.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "05192022140221-53rdbank",
+      "path": "index.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "05242022090442-absa2022",
+      "path": "cam.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "06012022115727-OneDrive",
+      "path": "AA1.htm",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "06062022094353-0002983310",
+      "path": "index.php",
+      "hits": []
+    },
+    {
+      "kind": "kit",
+      "kit": "06082022092557-11126897531859220.php",
+      "path": "11126897531859220.php",
+      "hits": []
+    }
+  ]
+}

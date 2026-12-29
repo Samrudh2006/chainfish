@@ -26,7 +26,7 @@ page, and its "What it reads" column says so rather than leaving a reader to fin
 | [phishkit-analyzer](https://github.com/B0bTheSkull/phishkit-analyzer) (B0bTheSkull) | see its `LICENSE` | the page bytes | cloned at HEAD and run here: on `samples/office365-demo.html`, and over the 29 kit pages restored by sha256 from the public release, re-run on 2026-12-29 (`eval/baselines_remeasure.py` -> `eval/baselines-kits-live.json`); the 41 login pages are the 2026-12-24 run in `eval/baselines.json`, because those bytes were fetched once and have changed since | kit corpus: 12 of 29 kits flagged, re-run live on 2026-12-29; 9 of 41 real login pages flagged, 2026-12-24. On the sample page: score 55, severity medium, two risk factors (a Telegram exfil pattern, a password form) | it lists the URL among its IOCs, next to the page's own logo URL, so the answer is there and not separated from ordinary links | no - a report, with no record that can be re-verified after the fact |
 | password-input grep | not a tool, a one-line detector | the page bytes | `eval/run.py`'s own `run_password_grep` over the 29 restored kit pages on 2026-12-29 (`eval/baselines-kits-live.json`), and over the 41 login pages in the 2026-12-24 run (`eval/baselines.json`) | kit corpus: 29 of 29 kits flagged (re-run live on 2026-12-29), 41 of 41 real login pages flagged (2026-12-24) - a detector with no information in it | no | no |
 | [Kit Hunter](https://github.com/SteveD3/kit_hunter) (SteveD3, v2.6.5) | GPL-3.0 | a directory of files, against tag files of phishing markers | cloned at HEAD and run here on `samples/` after one edit: the shipped script points at `/path/to/tag_files/` and raises `FileNotFoundError` until that is set | flagged `office365-demo.html` on two tags (Office 365, and a Telegram exfiltration tag) and printed the three matching lines, one of which is the Telegram bot URL; `legit-login-demo.html` was not flagged | no - it reports the lines that matched a marker, so the collection endpoint `collect.example/send.php` never appears as a target, only a line if a marker happens to sit on it | no - it writes a text log of matches; nothing is hashed or kept |
-| [Icewater YARA rules](https://github.com/SupportIntelligence/Icewater) (SupportIntelligence) | see its `LICENSE` | the page bytes, matched against 16,432 rule files | cloned at HEAD; the first 200 rule files compiled with `yara-python` 4.5.4 and matched against `samples/office365-demo.html` | 0 hits on the sample page from the 200 rules compiled | no | no |
+| [Icewater YARA rules](https://github.com/SupportIntelligence/Icewater) (SupportIntelligence) | see its `LICENSE` | the page bytes, matched against its whole ruleset | cloned at HEAD and run here on 2026-12-29: every one of its 16,432 rule files compiled to 16,431 rules in 1.5s, then matched against the 29 kit pages restored by sha256 and both sample pages (`eval/icewater_remeasure.py` -> `eval/icewater-live.json`) | 1 of 29 kits flagged (rule `k3f7_19931cc1c8000b12` on the OWA kit's `index.php`); 0 hits on either sample page, including the phishing one | no - a rule match names a rule, not the harvest target | no |
 
 ## Not compared, and why
 
@@ -41,9 +41,10 @@ first named, so a reader can check the tool instead of taking the row's word for
 - **Crawlers and feeds** (URL blocklists, kit-hunting crawlers that scan the web for new
   kits): they answer "what is out there", not "what does this page do", so they are a
   different category and are not compared here.
-- **Icewater in full**: only 200 of its 16,432 rule files were compiled and matched here.
-  The row states what was run. Running all of them is a longer measurement than this file
-  has had, and saying "0 hits" without that qualifier would overstate it.
+- **Icewater's full ruleset was run**: the earlier version of this file compiled only its
+  first 200 rule files, on the assumption that all 16,432 would be a longer measurement.
+  They compile in about a second, so the row now states what the whole set does - 1 of 29
+  kits flagged, nothing on either sample page - rather than what a sample of it did.
 
 ## What the README sentence is allowed to say
 
@@ -62,6 +63,8 @@ the page's ordinary links.
       sed -i "s|/path/to/tag_files/|$PWD/kit_hunter/tag_files/|g" kit_hunter/kit_hunter_2.py && \
       pip install rarfile && python3 kit_hunter/kit_hunter_2.py -d samples/   # writes a .log beside it
     git clone --depth 1 https://github.com/btcodes101/PhishingKitAnalysis /tmp/kitrepo
+    git clone --depth 1 https://github.com/SupportIntelligence/Icewater /tmp/icewater
+    python3 eval/icewater_remeasure.py --rules /tmp/icewater --repo /tmp/kitrepo
     PYTHONPATH=/path/to/phishkit-analyzer python3 eval/baselines_remeasure.py --repo /tmp/kitrepo
     git clone https://github.com/B0bTheSkull/phishkit-analyzer && \
       PYTHONPATH=phishkit-analyzer python3 -c \

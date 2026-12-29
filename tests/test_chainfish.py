@@ -1318,13 +1318,13 @@ class FiguresTests(unittest.TestCase):
             shutil.copy(os.path.join(self.REPO, "docs", "COMPARISON.md"),
                         os.path.join(root, "docs", "COMPARISON.md"))
             with open(os.path.join(root, "README.md"), "w", encoding="utf-8") as fh:
-                fh.write(readme.replace("of the four free tools compared",
-                                        "of the five free tools compared"))
+                fh.write(readme.replace("of the five free tools compared",
+                                        "of the six free tools compared"))
             broken = subprocess.run([sys.executable, os.path.join(root, "scripts",
                                                                  "check_readme_numbers.py")],
                                     capture_output=True, text=True)
             self.assertEqual(broken.returncode, 1, broken.stdout + broken.stderr)
-            self.assertIn("covers five free tools", broken.stderr)
+            self.assertIn("covers six free tools", broken.stderr)
         finally:
             shutil.rmtree(root, ignore_errors=True)
 

@@ -21,6 +21,7 @@ of known-bad URLs, not a crawler that finds kits for you, and not a mail gateway
 | chainfish (this repository) | MIT | the page bytes, optionally with the URL it came from | `eval/run.py` and `eval/phreshphish.py`, both in this repository | kit corpus: 10 of 29 detected bare, 20 of 29 with the URL, 9 of 41 real login pages flagged. PhreshPhish: 1 of 40 detected bare, 4 of 40 benign flagged | yes - the form action, whether it is cross-origin, and the method, recorded as a harvest target | yes - hash-chained ledger, sealed manifest, anchor outside the pack, re-verifiable with `chainfish verify` |
 | phishkit-analyzer (B0bTheSkull) | see its `LICENSE` | the page bytes | cloned at HEAD and run in this environment on `samples/office365-demo.html`; corpus numbers from `eval/baselines.json`, measured on the same 70 files on 2026-12-24 | kit corpus: 12 of 29 kits flagged, 9 of 41 real login pages flagged. On the sample page: score 55, severity medium, two risk factors (a Telegram exfil pattern, a password form) | it lists the URL among its IOCs, next to the page's own logo URL, so the answer is there and not separated from ordinary links | no - a report, with no record that can be re-verified after the fact |
 | password-input grep | not a tool, a one-line detector | the page bytes | `eval/run.py`, same 70 files | kit corpus: 29 of 29 kits flagged, 41 of 41 real login pages flagged - a detector with no information in it | no | no |
+| Kit Hunter (SteveD3, v2.6.5) | GPL-3.0 | a directory of files, against tag files of phishing markers | cloned at HEAD and run here on `samples/` after one edit: the shipped script points at `/path/to/tag_files/` and raises `FileNotFoundError` until that is set | flagged `office365-demo.html` on two tags (Office 365, and a Telegram exfiltration tag) and printed the three matching lines, one of which is the Telegram bot URL; `legit-login-demo.html` was not flagged | no - it reports the lines that matched a marker, so the collection endpoint `collect.example/send.php` never appears as a target, only a line if a marker happens to sit on it | no - it writes a text log of matches; nothing is hashed or kept |
 | Icewater YARA rules (SupportIntelligence) | see its `LICENSE` | the page bytes, matched against 16,432 rule files | cloned at HEAD; the first 200 rule files compiled with `yara-python` 4.5.4 and matched against `samples/office365-demo.html` | 0 hits on the sample page from the 200 rules compiled | no | no |
 
 ## Not compared, and why
@@ -52,6 +53,9 @@ the page's ordinary links.
 
     python3 eval/run.py                 # the kit corpus rows, needs /workspace/corpus
     python3 eval/phreshphish.py --shard test-000.parquet --per-label 40   # the open corpus
+    git clone https://github.com/SteveD3/kit_hunter && \
+      sed -i "s|/path/to/tag_files/|$PWD/kit_hunter/tag_files/|g" kit_hunter/kit_hunter_2.py && \
+      pip install rarfile && python3 kit_hunter/kit_hunter_2.py -d samples/   # writes a .log beside it
     git clone https://github.com/B0bTheSkull/phishkit-analyzer && \
       PYTHONPATH=phishkit-analyzer python3 -c \
       "from phishkit.analyzer import analyze_html; print(analyze_html(open('samples/office365-demo.html').read()))"

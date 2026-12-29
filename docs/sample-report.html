@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ChainFish case case-20261224T072011Z</title><meta name="description" content="A full ChainFish case report: the verdict, every finding with its artefact and byte offset, and the custody chain that a second party can verify.">
+<title>ChainFish case case-20261229T200251Z</title><meta name="description" content="A full ChainFish case report: the verdict, every finding with its artefact and byte offset, the three inputs it was run on, and the custody chain a second party can verify.">
 <style>
 :root{--ink:#1b1e22;--muted:#5b6675;--line:#dcdcd8;--bg:#ffffff;--bad:#B3261E;--warn:#9A6A00;--ok:#2F6B4F;--accent:#B3261E}
 *{box-sizing:border-box}
@@ -43,45 +43,48 @@ td{overflow-wrap:anywhere}th{white-space:nowrap}
 .kv div:nth-child(odd){color:var(--muted)}
 h2{font-size:18px;margin:26px 0 8px}
 ul{margin:8px 0 8px 18px;padding:0}
-</style></head><body><div class="wrap" role="main">
+</style></head>
+<body><div class="wrap" role="main">
 
-<header><div><h1>ChainFish case report</h1><div class="small mono">case-20261224T072011Z</div></div>
+<header><div><h1>ChainFish case report</h1><div class="small mono">case-20261229T200251Z</div></div>
 <div><span class="badge weak-signal">WEAK-SIGNAL</span> <strong>32/100</strong></div></header>
 <div class="card"><p style="margin:0 0 12px">One or two weak signals. Not enough on its own to call it a kit.</p>
 <div class="kv">
-<div>Input</div><div>/workspace/corpus/kitx/01182022234529-CN4E/CN4E/cn4/index.html</div>
-<div>Generated</div><div>2026-12-24T07:20:11.831Z</div>
+<div>Input</div><div class="mono">/workspace/corpus/kitx/01182022234529-CN4E/CN4E/cn4/index.html</div>
+<div>Page URL</div><div class="mono">https://account-verify.example/</div>
+<div>Run at</div><div>2026-12-29T20:02:51.776Z</div>
 <div>Artefacts</div><div>1, all hashed at capture</div>
 <div>Analysis</div><div>static, no JavaScript executed, no form submitted</div>
-</div></div>
-<h2>Findings</h2><div class="card">
-<div class="tscroll"><table class="stack"><tr><th>#</th><th>Sev</th><th>Finding</th><th>Why it matters</th><th>Evidence</th></tr>
-<tr><td data-l="#">1</td><td data-l="sev">3</td><td data-l="finding">Password form on a host outside the top 100k sites</td><td data-l="why it matters">login-office365-verify.example is not in the Tranco top 100k, and the page asks for a password</td><td data-l="evidence">art-001 · 5d07d0d93f79… · raw offset 0</td></tr>
-<tr><td data-l="#">2</td><td data-l="sev">1</td><td data-l="finding">Password field on the page</td><td data-l="why it matters">the page asks for a secret</td><td data-l="evidence">art-001 · 5d07d0d93f79… · raw offset 2803</td></tr>
-<tr><td data-l="#">3</td><td data-l="sev">1</td><td data-l="finding">Script redirect after capture</td><td data-l="why it matters">the victim is bounced to a real brand page so nothing looks wrong</td><td data-l="evidence">art-001 · 5d07d0d93f79… · raw offset 6838</td></tr>
-<tr><td data-l="#">4</td><td data-l="sev">1</td><td data-l="finding">Form with no action attribute</td><td data-l="why it matters">the form posts back to whatever page it is served from, which is how single-file kits work</td><td data-l="evidence">art-001 · 5d07d0d93f79… · raw offset 1901</td></tr>
-<tr><td data-l="#">5</td><td data-l="sev">1</td><td data-l="finding">Credential-harvesting form</td><td data-l="why it matters">the page collects a password or a second factor and sends it to https://login-office365-verify.example/ (http-get)</td><td data-l="evidence">art-001 · 5d07d0d93f79… · raw offset 1901</td></tr>
-</table></div>
+<div>Verify</div><div>PASS &middot; 5 checks on this case</div>
 </div>
-<h2>Where the credentials go</h2><div class="card"><div class="tscroll"><table class="stack">
-<tr><th>Form</th><th>Method</th><th>Fields</th><th>Endpoint</th><th>Cross-domain</th><th>Transport</th></tr>
-<tr><td data-l="form">1</td><td data-l="method">get</td><td data-l="fields">ai, pr</td><td data-l="endpoint">https://login-office365-verify.example/</td><td data-l="cross-domain">no</td><td data-l="transport">http-get</td></tr>
+<p class="small" style="margin:12px 0 0">The page URL is a placeholder: the kit corpus records what each kit contained, not the address it was served from, so no real host is implied. The file is the kit page
+<code>01182022234529-CN4E</code> restored by sha256 from the pinned release; without the URL the host rules cannot
+fire, and with a different URL the score would be a different score. Those three lines are what make
+this report reproducible rather than a picture of one.</p></div>
+
+<h2>Findings</h2>
+<div class="card"><div class="tscroll"><table class="stack"><tr><th>#</th><th>Sev</th><th>Finding</th><th>Why it matters</th><th>Evidence</th></tr>
+<tr><td data-l="#">1</td><td data-l="sev">3</td><td data-l="finding">Password form on a host outside the top 100k sites</td><td data-l="why it matters">account-verify.example is not in the Tranco top 100k, and the page asks for a password. Weak on its own - most legitimate small sites are absent from that list too - and measured on the kit corpus it carries 9 of the 21 URL-mode detections at the 40 band, which is what the weight is for (eval/corpus_probe.py)</td><td data-l="evidence">art-001 &middot; 5d07d0d93f79&hellip; &middot; raw offset 0</td></tr><tr><td data-l="#">2</td><td data-l="sev">1</td><td data-l="finding">Password field on the page</td><td data-l="why it matters">the page asks for a secret</td><td data-l="evidence">art-001 &middot; 5d07d0d93f79&hellip; &middot; raw offset 2803</td></tr><tr><td data-l="#">3</td><td data-l="sev">1</td><td data-l="finding">Script redirect after capture</td><td data-l="why it matters">the victim is bounced to a real brand page so nothing looks wrong</td><td data-l="evidence">art-001 &middot; 5d07d0d93f79&hellip; &middot; raw offset 6838</td></tr><tr><td data-l="#">4</td><td data-l="sev">1</td><td data-l="finding">Form with no action attribute</td><td data-l="why it matters">the form posts back to whatever page it is served from, which is how single-file kits work</td><td data-l="evidence">art-001 &middot; 5d07d0d93f79&hellip; &middot; raw offset 1901</td></tr><tr><td data-l="#">5</td><td data-l="sev">1</td><td data-l="finding">Credential-harvesting form</td><td data-l="why it matters">the page collects a password or a second factor and sends it to https://account-verify.example/ (http-get)</td><td data-l="evidence">art-001 &middot; 5d07d0d93f79&hellip; &middot; raw offset 1901</td></tr>
 </table></div></div>
-<h2>Indicators</h2><div class="card"><ul>
-<li><strong>domains</strong>: <span class="mono small">maxcdn.bootstrapcdn.com, kit.fontawesome.com, stackpath.bootstrapcdn.com</span></li>
-<li><strong>obfuscation</strong>: <span class="mono small">base64-decode-in-js</span></li>
-</ul></div>
-<h2>Evidence and custody</h2><div class="card">
+
+<h2>Where the credentials go</h2>
+<div class="card"><div class="tscroll"><table class="stack"><tr><th>Form</th><th>Method</th><th>Fields</th><th>Endpoint</th><th>Cross-domain</th><th>Transport</th></tr>
+<tr><td data-l="form">1</td><td data-l="method">GET</td><td data-l="fields">ai, pr</td><td data-l="endpoint">https://account-verify.example/</td><td data-l="cross-domain">no</td><td data-l="transport">http-get</td></tr>
+</table></div></div>
+
+<h2>Indicators</h2>
+<div class="card"><ul><li><b>domains</b> maxcdn.bootstrapcdn.com, kit.fontawesome.com, stackpath.bootstrapcdn.com</li><li><b>obfuscation</b> base64-decode-in-js</li></ul></div>
+
+<h2>Evidence and custody</h2>
+<div class="card">
 <p class="small">Each artefact is stored byte for byte under <code>objects/&lt;sha256&gt;</code>. The ledger is an append-only hash chain and the manifest was sealed into it when the case closed.</p>
 <div class="tscroll"><table class="stack"><tr><th>Artefact</th><th>SHA-256</th><th>Bytes</th><th>What</th><th>Where from</th><th>Captured (UTC)</th></tr>
-<tr><td data-l="artefact">art-001</td><td data-l="sha-256">5d07d0d93f79c6c304d8331cfe2d5cf6f4fda7f1888de516768465e3b0b660b8</td><td data-l="bytes">7783</td><td data-l="what">input document</td><td data-l="where from">/workspace/corpus/kitx/01182022234529-CN4E/CN4E/cn4/index.html</td><td data-l="captured (utc)">2026-12-24T07:20:11.796Z</td></tr>
+<tr><td data-l="artefact">art-001</td><td data-l="sha-256">5d07d0d93f79c6c304d8331cfe2d5cf6f4fda7f1888de516768465e3b0b660b8</td><td data-l="bytes">7783</td><td data-l="what">input document</td><td data-l="where from">read from disk</td><td data-l="captured (utc)">2026-12-29T20:02:51.664Z</td></tr>
 </table></div>
-<p class="small">Re-check the whole pack with <code>chainfish verify /tmp/sample</code>. It recomputes every hash, walks the chain and re-derives every evidence excerpt above.</p></div>
+<p class="small">Re-check the whole pack with <code>chainfish verify &lt;case&gt;</code>. It recomputes every hash, walks the chain and re-derives every evidence excerpt above.</p></div>
+
 <h2>Limits of this analysis</h2><div class="card"><ul>
-<li>Static analysis only: no JavaScript is executed and no form is submitted, so a kit that assembles itself at run time is judged on the text it shipped.</li>
-<li>Registrable domains are the last two labels; a public-suffix list is not bundled, so co.uk style second levels are shown as &#x27;co.uk&#x27;.</li>
-<li>A kit-marker rule reports that a kit&#x27;s name or a string from it appears in the source. That is a lead, not an attribution to a person or a group.</li>
-<li>Nothing was fetched over the network. If a URL was given, only the bytes on disk were analysed.</li>
+<li>Static analysis only: no JavaScript is executed and no form is submitted, so a kit that assembles itself at run time is judged on the text it shipped.</li><li>Registrable domains are the last two labels; a public-suffix list is not bundled, so co.uk style second levels are shown as &#x27;co.uk&#x27;.</li><li>A kit-marker rule reports that a kit&#x27;s name or a string from it appears in the source. That is a lead, not an attribution to a person or a group.</li><li>Nothing was fetched over the network. If a URL was given, only the bytes on disk were analysed.</li>
 </ul></div>
-<p class="small">Generated by ChainFish 1.0.0 at 2026-12-24T07:20:11.831Z.</p>
+<p class="small">Generated by ChainFish 1.0.0 at 2026-12-29T20:02:51.776Z, from the run recorded in <code>eval/sample-report.json</code>.</p>
 </div></body></html>

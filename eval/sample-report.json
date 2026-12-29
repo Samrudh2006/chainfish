@@ -1,0 +1,95 @@
+{
+  "artefact_sha256": "5d07d0d93f79c6c304d8331cfe2d5cf6f4fda7f1888de516768465e3b0b660b8",
+  "artefacts": [
+    {
+      "captured_at": "2026-12-29T20:02:51.664Z",
+      "id": "art-001",
+      "label": "input document",
+      "method": "read from disk",
+      "sha256": "5d07d0d93f79c6c304d8331cfe2d5cf6f4fda7f1888de516768465e3b0b660b8",
+      "size": 7783
+    }
+  ],
+  "case_id": "case-20261229T200251Z",
+  "findings": [
+    {
+      "artefact": "art-001",
+      "offset": 0,
+      "severity": 3,
+      "title": "Password form on a host outside the top 100k sites",
+      "why": "account-verify.example is not in the Tranco top 100k, and the page asks for a password. Weak on its own - most legitimate small sites are absent from that list too - and measured on the kit corpus it carries 9 of the 21 URL-mode detections at the 40 band, which is what the weight is for (eval/corpus_probe.py)"
+    },
+    {
+      "artefact": "art-001",
+      "offset": 2803,
+      "severity": 1,
+      "title": "Password field on the page",
+      "why": "the page asks for a secret"
+    },
+    {
+      "artefact": "art-001",
+      "offset": 6838,
+      "severity": 1,
+      "title": "Script redirect after capture",
+      "why": "the victim is bounced to a real brand page so nothing looks wrong"
+    },
+    {
+      "artefact": "art-001",
+      "offset": 1901,
+      "severity": 1,
+      "title": "Form with no action attribute",
+      "why": "the form posts back to whatever page it is served from, which is how single-file kits work"
+    },
+    {
+      "artefact": "art-001",
+      "offset": 1901,
+      "severity": 1,
+      "title": "Credential-harvesting form",
+      "why": "the page collects a password or a second factor and sends it to https://account-verify.example/ (http-get)"
+    }
+  ],
+  "generated": "2026-12-29T20:02:51.776Z",
+  "harvest_targets": [
+    {
+      "action": "https://account-verify.example/",
+      "cross_origin": false,
+      "fields": [
+        "ai",
+        "pr"
+      ],
+      "method": "get",
+      "transport": "http-get"
+    }
+  ],
+  "headline": "One or two weak signals. Not enough on its own to call it a kit.",
+  "indicators": {
+    "discord_webhooks": [],
+    "domains": [
+      "maxcdn.bootstrapcdn.com",
+      "kit.fontawesome.com",
+      "stackpath.bootstrapcdn.com"
+    ],
+    "emails": [],
+    "ipv4": [],
+    "mailto": [],
+    "obfuscation": [
+      "base64-decode-in-js"
+    ],
+    "telegram_bot_tokens": []
+  },
+  "input": "/workspace/corpus/kitx/01182022234529-CN4E/CN4E/cn4/index.html",
+  "kit_id": "01182022234529-CN4E",
+  "limits": [
+    "Static analysis only: no JavaScript is executed and no form is submitted, so a kit that assembles itself at run time is judged on the text it shipped.",
+    "Registrable domains are the last two labels; a public-suffix list is not bundled, so co.uk style second levels are shown as 'co.uk'.",
+    "A kit-marker rule reports that a kit's name or a string from it appears in the source. That is a lead, not an attribution to a person or a group.",
+    "Nothing was fetched over the network. If a URL was given, only the bytes on disk were analysed."
+  ],
+  "page_url": "https://account-verify.example/",
+  "page_url_note": "a placeholder: the kit corpus records what each kit contained, not the address it was served from, so no real host is implied",
+  "score": 32,
+  "tool_version": "1.0.0",
+  "verdict": "weak-signal",
+  "verify": "PASS",
+  "verify_checks": 5
+}

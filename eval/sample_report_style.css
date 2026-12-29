@@ -1,0 +1,41 @@
+
+:root{--ink:#1b1e22;--muted:#5b6675;--line:#dcdcd8;--bg:#ffffff;--bad:#B3261E;--warn:#9A6A00;--ok:#2F6B4F;--accent:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#f6f8fb}
+.wrap{max-width:1040px;margin:0 auto;padding:32px 20px 80px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:12px}
+h1{font-size:26px;margin:0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:700;font-size:13px;letter-spacing:.04em}
+.malicious{background:#fee4e2;color:var(--bad)}
+.suspicious{background:#fef0c7;color:var(--warn)}
+.weak-signal,.no-signal{background:#e8f5ee;color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f0f3f8;font-weight:600}
+code{background:#f0f3f8;padding:1px 5px;border-radius:4px;font-size:13px}
+.small{color:var(--muted);font-size:13px}
+.kv{display:grid;grid-template-columns:220px 1fr;gap:6px 16px;font-size:14px}.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}
+.tscroll table{margin:0;min-width:0}
+td{overflow-wrap:anywhere}th{white-space:nowrap}
+/* At phone width the fixed 220px label column plus its value pushed the document 827px past
+   the viewport, so the whole report scrolled sideways and a reader had to drag it. The label
+   goes above its value instead, and the tables tighten rather than force their columns. */
+@media(max-width:640px){
+ .wrap{padding:24px 14px 60px}
+ .kv{grid-template-columns:1fr;gap:2px 0}
+ .kv>div:nth-child(odd){font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-top:10px}
+ th,td{padding:6px 6px;font-size:13px}
+ .tscroll:has(table.stack){overflow-x:visible}
+ .tscroll table.stack{width:100%;min-width:0}
+ table.stack thead{display:none}
+ table.stack tr:first-child:has(th){display:none}
+ table.stack tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}
+ table.stack td{display:block;border:none;padding:2px 0;overflow-wrap:anywhere}
+ table.stack td[data-l]:before{content:attr(data-l);display:block;color:var(--muted);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+ table{table-layout:auto}
+}
+.kv div:nth-child(odd){color:var(--muted)}
+h2{font-size:18px;margin:26px 0 8px}
+ul{margin:8px 0 8px 18px;padding:0}

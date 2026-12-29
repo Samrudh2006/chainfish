@@ -43,8 +43,13 @@ h1{font-size:48px;line-height:1.02;letter-spacing:-.032em;font-weight:700;margin
 .lede{font-size:16px;line-height:1.62;color:var(--soft);max-width:46ch}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .btn{font-family:var(--mono);font-size:13px;font-weight:600;padding:13px 18px;border-radius:2px;
- background:var(--accent);color:#ffffff;letter-spacing:.01em}
+ background:var(--accent);color:#ffffff;letter-spacing:.01em;
+ transition:filter .16s ease,transform .16s ease,border-color .16s ease,color .16s ease}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn:active{filter:brightness(.94);transform:translateY(0)}
 .btn.alt{background:transparent;border:1px solid var(--rule2);color:var(--fg)}
+.btn.alt:hover{filter:none;border-color:var(--accent);color:var(--accent)}
+html[data-theme="dark"] .btn.alt:hover{color:var(--fg);filter:brightness(1.07)}
 .inst{margin-top:16px;border:1px solid var(--rule);background:var(--bg2);display:flex;flex-wrap:wrap;align-items:center;
  justify-content:space-between;gap:12px;padding:11px 12px;border-radius:2px;font-family:var(--mono);font-size:11px;color:var(--soft)}
 .inst span{min-width:0;overflow-wrap:anywhere}

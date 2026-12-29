@@ -179,6 +179,11 @@ python3 eval/run.py && python3 eval/thresholds.py                               
   login pages flagged (`eval/thresholds-refetch.json`), against 36 of 41, 29 of 41, 9 of 41 and 0 of 41 on the
   December corpus at the same four thresholds. The top band is where the two disagree most: the December corpus
   could say no real login page was flagged at 55, and the current sample flags 5 of 36.
+- **The login column was not swapped for the refetch, on purpose.** Replacing it would put a 36-page sample
+  behind a heading that says 41, and it would destroy the only dated comparison this repository has - December
+  against today on the same hosts, which is what shows the top band moving. The kit column is the reproducible
+  claim; the login column is a dated observation with a current sample beside it, and a reader who wants the
+  newer picture reads the refetch line.
 - Anyone re-running the commands above gets the kit numbers exactly and a login sample of about 36 pages whose
   numbers will drift with the web. That is the honest shape of this measurement, and it is why the kit corpus
   carries the reproducibility claim and the login corpus carries a date.

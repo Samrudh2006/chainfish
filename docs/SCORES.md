@@ -10,21 +10,30 @@ one run per page, on 2026-12-29, against the build that carries this pass's chan
 | console.html | 100 | 100 | 100 | 100 | 0 |
 | facts.html | 100 | 100 | 100 | 100 | 0 |
 | sample-report.html | 100 | 100 | 100 | 100 | 0 |
-| terms.html | 100 | 100 | 100 | 100 | 0.06 |
-| privacy.html | 90 | 100 | 100 | 100 | 0.212 |
+| terms.html | 100 | 100 | 100 | 100 | 0 |
+| privacy.html | 100 | 100 | 100 | 100 | 0 |
 
 Largest Contentful Paint 1.2s, Total Blocking Time 60ms, Cumulative Layout Shift 0.
 
-## What is still wrong
+## What was wrong, and what it cost to fix
 
-**privacy.html shifts by 0.212 on load, and it is the only page that does.** Lighthouse names
-`body > div.wrap > p` as the element that moves, with no cause attached, and a layout-shift
-observer in a 390px viewport sees one shift at about 630 ms with three paragraph sources.
+**privacy.html shifted by 0.212 on load and terms.html by 0.06; both are 0 now.** Lighthouse named
+`body > div.wrap > p` as the element that moved, with no cause attached. Measuring it directly in a
+390px viewport: the `h1` is 123 px tall at 250 ms and 82 px at 1.2 s, and the three paragraphs under
+it jump up 41 px with it. 123 px is three lines of headline, 82 px is two.
 
-Measured, not assumed: blocking `system.js` entirely still leaves the shift (0.139 without it,
-0.16 with it), so the deferred script is not the cause. What is left is the text reflowing when
-the browser settles its font, on a page that has no webfont of its own. It is not fixed here,
-and the performance score on that page is the price.
+The cause was the webfont, not the script. `docs/fonts/fonts.css` served Archivo with
+`font-display: swap`, so the page painted in the fallback face, wrapped the headline one line longer,
+and reflowed when Archivo arrived. Blocking `system.js` had already ruled the deferred script out.
+
+`font-display: optional` is the fix: the browser keeps the face it painted with for that view instead
+of swapping mid-read, so nothing moves under the reader. Re-measured on the live build with the same
+instrument: privacy 90 -> 100 with CLS 0.212 -> 0, terms 100 with 0.06 -> 0, the other four unchanged
+at 0.
+
+The cost, stated rather than hidden: on a cold first load over a slow connection the page now stays in
+the fallback face for that view instead of swapping in Archivo partway down. A visitor with the font
+already cached, which is every visit after the first, sees Archivo as before.
 
 ## What these numbers do not claim
 

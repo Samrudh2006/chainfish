@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#15171a" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="fonts/fonts.css">
-<script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
+<script>try{var t=localStorage.getItem("theme"),d=t?t==="dark":(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(d)document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--bg:#f5f5f3;--bg2:#ececea;--panel:#ffffff;--fg:#1b1e22;--soft:rgba(27,30,34,.78);--muted:rgba(27,30,34,.62);--rule:rgba(27,30,34,.12);--rule2:rgba(27,30,34,.24);
@@ -37,7 +37,7 @@ footer{border-top:1px solid var(--rule);margin-top:56px;padding:22px 0 44px;font
 <body>
 <header class="topbar"><div class="wrap hrow sys-wrap">
   <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14c3-6 6-6 9 0s5 6 7 2"/><circle cx="6" cy="9" r="1.4"/></svg>ChainFish</a>
-  <nav><a href="index.html">home</a><a href="https://github.com/Samrudh2006/chainfish">github</a></nav>
+  <nav><a href="index.html">home</a><a href="https://github.com/Samrudh2006/chainfish">github</a></nav><button class="sys-theme" type="button" aria-pressed="false" aria-label="switch to dark theme" title="switch to dark theme"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.4"/><path d="M8 2.6a5.4 5.4 0 0 0 0 10.8z" fill="currentColor" stroke="none"/></svg></button>
 </div></header>
 
 <div class="wrap">
@@ -50,5 +50,37 @@ footer{border-top:1px solid var(--rule);margin-top:56px;padding:22px 0 44px;font
   <p>ChainFish 1.0.0 &middot; MIT &middot; <a href="privacy.html">privacy</a> &middot; <a href="terms.html">terms</a></p>
 </div></footer>
 <script src="system.js" defer></script>
+<script>
+/* the palette is reachable: a stored choice wins, the system preference is the default,
+   and the button keeps aria-pressed and its label in step with what is on screen. */
+(function(){
+  var b=document.querySelector('.sys-theme'); if(!b) return;
+  var root=document.documentElement;
+  function dark(){return root.getAttribute('data-theme')==='dark';}
+  function paint(){
+    var d=dark();
+    b.setAttribute('aria-pressed', d?'true':'false');
+    var label=d?'switch to light theme':'switch to dark theme';
+    b.setAttribute('aria-label', label); b.setAttribute('title', label);
+  }
+  function apply(d){ if(d) root.setAttribute('data-theme','dark'); else root.removeAttribute('data-theme'); paint(); }
+  b.addEventListener('click', function(){
+    var d=!dark();
+    apply(d);
+    try{ localStorage.setItem('theme', d?'dark':'light'); }catch(e){}
+  });
+  if(window.matchMedia){
+    var mq=window.matchMedia('(prefers-color-scheme: dark)');
+    var onChange=function(e){
+      var stored=null; try{ stored=localStorage.getItem('theme'); }catch(err){}
+      if(stored) return;   /* an explicit choice is not overridden by the system */
+      apply(e.matches);
+    };
+    if(mq.addEventListener) mq.addEventListener('change', onChange);
+    else if(mq.addListener) mq.addListener(onChange);
+  }
+  paint();
+})();
+</script>
 </body>
 </html>

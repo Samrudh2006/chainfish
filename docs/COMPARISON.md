@@ -28,6 +28,33 @@ page, and its "What it reads" column says so rather than leaving a reader to fin
 | [Kit Hunter](https://github.com/SteveD3/kit_hunter) (SteveD3, v2.6.5) | GPL-3.0 | a directory of files, against tag files of phishing markers | cloned at HEAD and run here in its native directory mode over the 29 kit pages restored by sha256, on 2026-12-29 (`eval/kit_hunter_remeasure.py` -> `eval/kit-hunter-live.json`), and over both sample pages after setting the `/path/to/tag_files/` placeholder it raises `FileNotFoundError` on | 24 of 29 kits flagged, by 14 of its tag files, in 4.3s. On the sample pages: `office365-demo.html` flagged on two tags, `legit-login-demo.html` not flagged. On real login pages, refetched from the same hosts on 2026-12-29: **23 of 36 flagged** (`eval/legit-live.json`), so 24 of 29 on kits is not a separation - it flags most real login pages too | no - it reports the lines that matched a marker. Across the corpus the only form-action lines it printed are a biglobe search form (twice) and a `paypal.com` login form, so a harvest URL appears only if a marker happens to sit on its line | no - it writes a text log of matches; nothing is hashed or kept |
 | [Icewater YARA rules](https://github.com/SupportIntelligence/Icewater) (SupportIntelligence) | see its `LICENSE` | the page bytes, matched against its whole ruleset | cloned at HEAD and run here on 2026-12-29: every one of its 16,432 rule files compiled to 16,431 rules in 1.5s, then matched against the 29 kit pages restored by sha256, both sample pages, and the 36 refetched login pages (`eval/icewater_remeasure.py` -> `eval/icewater-live.json`) | 1 of 29 kits flagged (rule `k3f7_19931cc1c8000b12` on the OWA kit's `index.php`); 0 hits on either sample page, including the phishing one; **3 of 36 real login pages flagged** (both Amazon pages and cnn.com) | no - a rule match names a rule, not the harvest target | no |
 
+## Detection against false positives, side by side
+
+The table above gives each tool's detection and its false positives in separate cells, which
+makes them easy to read as two unrelated facts. They are one fact. Measured on the same runs,
+bare files, no page URL:
+
+| Tool | Kits flagged | Real login pages flagged |
+|---|---|---|
+| chainfish | 10 of 29 (20 of 29 with a page URL) | 10 of 36 |
+| phishkit-analyzer | 12 of 29 | 14 of 36 |
+| Kit Hunter | 24 of 29 | 23 of 36 |
+| Icewater YARA rules | 1 of 29 | 3 of 36 |
+| password-input grep | 29 of 29 | 36 of 36 |
+
+Read down the second column: phishkit-analyzer flags more real login pages than kits, and
+Icewater does too. A tool in that state has no separation on this corpus - its flag is not
+evidence of a kit - and reading only its detection number would hide that. Kit Hunter is the
+opposite case: it finds 24 of 29 kits and also flags 23 of 36 real login pages, so its
+detection is real and its false-positive rate is nearly as high. This tool's 10 of 36 against
+20 of 29 with a URL is the only row here where the two columns differ by more than a few
+pages, and 10 of 36 is still a quarter of real login pages.
+
+The kit column and the login column are different sets, so the two numbers are not a rate
+comparison; what they show is the shape of each tool's answer. Files:
+`eval/results.json`, `eval/baselines-kits-live.json`, `eval/kit-hunter-live.json`,
+`eval/icewater-live.json`, `eval/legit-live.json`.
+
 ## Not compared, and why
 
 A tool that cannot be run here is not a row in the table, because a row nobody tested is a

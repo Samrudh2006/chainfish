@@ -408,6 +408,12 @@ verify      <span class="g">PASS</span>  5 checks on this case</pre>
     <span class="seg" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span>
     <span class="live"><span class="wide">20 cases, 87 excerpts</span><span class="narrow">20 cases</span></span>
   </div>
+  <figure class="shot"><picture>
+    <source media="(max-width: 700px)" srcset="./img/chain-diagram-phone.svg" width="360" height="300">
+    <img src="./img/chain-diagram.svg" width="640" height="170"
+      alt="Diagram of one case through six stages: capture, hash, analyse, report, seal, verify, with the guarantee each stage adds and the seal stage marked as the one this repository does not own."></picture>
+    <figcaption>The pipeline the six mechanisms describe, end to end. Only the seal is not this repository's:
+      it points at dastavej, which owns the append-only ledger.</figcaption></figure>
   <ol class="mech">
     <li><div><h3>Capture hashing</h3><p>every artefact is named by its own hash, so the bytes are the id.</p></div><div class="proof">objects/&lt;sha256&gt; &middot; manifest.json</div></li>
     <li class="beat"><p>But a hash only proves the bytes are the bytes.</p></li>

@@ -190,8 +190,72 @@ def custody_chart():
     return _svg2(out, W2, H2)
 
 
+def chain_diagram():
+    """The six stages a case goes through, drawn rather than listed.
+
+    This is a diagram of the pipeline, not of a measurement, so it carries no digits: the
+    numbers in this picture would be ordinals, and an ordinal is structure rather than a figure
+    with an owner. The names come from the six mechanisms the section states.
+    """
+    stages = [("CAPTURE", "bytes in"), ("HASH", "sha256 names it"), ("ANALYSE", "findings"),
+              ("REPORT", "offsets kept"), ("SEAL", "dastavej"), ("VERIFY", "anchor")]
+    W2, H2 = 640, 170
+    box_w, gap, top, box_h = 92, 16, 62, 56
+    out = ['<rect x="0" y="0" width="%d" height="%d" fill="%s"/>' % (W2, H2, GROUND),
+           '<text x="24" y="26" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="%s">'
+           'One case, six stages, no step that trusts the one before</text>' % INK,
+           '<text x="24" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="%s">'
+           'the pipeline the mechanisms section describes</text>' % MUTED]
+    for i, (name, sub) in enumerate(stages):
+        x = 24 + i * (box_w + gap)
+        accent = name == "SEAL"
+        out.append('<rect x="%d" y="%d" width="%d" height="%d" rx="4" fill="%s" stroke="%s"/>'
+                   % (x, top, box_w, box_h, "#fdf3f2" if accent else "#ffffff",
+                      ACCENT if accent else RULE))
+        out.append('<text x="%.1f" y="%d" font-family="ui-monospace,monospace" font-size="11" fill="%s" text-anchor="middle" letter-spacing="0.6">%s</text>'
+                   % (x + box_w / 2.0, top + 24, ACCENT if accent else INK, name))
+        out.append('<text x="%.1f" y="%d" font-family="ui-monospace,monospace" font-size="9.5" fill="%s" text-anchor="middle">%s</text>'
+                   % (x + box_w / 2.0, top + 41, MUTED, sub))
+        if i < len(stages) - 1:
+            ax = x + box_w + 3
+            out.append('<path d="M%d %d h%d" stroke="%s" stroke-width="1.2"/>' % (ax, top + box_h / 2, gap - 6, RULE))
+            out.append('<path d="M%d %d l-5 -3 v6 z" fill="%s"/>' % (ax + gap - 6, top + box_h / 2, RULE))
+    return _svg2(out, W2, H2)
+
+
+def chain_diagram_phone():
+    """The same six stages in two rows, because 9.5px text scaled into a 344px column is 5px.
+
+    A wide drawing that merely shrinks on a phone is readable in the DOM and unreadable to a
+    person. This is the same pipeline laid out for the narrow viewport.
+    """
+    stages = [("CAPTURE", "bytes in"), ("HASH", "sha256 names it"), ("ANALYSE", "findings"),
+              ("REPORT", "offsets kept"), ("SEAL", "dastavej"), ("VERIFY", "anchor")]
+    W2, H2 = 360, 300
+    box_w, box_h, gap_x, gap_y, left, top = 100, 62, 12, 34, 12, 62
+    out = ['<rect x="0" y="0" width="%d" height="%d" fill="%s"/>' % (W2, H2, GROUND),
+           '<text x="12" y="24" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="%s">'
+           'One case, six stages</text>' % INK,
+           '<text x="12" y="42" font-family="ui-monospace,monospace" font-size="10.5" fill="%s">'
+           'no step trusts the one before</text>' % MUTED]
+    for i, (name, sub) in enumerate(stages):
+        row, col = divmod(i, 3)
+        x = left + col * (box_w + gap_x)
+        y = top + row * (box_h + gap_y)
+        accent = name == "SEAL"
+        out.append('<rect x="%d" y="%d" width="%d" height="%d" rx="4" fill="%s" stroke="%s"/>'
+                   % (x, y, box_w, box_h, "#fdf3f2" if accent else "#ffffff",
+                      ACCENT if accent else RULE))
+        out.append('<text x="%.1f" y="%d" font-family="ui-monospace,monospace" font-size="11" fill="%s" text-anchor="middle" letter-spacing="0.5">%s</text>'
+                   % (x + box_w / 2.0, y + 26, ACCENT if accent else INK, name))
+        out.append('<text x="%.1f" y="%d" font-family="ui-monospace,monospace" font-size="10" fill="%s" text-anchor="middle">%s</text>'
+                   % (x + box_w / 2.0, y + 44, MUTED, sub))
+    return _svg2(out, W2, H2)
+
+
 CHARTS = {"curve-kit-legit.svg": kit_legit_chart, "curve-phreshphish.svg": phreshphish_chart,
-          "gap-phreshphish.svg": gap_chart, "custody-artefacts.svg": custody_chart}
+          "gap-phreshphish.svg": gap_chart, "custody-artefacts.svg": custody_chart,
+          "chain-diagram.svg": chain_diagram, "chain-diagram-phone.svg": chain_diagram_phone}
 
 
 def main() -> int:

@@ -167,7 +167,7 @@ All numbers below come out of `eval/` over files listed in `eval/corpus-manifest
 | Report edited, caught | **20 of 20** |
 | Pack re-sealed from scratch, chain alone | **2 of 2 pass** (the edge a hash chain cannot cross) |
 | Pack re-sealed from scratch, caught by the anchor | **2 of 2** |
-| Artefacts any baseline preserves for later re-checking | **0** (phishkit-analyzer, password-grep, IOK ruleset, urlscan workflows) |
+| Artefacts any baseline preserves for later re-checking | **0** ([phishkit-analyzer](https://github.com/B0bTheSkull/phishkit-analyzer), password-grep, [IOK ruleset](https://github.com/phish-report/IOK/), [urlscan](https://urlscan.io/) workflows) |
 
 That last row is the reason this tool exists. The other tools give you a verdict and throw the bytes away.
 
@@ -263,7 +263,7 @@ it names, and evidence you can hand to someone else.
 - The anchor proves a pack is the one that was captured only to someone who trusts the anchor file. If the attacker controls the pack and the anchor, nothing in this tool helps; that is why the anchor is a file you keep elsewhere, not a claim inside the case.
 - Absence from the top-100k domain list is not proof of anything on its own.
 - The server facts are what the host presented at the moment of capture, not an identity claim: a certificate that fails validation is recorded as such, and an address can be reassigned afterwards.
-- No rendered DOM and no screenshot. urlscan renders the page in a real browser and captures what the DOM became; that needs a browser engine in the capture path, which breaks the single-file, no-install model this tool is built on. The kit's shipped source is what gets analysed, and the limit is stated here rather than half-built.
+- No rendered DOM and no screenshot. [urlscan](https://urlscan.io/) renders the page in a real browser and captures what the DOM became; that needs a browser engine in the capture path, which breaks the single-file, no-install model this tool is built on. The kit's shipped source is what gets analysed, and the limit is stated here rather than half-built.
 
 ## Commands
 

@@ -1,0 +1,54 @@
+{
+  "generated": "2026-12-29T15:02:21Z",
+  "url": "https://samrudh2006.github.io/chainfish/console.html",
+  "method": "eval/run.py's run_chainfish against the console's own path: paste the source, click Analyse this page, read the verdict line out of the rendered report",
+  "pages": 5,
+  "agree": 5,
+  "rows": [
+    {
+      "kind": "sample",
+      "page": "office365-demo.html",
+      "cli_verdict": "weak-signal",
+      "cli_score": 29,
+      "tab_verdict": "weak-signal",
+      "tab_score": 29,
+      "agree": true
+    },
+    {
+      "kind": "sample",
+      "page": "legit-login-demo.html",
+      "cli_verdict": "no-signal",
+      "cli_score": 8,
+      "tab_verdict": "no-signal",
+      "tab_score": 8,
+      "agree": true
+    },
+    {
+      "kind": "kit",
+      "page": "2.php",
+      "cli_verdict": "suspicious",
+      "cli_score": 41,
+      "tab_verdict": "suspicious",
+      "tab_score": 41,
+      "agree": true
+    },
+    {
+      "kind": "kit",
+      "page": "index.html",
+      "cli_verdict": "weak-signal",
+      "cli_score": 16,
+      "tab_verdict": "weak-signal",
+      "tab_score": 16,
+      "agree": true
+    },
+    {
+      "kind": "kit",
+      "page": "index.html",
+      "cli_verdict": "weak-signal",
+      "cli_score": 24,
+      "tab_verdict": "weak-signal",
+      "tab_score": 24,
+      "agree": true
+    }
+  ]
+}

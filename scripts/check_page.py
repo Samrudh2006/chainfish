@@ -489,7 +489,7 @@ def main(argv: list[str] | None = None) -> int:
         with open(path) as fh:
             numbers_in(json.load(fh), values)
     # the refetch files are committed measurements too: the page states their band counts
-    for name in ("thresholds-refetch.json", "legit-live.json"):
+    for name in ("thresholds-refetch.json", "legit-live.json", "timing.json", "timing-browser.json"):
         refetch = os.path.join(ROOT, "eval", name)
         if os.path.exists(refetch):
             with open(refetch) as fh:

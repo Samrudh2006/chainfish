@@ -155,6 +155,21 @@ Every finding in the report carries `artefact`, `sha256`, `layer` and `offset`. 
 
 All numbers below come out of `eval/` over files listed in `eval/corpus-manifest.json`. Nothing synthetic.
 
+**Reproducing them.** The corpora are not committed - the kit release is 1.2 GB and the login pages are
+somebody else's sites. Both are rebuildable, and the manifest pins every file by sha256 so a rebuild can be
+checked rather than trusted:
+
+```bash
+git clone --depth 1 https://github.com/btcodes101/PhishingKitAnalysis /tmp/kitrepo   # 29 kit pages, restored by sha256
+python3 eval/kits_remeasure.py --restore /tmp/kitrepo                                 # -> /workspace/corpus/kitx
+python3 eval/legit_refetch.py                                                         # 36-41 login pages, fetched once
+python3 eval/run.py && python3 eval/thresholds.py                                     # the tables below
+```
+
+The kit column reproduces byte for byte, because the kit pages are the same bytes. The login column does not:
+those pages were fetched once in December and have changed since, which is why the refetch on 2026-12-29 is
+recorded beside it rather than overwriting it. A fresh run reproduces the method, not the bytes.
+
 ### Chain of custody (`eval/custody.py`)
 
 | Check | Result |

@@ -8,6 +8,9 @@ body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,H
 .tscroll table{margin:0}
 table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 18px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}th{background:#ececea}
 code{background:#ececea;padding:1px 5px;border-radius:4px;font-size:13px}a{color:var(--accent)}.small{color:var(--soft);font-size:13px}
+.fshot{margin:20px 0;border:1px solid #dcd6c8;border-radius:8px;overflow:hidden;background:#fbfbfa}
+.fshot img{display:block;width:100%;height:auto;border-bottom:1px solid #dcd6c8}
+.fshot figcaption{font-size:13px;color:#57575c;line-height:1.5;padding:10px 14px}
 </style>
 </head><body><div class="wrap">
 <h1>Facts page</h1>
@@ -34,6 +37,10 @@ code{background:#ececea;padding:1px 5px;border-radius:4px;font-size:13px}a{color
 <tr><td>Re-seal from scratch, chain alone</td><td>verdict changed, then every ledger hash recomputed</td><td><b>2 of 2 pass</b> - the edge a chain cannot cross</td></tr>
 <tr><td>Re-seal from scratch, anchored</td><td>same pack, checked with <code>verify --anchor</code></td><td><b>2 of 2 caught</b></td></tr>
 </table></div>
+<figure class="fshot"><img src="./img/custody-artefacts.svg" width="640" height="250"
+  alt="Bar chart of artefacts kept per case after the verdict: chainfish 1.0 per case, and phishkit-analyzer, password-grep, the IOK ruleset and urlscan workflows 0, from eval/custody.json.">
+  <figcaption>What each tool keeps of the page it judged, from <code>eval/custody.json</code>. The comparison with the
+    baselines is about evidence handling, not detection quality.</figcaption></figure>
 <p class="small">The anchor is written at capture to a file outside the pack, one line per case, and that file is itself a hash chain. Method: <code>eval/anchor.py</code>, over the pages committed in <code>samples/</code>. What it cannot do: an attacker who controls the anchor file too is out of scope, and the README says so.</p>
 
 <h2>4. Detection numbers</h2>

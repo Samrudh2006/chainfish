@@ -15,7 +15,7 @@
 :root{
  --bg:#f5f5f3; --bg2:#ececea; --panel:#ffffff; --fg:#1b1e22; --soft:rgba(27,30,34,.78);
  --muted:rgba(27,30,34,.62); --rule:rgba(27,30,34,.12); --rule2:rgba(27,30,34,.24);
- --accent:#B3261E; --amber:#9A6A00; --ok:#2F6B4F;
+ --accent:#B3261E; --amber:#8A5E00; --ok:#2F6B4F;
  --display:'Archivo',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
 }
 html{scroll-behavior:smooth}
@@ -62,6 +62,9 @@ h1{font-size:58px;line-height:1.02;letter-spacing:-.032em;font-weight:700;margin
 .why li:before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;background:var(--accent);border-radius:50%}
 .why b{color:var(--fg)}
 .vstats{border-top:1px solid var(--rule2)}
+.shot{margin:26px 0 0;border:1px solid var(--rule);border-radius:3px;background:var(--bg2);overflow:hidden}
+.shot img{display:block;width:100%;height:auto;border-bottom:1px solid var(--rule)}
+.shot figcaption{font-size:12.5px;color:var(--muted);line-height:1.5;padding:12px 16px 14px}
 .vstats>div{display:flex;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px solid var(--rule)}
 .vstats b{font-family:var(--mono);font-size:19px;font-weight:600;min-width:74px}
 .vstats span{font-size:12.5px;color:var(--muted);line-height:1.4}
@@ -316,6 +319,12 @@ html.mo-done .mo{opacity:1 !important;transform:none !important;transition:none 
       - choose a saved file or paste its source - or run the two samples that ship with it. No install, no account,
       no key; the page never leaves your browser, and the hash it prints is the hash of the bytes it read. The case
       it writes comes back as a zip, so the evidence goes with the verdict.</p>
+    <div class="vstats">
+      <div><b>20/20</b><span>cases verify end to end</span></div>
+      <div><b>87/87</b><span>excerpts re-derived from bytes</span></div>
+      <div><b>0/300</b><span>ham messages flagged</span></div>
+      <div><b>+34</b><span>points of kit recall from a page URL (34.5% to 69.0%)</span></div>
+    </div>
   </div>
   <div class="col">
     <div class="panel rcard">
@@ -359,12 +368,6 @@ verify      <span class="g">PASS</span>  5 checks on this case</pre>
           stored bytes and carries its artefact, hash and offset.</li>
       </ul>
     </div>
-    <div class="vstats">
-      <div><b>20/20</b><span>cases verify end to end</span></div>
-      <div><b>87/87</b><span>excerpts re-derived from bytes</span></div>
-      <div><b>0/300</b><span>ham messages flagged</span></div>
-      <div><b>+34</b><span>points of kit recall from a page URL (34.5% to 69.0%)</span></div>
-    </div>
   </div>
 </div></section>
 <section id="tool"><div class="wrap">
@@ -373,6 +376,11 @@ verify      <span class="g">PASS</span>  5 checks on this case</pre>
     <p class="note">Every finding in the report carries <span class="mono">artefact</span>,
       <span class="mono">sha256</span>, <span class="mono">layer</span> and <span class="mono">offset</span>, which is
       what makes the re-derivation possible at all.</p></div></div>
+  <figure class="shot"><img src="./img/case-report.png" width="1180" height="760" loading="lazy"
+    alt="The report a case writes: verdict, score, each finding with its artefact, hash and byte offset, and the chain of custody beside it.">
+    <figcaption>What the case report looks like: every finding carries its artefact, hash and byte offset, and the
+      custody chain sits beside it. Captured from <a href="./sample-report.html">the sample report</a> this
+      repository ships, not drawn for the page.</figcaption></figure>
   <div class="weak"><h3>What this page does not do</h3><ul><li>The console analyses what you give it: your own saved page or pasted source, or the two samples that ship with the repo. It does not fetch a live kit, so a page you cannot save is a page it cannot read.</li><li>It does not attribute a kit to a campaign or an actor. It extracts infrastructure and preserves the evidence.</li></ul></div>
 </div></section>
 <section id="mechanisms"><div class="wrap">

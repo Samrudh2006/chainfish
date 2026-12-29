@@ -442,7 +442,10 @@ def analyse_document(case: Case, art: Dict[str, object], text: str,
             title="Password form on a host outside the top 100k sites",
             kind="technique",
             severity=3,
-            why="%s is not in the Tranco top 100k, and the page asks for a password" % (reg or host),
+            why=("%s is not in the Tranco top 100k, and the page asks for a password. Weak on its "
+                 "own - most legitimate small sites are absent from that list too - and measured on "
+                 "the kit corpus it carries 9 of the 21 URL-mode detections at the 40 band, which is "
+                 "what the weight is for (eval/corpus_probe.py)" % (reg or host)),
             source="https://tranco-list.eu/",
             evidence=[_evidence(art, "raw", 0, text)],
         ))

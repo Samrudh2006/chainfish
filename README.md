@@ -113,7 +113,9 @@ Findings
   [4] Form sends credentials to a different domain         art-001 @255
       the page is served from login-office365.example but posts the password to collect.example
   [3] Password form on a host outside the top 100k sites   art-001 @0
-      login-office365.example is not in the Tranco top 100k, and the page asks for a password
+      login-office365.example is not in the Tranco top 100k, and the page asks for a password. Weak on its own - most
+      legitimate small sites are absent from that list too - and measured on the kit corpus it carries 9 of the 21
+      URL-mode detections at the 40 band, which is what the weight is for (eval/corpus_probe.py)
   [2] Form posts to a PHP endpoint                         art-001 @255
       captured fields are sent to a server-side script, the usual kit collector
   [1] Password field on the page                           art-001 @397

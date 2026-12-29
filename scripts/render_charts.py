@@ -169,8 +169,13 @@ def custody_chart():
     baseline = data["baseline_artefacts_preserved"]
     rows = [("chainfish", data["artefacts_per_case_mean"])]
     rows += [(name, float(value)) for name, value in baseline.items()]
-    W2, H2, L, R = 640, 250, 190, 90
+    # the height is derived from the row count: with a fixed 250 the fifth row was drawn at
+    # y=238 with height 28 and its label at y=257, both outside the viewBox, so the chart
+    # clipped its own last two rows on the served page
+    L, R = 190, 90
     bar_h, gap = 28, 14
+    W2 = 640
+    H2 = 70 + len(rows) * (bar_h + gap) - gap + 16
     top = max(value for _, value in rows) or 1.0
     out = ['<rect x="0" y="0" width="%d" height="%d" fill="%s"/>' % (W2, H2, GROUND),
            '<text x="24" y="26" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="%s">'
@@ -200,16 +205,19 @@ def chain_diagram():
     stages = [("CAPTURE", "bytes in"), ("HASH", "sha256 names it"), ("ANALYSE", "findings"),
               ("REPORT", "offsets kept"), ("SEAL", "dastavej"), ("VERIFY", "anchor")]
     W2, H2 = 640, 170
-    box_w, gap, top, box_h = 92, 16, 62, 56
+    # the box width follows the canvas: six boxes at a fixed 92 with 16px gaps ran to x=656
+    # and the sixth stage was clipped on the right, which no image check could see
+    margin, gap, top, box_h = 24, 16, 62, 56
+    box_w = (W2 - 2 * margin - gap * (len(stages) - 1)) / float(len(stages))
     out = ['<rect x="0" y="0" width="%d" height="%d" fill="%s"/>' % (W2, H2, GROUND),
            '<text x="24" y="26" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="%s">'
            'One case, six stages, no step that trusts the one before</text>' % INK,
            '<text x="24" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="%s">'
            'the pipeline the mechanisms section describes</text>' % MUTED]
     for i, (name, sub) in enumerate(stages):
-        x = 24 + i * (box_w + gap)
+        x = margin + i * (box_w + gap)
         accent = name == "SEAL"
-        out.append('<rect x="%d" y="%d" width="%d" height="%d" rx="4" fill="%s" stroke="%s"/>'
+        out.append('<rect x="%.1f" y="%d" width="%.1f" height="%d" rx="4" fill="%s" stroke="%s"/>'
                    % (x, top, box_w, box_h, "#fdf3f2" if accent else "#ffffff",
                       ACCENT if accent else RULE))
         out.append('<text x="%.1f" y="%d" font-family="ui-monospace,monospace" font-size="11" fill="%s" text-anchor="middle" letter-spacing="0.6">%s</text>'

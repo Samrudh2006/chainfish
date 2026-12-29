@@ -2,32 +2,32 @@
   <rect x="0" y="0" width="640" height="170" fill="#fbfbfa"/>
   <text x="24" y="26" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#1b1e22">One case, six stages, no step that trusts the one before</text>
   <text x="24" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="#57575c">the pipeline the mechanisms section describes</text>
-  <rect x="24" y="62" width="92" height="56" rx="4" fill="#ffffff" stroke="#dcd6c8"/>
-  <text x="70.0" y="86" font-family="ui-monospace,monospace" font-size="11" fill="#1b1e22" text-anchor="middle" letter-spacing="0.6">CAPTURE</text>
-  <text x="70.0" y="103" font-family="ui-monospace,monospace" font-size="9.5" fill="#57575c" text-anchor="middle">bytes in</text>
-  <path d="M119 90 h10" stroke="#dcd6c8" stroke-width="1.2"/>
-  <path d="M129 90 l-5 -3 v6 z" fill="#dcd6c8"/>
-  <rect x="132" y="62" width="92" height="56" rx="4" fill="#ffffff" stroke="#dcd6c8"/>
-  <text x="178.0" y="86" font-family="ui-monospace,monospace" font-size="11" fill="#1b1e22" text-anchor="middle" letter-spacing="0.6">HASH</text>
-  <text x="178.0" y="103" font-family="ui-monospace,monospace" font-size="9.5" fill="#57575c" text-anchor="middle">sha256 names it</text>
-  <path d="M227 90 h10" stroke="#dcd6c8" stroke-width="1.2"/>
-  <path d="M237 90 l-5 -3 v6 z" fill="#dcd6c8"/>
-  <rect x="240" y="62" width="92" height="56" rx="4" fill="#ffffff" stroke="#dcd6c8"/>
-  <text x="286.0" y="86" font-family="ui-monospace,monospace" font-size="11" fill="#1b1e22" text-anchor="middle" letter-spacing="0.6">ANALYSE</text>
-  <text x="286.0" y="103" font-family="ui-monospace,monospace" font-size="9.5" fill="#57575c" text-anchor="middle">findings</text>
-  <path d="M335 90 h10" stroke="#dcd6c8" stroke-width="1.2"/>
-  <path d="M345 90 l-5 -3 v6 z" fill="#dcd6c8"/>
-  <rect x="348" y="62" width="92" height="56" rx="4" fill="#ffffff" stroke="#dcd6c8"/>
-  <text x="394.0" y="86" font-family="ui-monospace,monospace" font-size="11" fill="#1b1e22" text-anchor="middle" letter-spacing="0.6">REPORT</text>
-  <text x="394.0" y="103" font-family="ui-monospace,monospace" font-size="9.5" fill="#57575c" text-anchor="middle">offsets kept</text>
-  <path d="M443 90 h10" stroke="#dcd6c8" stroke-width="1.2"/>
-  <path d="M453 90 l-5 -3 v6 z" fill="#dcd6c8"/>
-  <rect x="456" y="62" width="92" height="56" rx="4" fill="#fdf3f2" stroke="#B3261E"/>
-  <text x="502.0" y="86" font-family="ui-monospace,monospace" font-size="11" fill="#B3261E" text-anchor="middle" letter-spacing="0.6">SEAL</text>
-  <text x="502.0" y="103" font-family="ui-monospace,monospace" font-size="9.5" fill="#57575c" text-anchor="middle">dastavej</text>
-  <path d="M551 90 h10" stroke="#dcd6c8" stroke-width="1.2"/>
-  <path d="M561 90 l-5 -3 v6 z" fill="#dcd6c8"/>
-  <rect x="564" y="62" width="92" height="56" rx="4" fill="#ffffff" stroke="#dcd6c8"/>
-  <text x="610.0" y="86" font-family="ui-monospace,monospace" font-size="11" fill="#1b1e22" text-anchor="middle" letter-spacing="0.6">VERIFY</text>
-  <text x="610.0" y="103" font-family="ui-monospace,monospace" font-size="9.5" fill="#57575c" text-anchor="middle">anchor</text>
+  <rect x="24.0" y="62" width="85.3" height="56" rx="4" fill="#ffffff" stroke="#dcd6c8"/>
+  <text x="66.7" y="86" font-family="ui-monospace,monospace" font-size="11" fill="#1b1e22" text-anchor="middle" letter-spacing="0.6">CAPTURE</text>
+  <text x="66.7" y="103" font-family="ui-monospace,monospace" font-size="9.5" fill="#57575c" text-anchor="middle">bytes in</text>
+  <path d="M112 90 h10" stroke="#dcd6c8" stroke-width="1.2"/>
+  <path d="M122 90 l-5 -3 v6 z" fill="#dcd6c8"/>
+  <rect x="125.3" y="62" width="85.3" height="56" rx="4" fill="#ffffff" stroke="#dcd6c8"/>
+  <text x="168.0" y="86" font-family="ui-monospace,monospace" font-size="11" fill="#1b1e22" text-anchor="middle" letter-spacing="0.6">HASH</text>
+  <text x="168.0" y="103" font-family="ui-monospace,monospace" font-size="9.5" fill="#57575c" text-anchor="middle">sha256 names it</text>
+  <path d="M213 90 h10" stroke="#dcd6c8" stroke-width="1.2"/>
+  <path d="M223 90 l-5 -3 v6 z" fill="#dcd6c8"/>
+  <rect x="226.7" y="62" width="85.3" height="56" rx="4" fill="#ffffff" stroke="#dcd6c8"/>
+  <text x="269.3" y="86" font-family="ui-monospace,monospace" font-size="11" fill="#1b1e22" text-anchor="middle" letter-spacing="0.6">ANALYSE</text>
+  <text x="269.3" y="103" font-family="ui-monospace,monospace" font-size="9.5" fill="#57575c" text-anchor="middle">findings</text>
+  <path d="M315 90 h10" stroke="#dcd6c8" stroke-width="1.2"/>
+  <path d="M325 90 l-5 -3 v6 z" fill="#dcd6c8"/>
+  <rect x="328.0" y="62" width="85.3" height="56" rx="4" fill="#ffffff" stroke="#dcd6c8"/>
+  <text x="370.7" y="86" font-family="ui-monospace,monospace" font-size="11" fill="#1b1e22" text-anchor="middle" letter-spacing="0.6">REPORT</text>
+  <text x="370.7" y="103" font-family="ui-monospace,monospace" font-size="9.5" fill="#57575c" text-anchor="middle">offsets kept</text>
+  <path d="M416 90 h10" stroke="#dcd6c8" stroke-width="1.2"/>
+  <path d="M426 90 l-5 -3 v6 z" fill="#dcd6c8"/>
+  <rect x="429.3" y="62" width="85.3" height="56" rx="4" fill="#fdf3f2" stroke="#B3261E"/>
+  <text x="472.0" y="86" font-family="ui-monospace,monospace" font-size="11" fill="#B3261E" text-anchor="middle" letter-spacing="0.6">SEAL</text>
+  <text x="472.0" y="103" font-family="ui-monospace,monospace" font-size="9.5" fill="#57575c" text-anchor="middle">dastavej</text>
+  <path d="M517 90 h10" stroke="#dcd6c8" stroke-width="1.2"/>
+  <path d="M527 90 l-5 -3 v6 z" fill="#dcd6c8"/>
+  <rect x="530.7" y="62" width="85.3" height="56" rx="4" fill="#ffffff" stroke="#dcd6c8"/>
+  <text x="573.3" y="86" font-family="ui-monospace,monospace" font-size="11" fill="#1b1e22" text-anchor="middle" letter-spacing="0.6">VERIFY</text>
+  <text x="573.3" y="103" font-family="ui-monospace,monospace" font-size="9.5" fill="#57575c" text-anchor="middle">anchor</text>
 </svg>

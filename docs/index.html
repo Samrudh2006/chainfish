@@ -449,15 +449,17 @@ verify      <span class="g">PASS</span>  5 checks on this case</pre>
     <figure><img src="./img/curve-kit-legit.svg" width="640" height="320"
       alt="Line chart: at each score threshold from 15 to 55, the percentage of 29 kit pages flagged (accent line) and of 41 real login pages flagged (dashed line), drawn from eval/thresholds.json.">
       <figcaption>The kit and login corpora across every band the score can sit in. Read the two lines
-        together: they never separate cleanly, which is why the page states a scope rather than a win.
-        The dashed line is the 2026-12-24 corpus; on login pages refetched on 2026-12-29 it does not reach
-        zero at the top band - 5 of 36 are still flagged there, against 0 of 41
-        (<span class="mono">eval/thresholds-refetch.json</span>).</figcaption></figure>
+        together: they never separate cleanly, which is why the page states a scope rather than a win.</figcaption></figure>
     <figure><img src="./img/curve-phreshphish.svg" width="640" height="320"
       alt="Line chart: on the PhreshPhish sample, at each band from 15 to 70, the percentage of 40 phishing pages caught (accent line) and 40 benign pages flagged (dashed line), drawn from eval/phreshphish.json.">
       <figcaption>The openly licensed corpus, same question. At every point where it catches anything it
         flags more benign pages than phishing ones; that is the honest limit, drawn rather than asserted.</figcaption></figure>
   </div>
+  <p class="note">The dashed line in the first chart is the 2026-12-24 corpus. On login pages refetched on
+    2026-12-29 the same thresholds flag 34 of 36, 27 of 36, 10 of 36 and 5 of 36 - so at the top band, where
+    the corpus had 0 of 41, newer pages still put 5 of 36 over the line
+    (<span class="mono">eval/thresholds-refetch.json</span>). The kit column reproduces exactly on the
+    restored kit pages, which are the same bytes.</p>
   <p class="note">One row per sample, with the exact SHA-256 that was analysed, is in
     <span class="mono">eval/labelled.csv</span> and <span class="mono">eval/labelled-eml.csv</span>.
     <span class="mono">docs/BENCHMARK.md</span> says where the labels come from and what the table cannot tell you.</p>

@@ -488,6 +488,12 @@ def main(argv: list[str] | None = None) -> int:
     for path in (RESULTS, CUSTODY, PER_CORPUS, DEMO, ANCHOR):
         with open(path) as fh:
             numbers_in(json.load(fh), values)
+    # the refetch files are committed measurements too: the page states their band counts
+    for name in ("thresholds-refetch.json", "legit-live.json"):
+        refetch = os.path.join(ROOT, "eval", name)
+        if os.path.exists(refetch):
+            with open(refetch) as fh:
+                numbers_in(json.load(fh), values)
     accounted = set()
     for value in values:
         accounted |= rendered(value)

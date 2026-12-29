@@ -13,8 +13,8 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
- --bg:#f5f5f3; --bg2:#ececea; --panel:#ffffff; --fg:#1b1e22; --soft:rgba(27,30,34,.78);
- --muted:rgba(27,30,34,.62); --rule:rgba(27,30,34,.12); --rule2:rgba(27,30,34,.24);
+ --bg:#f5f5f3; --bg2:#ececea; --panel:#ffffff; --paper:#fbfbfa; --fg:#1b1e22; --soft:rgba(27,30,34,.78);
+ --muted:rgba(27,30,34,.72); --rule:rgba(27,30,34,.12); --rule2:rgba(27,30,34,.24);
  --accent:#B3261E; --amber:#8A5E00; --ok:#2F6B4F;
  --display:'Archivo',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
 }
@@ -82,7 +82,7 @@ h1{font-size:48px;line-height:1.02;letter-spacing:-.032em;font-weight:700;margin
  font-family:var(--mono);font-size:11px;color:var(--muted)}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.5}
 pre{font-family:var(--mono);font-size:11px;line-height:1.75;padding:16px 16px 18px;white-space:pre;overflow-x:auto;
- background:#fbfbfa;color:var(--fg);border:1px solid var(--rule)}
+ background:var(--paper);color:var(--fg);border:1px solid var(--rule)}
 pre .c{color:var(--amber)}pre .r{color:var(--accent)}pre .g{color:var(--ok)}pre .d{color:var(--muted)}
 .stamp{position:absolute;top:-11px;right:16px;transform:rotate(-2.5deg);background:var(--accent);color:#ffffff;
  font-family:var(--mono);font-size:11px;letter-spacing:.16em;padding:6px 10px;border:1px solid #140806}
@@ -228,11 +228,13 @@ footer{padding:36px 0 44px;font-family:var(--mono);font-size:11px;color:var(--mu
 .syssearch li a b{display:block;font-size:14px;font-weight:600}
 .syssearch li a span{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:3px}
 .syssearch .hint{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;margin:10px 0 0}
-html[data-theme="dark"]{--bg:#15171a;--bg2:#1c1f23;--panel:#22262b;--fg:#ececeb;
+html[data-theme="dark"]{--bg:#15171a;--bg2:#1c1f23;--panel:#22262b;--paper:#101215;--fg:#ececeb;
   --soft:rgba(236,236,235,.82);--muted:rgba(236,236,235,.66);--rule:rgba(236,236,235,.14);--rule2:rgba(236,236,235,.28);
   --accent:#E4574B;--amber:#D9A441;--ok:#6FBF97}
 html[data-theme="dark"] .hero:before{background:repeating-linear-gradient(135deg,transparent 0 22px,rgba(234,242,238,.04) 22px 23px)}
 html[data-theme="dark"] .ghost:hover{border-color:var(--accent)}
+/* white on the light-mode accent is 3.6:1; the same red, darkened, is 5.9:1 */
+html[data-theme="dark"] .btn,html[data-theme="dark"] .stamp{background:#B23A30}
 @media (max-width:720px){.sys-theme,.searchbtn{width:30px;height:30px;margin-left:10px}.syssearch{padding-top:9vh}}
 
 /* --- chainfish's own layout language: a custody ledger on a spine --- */

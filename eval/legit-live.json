@@ -1,0 +1,248 @@
+{
+  "generated": "2026-12-29T06:01:00Z",
+  "source": "the 41 hosts in eval/corpus-manifest.json, refetched live; the bytes are not the 2026-12-24 corpus bytes, which cannot be restored",
+  "method": "GET https://<host>{/login,/signin,/account/login,/} in that order, keep the first page whose bytes contain a password input",
+  "hosts": 41,
+  "fetched": 36,
+  "skipped": 5,
+  "pages": [
+    {
+      "host": "amazon.co.jp",
+      "url": "https://www.amazon.co.jp/ax/claim?arb=b3911ef7-9901-429c-93eb-3675e2fdcccd",
+      "sha256": "5e4cc5a057915deb84e6a42b48aeb84e04175230d808fcc9b997f7e133b590a6",
+      "bytes": 245726
+    },
+    {
+      "host": "amazon.fr",
+      "url": "https://www.amazon.fr/ax/claim?arb=17ab94d4-a6da-4812-80a7-bbe4c0228d47",
+      "sha256": "8a48caed63410c2fbb75135331b24b3b6f4461515cc59735b2354e48d9c154a3",
+      "bytes": 235463
+    },
+    {
+      "host": "applovin.com",
+      "url": "https://applovin.com/en/login",
+      "sha256": "73bc31ba959ecf0a8652f7f05b77b39d5c98a0183089ef1c5b0a482e6106198a",
+      "bytes": 210922
+    },
+    {
+      "host": "arxiv.org",
+      "url": "https://arxiv.org/login",
+      "sha256": "78342c678ab848c1f88d668d80e107414592a92877866c68867849ff29320d38",
+      "bytes": 9756
+    },
+    {
+      "host": "branch.io",
+      "url": "https://www.branch.io/wp-login.php",
+      "sha256": "074a67e534ef6403042da962681b19aa463b51fe6b1072142957406da8677813",
+      "bytes": 32587
+    },
+    {
+      "host": "cbsnews.com",
+      "url": "https://www.cbsnews.com/login",
+      "sha256": "21479bc838b547166477a01849564516ab919567f399ff2103229225fc2fa468",
+      "bytes": 223160
+    },
+    {
+      "host": "cnn.com",
+      "url": "https://www.cnn.com/account/log-in",
+      "sha256": "758602c7d956b854abfa55c6a9cb4e2f2ef4d1d7288e82f55de378297f4df7b1",
+      "bytes": 3015168
+    },
+    {
+      "host": "creativecommons.org",
+      "url": "https://creativecommons.org/wp-login.php",
+      "sha256": "b145abd2ba45aca84c408e058b5a64bd9bdffd771dfac4c8db9318c924977889",
+      "bytes": 7132
+    },
+    {
+      "host": "ddnss.de",
+      "url": "https://ddnss.de/login",
+      "sha256": "81fed48b7b9234eeb298ad75922d5d8e0f731684f6c9869cbfaac818bdc9efbb",
+      "bytes": 25958
+    },
+    {
+      "host": "deepl.com",
+      "url": "https://www.deepl.com/en/login",
+      "sha256": "12e20215c48ac298a726893fc18bd4438da3f5a810537680c2c333113a8cc62a",
+      "bytes": 82525
+    },
+    {
+      "host": "dyndns.org",
+      "url": "https://account.dyn.com/",
+      "sha256": "58816aa270b512569d1b935a47c9b69ccb89339e32389dd57bf46708eae63219",
+      "bytes": 36180
+    },
+    {
+      "host": "facebook.com",
+      "url": "https://www.facebook.com/login",
+      "sha256": "6141938b1d0ee0fb0c6c8196655efa25869de116d7c99874a0fd2848e8ae9953",
+      "bytes": 392739
+    },
+    {
+      "host": "fb.com",
+      "url": "https://www.facebook.com/login",
+      "sha256": "2d6839c561b6d7139f1b97ebc653f4cbcf9ba40c9b3d14c84c7ea6fd25aa83eb",
+      "bytes": 392705
+    },
+    {
+      "host": "fbcdn.net",
+      "url": "https://www.facebook.com/",
+      "sha256": "341358ea953b418ea98e062729a496ebdb77fd552c5c4baedd16a8dca4aeef92",
+      "bytes": 497217
+    },
+    {
+      "host": "github.com",
+      "url": "https://github.com/login",
+      "sha256": "f00c070ef830a65a02a660253341a1f206dbfd3e2d196d5db0309e9062086a7c",
+      "bytes": 59946
+    },
+    {
+      "host": "grammarly.com",
+      "url": "https://www.grammarly.com/signin",
+      "sha256": "3073350e9b0d51de486908704a42b2ff6a788008dac889ca1942e8d33e6dd157",
+      "bytes": 566602
+    },
+    {
+      "host": "harvard.edu",
+      "url": "https://www.harvard.edu/wp-login.php",
+      "sha256": "be299eeb06e281b50b32cb742af3e57e87aba9e87ef8cfe98a7b472b7c2eba00",
+      "bytes": 7786
+    },
+    {
+      "host": "independent.co.uk",
+      "url": "https://www.independent.co.uk/login",
+      "sha256": "173551797db1590f9906b88a0ab8f274b6a8c4ce565ee229319785b5c93160d9",
+      "bytes": 130096
+    },
+    {
+      "host": "instagram.com",
+      "url": "https://www.instagram.com/accounts/login/?next=https%3A%2F%2Fwww.instagram.com%2Flogin&is_from_rle",
+      "sha256": "a6396ee3141e2bbeabd629a677899b2f1df0adb98729a8c8fe91f44ef700e447",
+      "bytes": 435579
+    },
+    {
+      "host": "issuu.com",
+      "url": "https://issuu.com/signin",
+      "sha256": "addc5e03f1dff011b5964e9ef2ce544051700e9527efb6104ef7ff2b04ef95a1",
+      "bytes": 42829
+    },
+    {
+      "host": "mediafire.com",
+      "url": "https://www.mediafire.com/login/",
+      "sha256": "6b74b25e8b7539eb0575e9484af89d7fc5abcd3fe5f31e0d8bcf48cfd91018bb",
+      "bytes": 87095
+    },
+    {
+      "host": "name.com",
+      "url": "https://www.name.com/account/login",
+      "sha256": "5e0d2a527d9a457a2ae049952ad16bbf35d4373539ba327cb7080cef6c440fb5",
+      "bytes": 109263
+    },
+    {
+      "host": "ok.ru",
+      "url": "https://ok.ru/login",
+      "sha256": "7079c4747cf8c4593f3807197e26cf287d3e9c800fcc00b090d442a9910a83d5",
+      "bytes": 326699
+    },
+    {
+      "host": "openstreetmap.org",
+      "url": "https://www.openstreetmap.org/login?cookie_test=true",
+      "sha256": "6f083296988b51215e4c2597403c353f981eddb29368d64b7e58204084cfcc05",
+      "bytes": 20250
+    },
+    {
+      "host": "r2zb9by05ne1mdf3-a.com",
+      "url": "https://r2zb9by05ne1mdf3-a.com/login",
+      "sha256": "36da616d6e7470f3042cc938fe36da906bd58fdd19b86d07ce2214875b9e9747",
+      "bytes": 755
+    },
+    {
+      "host": "rubiconproject.com",
+      "url": "https://www.magnite.com/wp-login.php",
+      "sha256": "ca5f5674d66b98dfe27e9b2aa9bb715eaf6267c4a2f7cfb39c401656b68ffe43",
+      "bytes": 12106
+    },
+    {
+      "host": "selectel.ru",
+      "url": "https://selectel.ru/",
+      "sha256": "c25024e63c5f37ebbd25d286acbd1c95fde83ac0d1bffd8bae6e50e92e64bae9",
+      "bytes": 724884
+    },
+    {
+      "host": "steamcommunity.com",
+      "url": "https://steamcommunity.com/login",
+      "sha256": "b575ab21adcfda6356aaaf62a0591b682af90899ba36b029fbc7c045ff7d8d35",
+      "bytes": 79463
+    },
+    {
+      "host": "steampowered.com",
+      "url": "https://store.steampowered.com/login",
+      "sha256": "333ff0daae1ca1f829f6dc9e7bcc50a8fac16ad047e342296312c7bb066f2cd8",
+      "bytes": 97186
+    },
+    {
+      "host": "stripchat.com",
+      "url": "https://stripchat.com/login",
+      "sha256": "d2f7728bbb49e6cd2f804f352758f061cac0b2bf9e83f4c488b69f42be34837b",
+      "bytes": 374807
+    },
+    {
+      "host": "techcrunch.com",
+      "url": "https://techcrunch.com/wp-login.php",
+      "sha256": "208625e7b44e8ed56ca9734ce84547a924299e1236b054f556bfc631864a4dc8",
+      "bytes": 8338
+    },
+    {
+      "host": "weather.com",
+      "url": "https://weather.com/login",
+      "sha256": "3ddb01502629cf35e51e8ece9d6f3291d9bf316041250eebe91a514b1a8f4a97",
+      "bytes": 262873
+    },
+    {
+      "host": "wordpress.org",
+      "url": "https://login.wordpress.org/?redirect_to=https%3A%2F%2Fwordpress.org%2F&locale=en_US",
+      "sha256": "b723eb9098ddcffc009f5566a26b1e2d733fce2817ae49c5e8575b4f1ad6780b",
+      "bytes": 35026
+    },
+    {
+      "host": "wpguardian.com",
+      "url": "https://wpguardian.com/wp-login.php",
+      "sha256": "03d99f6c8a8038975a8a727b3ed2ef53a0ca6b2898e36574f37d88714babab70",
+      "bytes": 53620
+    },
+    {
+      "host": "wpguardian.io",
+      "url": "https://wpguardian.com/signin",
+      "sha256": "20d097146050b0c732bd7dc33859aa702f9cff2b5372e1eee07aceb9dbb3305d",
+      "bytes": 164941
+    },
+    {
+      "host": "youtube.com",
+      "url": "https://accounts.google.com/v3/signin/identifier?continue=https://www.youtube.com/signin?action_handle_signin%3Dtrue%26app%3Ddesktop%26hl%3Den%26next%3D%252F%26feature%3Dshortcut&hl=en&passive=true&service=youtube&uilel=3&flowName=GlifWebSignIn&flowEntry=ServiceLogin&dsh=S-452701864:1798524059103781",
+      "sha256": "c0be1f6877565e981d94ad1ec684632f3114464df87a13666bca600cee0e246c",
+      "bytes": 1746006
+    }
+  ],
+  "skipped_hosts": [
+    {
+      "host": "bandcamp.com",
+      "reason": "no page with a password field"
+    },
+    {
+      "host": "chess.com",
+      "reason": "no page with a password field"
+    },
+    {
+      "host": "gmail.com",
+      "reason": "no page with a password field"
+    },
+    {
+      "host": "sourceforge.net",
+      "reason": "no page with a password field"
+    },
+    {
+      "host": "unsplash.com",
+      "reason": "no page with a password field"
+    }
+  ]
+}

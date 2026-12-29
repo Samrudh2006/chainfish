@@ -992,6 +992,49 @@ class UserFacingNameTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
+class LimitsClaimTests(unittest.TestCase):
+    """The README's honest limits, each held to the thing that makes it true."""
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix="cf-limits-")
+        self.case = Case(self.root)
+
+    def tearDown(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def test_a_kit_marker_is_reported_as_a_lead_not_an_attribution(self):
+        """A marker rule says a kit's name appears. It must not read as naming the group behind it."""
+        html = ("<html><head><title>Sign in</title></head><body>"
+                "<form method='post' action='/x'><input type='password' name='p'></form>"
+                "<!-- built with 16shop --></body></html>")
+        art = self.case.add_bytes(html.encode(), source="memory", method="test", label="page")
+        res = analyze.analyse_document(self.case, art, html)
+        markers = [f for f in res.findings if f.code.startswith("kit-")]
+        self.assertTrue(markers, "the marker rule did not fire on a page carrying its string")
+        for f in markers:
+            text = (f.title + " " + f.why).lower()
+            for attribution in ("group behind", "operated by", "attributed to", "belongs to"):
+                self.assertNotIn(attribution, text,
+                                 "a marker finding must not read as an attribution: %r" % f.why)
+        rules = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                            "chainfish", "rules", "kits.json"), encoding="utf-8"))
+        self.assertIn("a lead, not a family attribution", rules["note"].lower())
+        self.assertEqual({r["kind"] for r in rules["rules"] if r["id"] in
+                          {f.code for f in markers}}, {"marker"})
+
+    def test_the_top_100k_finding_says_it_is_weak_on_its_own(self):
+        """Absence from the list is not evidence, and the finding has to say so where it fires."""
+        html = ("<html><head><title>Sign in</title></head><body>"
+                "<form method='post' action='/x'><input type='password' name='p'></form></body></html>")
+        art = self.case.add_bytes(html.encode(), source="memory", method="test", label="page")
+        res = analyze.analyse_document(self.case, art, html, page_url="https://not-in-any-list.example/")
+        hits = [f for f in res.findings if f.code == "host-not-common"]
+        self.assertTrue(hits, "the top-100k finding did not fire on a host outside the list")
+        why = hits[0].why.lower()
+        self.assertIn("weak on its own", why)
+        self.assertIn("legitimate small sites", why)
+
+
 class PrivacyDisclosureTests(unittest.TestCase):
     def test_the_privacy_page_names_the_host_the_console_actually_contacts(self):
         """The console loads its Python runtime from a CDN, so the page contacts a third party.

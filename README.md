@@ -300,6 +300,20 @@ it names, and evidence you can hand to someone else.
 - The server facts are what the host presented at the moment of capture, not an identity claim: a certificate that fails validation is recorded as such, and an address can be reassigned afterwards.
 - No rendered DOM and no screenshot. [urlscan](https://urlscan.io/) renders the page in a real browser and captures what the DOM became; that needs a browser engine in the capture path, which breaks the single-file, no-install model this tool is built on. The kit's shipped source is what gets analysed, and the limit is stated here rather than half-built.
 
+**How each of these is checked.** A limit that nobody tests is a sentence, so each one names the thing that
+makes it true. `scripts/check_limits_backed.py` fails if a test named here stops existing.
+
+| Limit | Held by |
+|---|---|
+| Static analysis only, no JavaScript executed | `test_a_fetch_asks_for_the_page_once_and_nothing_the_page_points_at` - one GET, and nothing the page's markup points at |
+| SPF, DKIM and DMARC quoted, not recomputed | `test_the_auth_verdicts_are_the_header_quoted_not_a_lookup` - the header's values, a passing header yields none, and the run has no socket |
+| Registrable domains, 81 second levels, not the full list | `test_the_registrable_domain_keeps_the_label_under_a_country_second_level`, and `scripts/check_suffix_list.py` counts the file the README quotes |
+| A kit marker is a lead, not an attribution | `test_a_kit_marker_is_reported_as_a_lead_not_an_attribution` |
+| The anchor only holds for someone who trusts the anchor file | the anchor family: `test_the_chain_alone_accepts_a_resealed_pack`, `test_an_edited_anchor_entry_is_caught`, `test_an_anchor_inside_the_case_is_refused` |
+| Absence from the top-100k list is not proof | `test_the_top_100k_finding_says_it_is_weak_on_its_own`, and `eval/corpus_probe.py` for what the weight is worth |
+| Server facts are what the host presented | `test_a_certificate_that_does_not_validate_is_recorded_not_raised` |
+| No rendered DOM and no screenshot | `test_a_fetch_asks_for_the_page_once_and_nothing_the_page_points_at` - the capture makes one request and runs nothing |
+
 ## Commands
 
 ```bash
@@ -312,7 +326,7 @@ chainfish version
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 118 tests, the runner CI uses
+python3 -m unittest discover -s tests -v   # 120 tests, the runner CI uses
 pip install pytest                          # so the parity check can compare the two runners
 python3 scripts/check_test_parity.py        # both runners must collect the same suite
 ```

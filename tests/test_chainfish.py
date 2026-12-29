@@ -992,6 +992,27 @@ class UserFacingNameTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
+class PrivacyDisclosureTests(unittest.TestCase):
+    def test_the_privacy_page_names_the_host_the_console_actually_contacts(self):
+        """The console loads its Python runtime from a CDN, so the page contacts a third party.
+
+        The privacy page said "no telemetry, no report is sent anywhere", which is true of what
+        you analyse and silent about the CDN request. The disclosure is only worth having if it
+        names the host the console really uses, so this reads the host out of the console and
+        requires the privacy page to state it.
+        """
+        import re
+
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        console = open(os.path.join(root, "docs", "console.html"), encoding="utf-8").read()
+        hosts = set(re.findall(r"https://(cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com)", console))
+        self.assertTrue(hosts, "the console no longer loads its runtime from a CDN; update this test and the page")
+        privacy = open(os.path.join(root, "docs", "privacy.html"), encoding="utf-8").read()
+        for host in hosts:
+            self.assertIn(host, privacy,
+                          "the privacy page does not name %s, which the console contacts" % host)
+
+
 class ConsoleFixtureTests(unittest.TestCase):
     """Every console row says whether it can be rebuilt, and the ones that can are."""
 

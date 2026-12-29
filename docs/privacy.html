@@ -43,13 +43,15 @@ footer{border-top:1px solid var(--rule);margin-top:56px;padding:22px 0 44px;font
 <div class="wrap" role="main">
 <p class="k">Privacy</p>
 <h1>This page records nothing about you.</h1>
-<p>The site is a set of static files served by GitHub Pages. It sets no cookies, runs no analytics, and loads no fonts, scripts or images from anywhere else.</p>
+<p>The site is a set of static files served by GitHub Pages. It sets no cookies, runs no analytics, and loads no fonts, scripts or images from anywhere else - with one exception, the console's Python runtime, which is described below.</p>
 <h2>The one thing stored on your device</h2>
 <p>If you use the light/dark switch, the choice is kept in your browser's own <span class="mono">localStorage</span> under the key <span class="mono">theme</span>. It never leaves the device and nothing here can read it back.</p>
 <h2>What GitHub sees</h2>
 <p>GitHub Pages serves the files, so GitHub receives the request: IP address, path, user agent, as any web server does. That is GitHub's logging under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>. There is no account or login on this site to tie it to.</p>
 <h2>The tool</h2>
 <p>ChainFish runs from your own clone. It is passive by default: nothing touches the network unless you pass <span class="mono">--fetch</span>, which makes one GET per URL, stores the bytes it got, and never submits a form. No telemetry, no report is sent anywhere. The phishing kits and emails you analyse stay on your machine, and they are somebody else's data - treat the sealed report with the same care as the kit.</p>
+<h2>The console's Python runtime</h2>
+<p>The <a href="./console.html">console</a> runs Python in your tab, so it has to load a Python runtime: Pyodide, fetched from <span class="mono">cdn.jsdelivr.net</span> the first time you open the page, with <span class="mono">unpkg.com</span> as the fallback if the first does not answer. That request goes to the CDN, which sees your IP address and which page asked for it, the way any CDN does. Nothing you paste or open in the console is sent to it: the file is read by your own browser and analysed in the tab. If you would rather not contact a CDN at all, run the command line from your own clone - it needs no network unless you pass <span class="mono">--fetch</span>.</p>
 <h2>Contact</h2>
 <p><a href="https://github.com/Samrudh2006/chainfish/issues">The repository issue tracker</a>.</p>
 </div>

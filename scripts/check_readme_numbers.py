@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Every number the README states must be one a committed measurement produces.
+
+The README is the first thing a stranger reads and the only page the repository page
+renders directly. Nothing checked its numbers: docs/index.html and docs/facts.html have
+a guard, the README had none, so a figure could be corrected in the eval and left stale
+in the README where more people would see it.
+
+This reads every "N of M" and every percentage in the README and requires each to be a
+pair or a rate the committed measurement files produce, using the same pair set the
+facts-page guard builds. A number that is not a measurement - a count of files in an
+example, a version - is listed in ALLOWED with the reason it is not one.
+
+    python3 scripts/check_readme_numbers.py
+"""
+from __future__ import annotations
+
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+
+import check_page  # noqa: E402  (the pair set lives beside the page it was built for)
+
+README = os.path.join(ROOT, "README.md")
+
+# Numbers in the README that are not measurements of this tool's corpora. Each one
+# needs a reason: a number with no reason is either a measurement that should be
+# derived or a claim that should not be in the README.
+ALLOWED = {
+    ("0", "300"): "the throttle note: 0 of 300 requests in a minute, a rate limit the "
+                  "service documents, not a measurement of this tool",
+}
+
+
+def demo_pairs(pairs: set) -> set:
+    """The demo case pack's own counts, which the README states beside it.
+
+    eval/demo-run.json records one case: its artefacts and the number of checks the
+    verification re-derived on that pack. The README quotes both as "N of N", so they
+    belong in the set rather than in ALLOWED as unexplained numbers.
+    """
+    import json
+    with open(os.path.join(ROOT, "eval", "demo-run.json"), encoding="utf-8") as fh:
+        demo = json.load(fh)
+    for case in demo.get("cases") or []:
+        artefacts = case.get("artefacts")
+        checks = case.get("verify_checks")
+        if isinstance(artefacts, int):
+            pairs.add((artefacts, artefacts))
+        if isinstance(checks, int):
+            pairs.add((checks, checks))
+    return pairs
+
+
+ROW = re.compile(r"^\|\s*(\d+)(?:\s*\([^)]*\))?\s*\|\s*(\d+)/(\d+)\s*\(([\d.]+)%\)\s*\|"
+                 r"\s*(\d+)/(\d+)\s*\(([\d.]+)%\)\s*\|\s*$", re.M)
+
+
+def threshold_rows(text: str, pairs: set) -> list:
+    """The README's threshold table, checked row by row against eval/thresholds.json.
+
+    A pair set is not enough here: 20/29 is a real figure - it is the kit detection with
+    a page URL - so a threshold table row that says 20/29 at band 25 passes a pair check
+    while disagreeing with the curve the file records. This is the same trap the facts
+    page had, and the same fix.
+    """
+    import json
+    problems = []
+    with open(os.path.join(ROOT, "eval", "thresholds.json"), encoding="utf-8") as fh:
+        curve = {row["threshold"]: row for row in json.load(fh)["rows"]}
+    found = list(ROW.finditer(text))
+    if not found:
+        return ["README no longer states the threshold table, and it is the tool's main claim"]
+    for match in found:
+        band = int(match.group(1))
+        row = curve.get(band)
+        if row is None:
+            problems.append("README states a threshold of %d and eval/thresholds.json has no row "
+                            "there" % band)
+            continue
+        for label, said, counted, total, pct in (
+                ("kits flagged", int(match.group(2)), row["kits_flagged"], row["kits_n"],
+                 float(match.group(4))),
+                ("login pages flagged", int(match.group(5)), row["legit_flagged"], row["legit_n"],
+                 float(match.group(7)))):
+            if (said, total) != (counted, row["kits_n"] if label == "kits flagged" else row["legit_n"]):
+                problems.append("README says %d/%d %s at threshold %d and eval/thresholds.json "
+                                "says %d/%d" % (said, total, label, band, counted,
+                                                row["kits_n"] if label == "kits flagged"
+                                                else row["legit_n"]))
+            expected = round(100 * counted / (row["kits_n"] if label == "kits flagged"
+                                              else row["legit_n"]), 1)
+            if abs(expected - pct) > 0.05:
+                problems.append("README says %.1f%% %s at threshold %d and the counts give %.1f%%"
+                                % (pct, label, band, expected))
+    return problems
+
+
+def main() -> int:
+    with open(README, encoding="utf-8") as fh:
+        text = fh.read()
+    # A badge URL carries a version like 3.8%2B, which is not a figure the README states.
+    text = re.sub(r"https?://\S+", " ", text)
+    pairs = demo_pairs(check_page.known_pairs())
+    rates = {round(100 * count / total, 1) for count, total in pairs if total}
+    problems = []
+    seen = set()
+    for found in re.finditer(r"(\d[\d,]*) of (\d[\d,]*)", text):
+        pair = (found.group(1).replace(",", ""), found.group(2).replace(",", ""))
+        if pair in seen:
+            continue
+        seen.add(pair)
+        if (int(pair[0]), int(pair[1])) in pairs:
+            continue
+        if pair in ALLOWED:
+            continue
+        problems.append("README states %s of %s, which no committed result produces"
+                        % pair)
+    for found in re.finditer(r"([\d.]+)%", text):
+        value = round(float(found.group(1)), 1)
+        if value in rates:
+            continue
+        problems.append("README states %s%%, which no committed count produces" % found.group(1))
+    problems += threshold_rows(text, pairs)
+
+    if problems:
+        for problem in sorted(set(problems)):
+            print("readme: " + problem, file=sys.stderr)
+        return 1
+    print("readme: every stated pair and rate is one the committed measurements produce "
+          "(%d pairs, %d rates)" % (len(seen), len(rates)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

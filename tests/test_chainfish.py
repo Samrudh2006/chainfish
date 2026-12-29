@@ -1265,6 +1265,37 @@ class FiguresTests(unittest.TestCase):
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
+    def test_the_readme_numbers_are_the_measured_ones(self):
+        """The README had no number guard: its threshold table was stale in two rows."""
+        import subprocess
+        guard = os.path.join(self.REPO, "scripts", "check_readme_numbers.py")
+        result = subprocess.run([sys.executable, guard], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        root = tempfile.mkdtemp(prefix="cf-readme-")
+        try:
+            os.makedirs(os.path.join(root, "scripts"))
+            os.makedirs(os.path.join(root, "eval"))
+            for name in ("check_readme_numbers.py", "check_page.py"):
+                shutil.copy(os.path.join(self.REPO, "scripts", name),
+                            os.path.join(root, "scripts", name))
+            for name in os.listdir(os.path.join(self.REPO, "eval")):
+                if name.endswith(".json"):
+                    shutil.copy(os.path.join(self.REPO, "eval", name),
+                                os.path.join(root, "eval", name))
+            with open(os.path.join(self.REPO, "README.md"), encoding="utf-8") as fh:
+                readme = fh.read()
+            broken_readme = readme.replace("| 25 | 21/29 (72.4%)", "| 25 | 20/29 (69.0%)")
+            self.assertNotEqual(readme, broken_readme, "the README row this test moves is gone")
+            with open(os.path.join(root, "README.md"), "w", encoding="utf-8") as fh:
+                fh.write(broken_readme)
+            broken = subprocess.run([sys.executable, os.path.join(root, "scripts",
+                                                                 "check_readme_numbers.py")],
+                                    capture_output=True, text=True)
+            self.assertEqual(broken.returncode, 1, broken.stdout + broken.stderr)
+            self.assertIn("20/29 kits flagged at threshold 25", broken.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
     def test_prose_that_has_no_field_to_read_is_still_required_to_appear(self):
         """A number kept in prose because the correction is the point cannot be dropped."""
         root = self._tree()

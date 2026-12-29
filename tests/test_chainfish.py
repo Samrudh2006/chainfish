@@ -139,6 +139,49 @@ class AnalysisTests(unittest.TestCase):
         self.assertIn("auth-dmarc", codes)
 
 
+    def test_the_auth_verdicts_are_the_header_quoted_not_a_lookup(self):
+        """The limits say SPF, DKIM and DMARC are quoted from the receiving server's
+        header, not recomputed. Proven three ways on one message: with the header
+        reporting failures the findings name exactly those values; with the same
+        message and a passing header there are none, which no recomputation could
+        produce from identical bytes; and the whole analysis runs with the resolver
+        and the socket layer replaced by a raise, so nothing could have been looked up.
+        """
+        import socket as socket_mod
+
+        base = (b"From: Bank <alert@bank-secure.example>\n"
+                b"Return-Path: <bounce@bank-secure.example>\n"
+                b"Subject: Verify\nMessage-ID: <2@bank-secure.example>\n"
+                b"Received: from mx.example (mx.example [203.0.113.9]) by inbox.example; Mon, 1 Jan 2026 00:00:00 +0000\n"
+                b"Content-Type: text/html\n\n<html><body><a href='https://bank-secure.example/x'>go</a></body></html>")
+        failing = base.replace(b"Subject: Verify\n",
+                               b"Subject: Verify\nAuthentication-Results: inbox.example; spf=softfail dkim=none dmarc=fail\n")
+        passing = base.replace(b"Subject: Verify\n",
+                               b"Subject: Verify\nAuthentication-Results: inbox.example; spf=pass dkim=pass dmarc=pass\n")
+
+        def network_is_a_failure(*a, **k):
+            raise AssertionError("the message path tried to reach the network")
+
+        original = (socket_mod.getaddrinfo, socket_mod.socket, socket_mod.create_connection)
+        socket_mod.getaddrinfo = network_is_a_failure
+        socket_mod.socket = network_is_a_failure
+        socket_mod.create_connection = network_is_a_failure
+        try:
+            art = self.case.add_bytes(failing, source="memory", method="test", label="message")
+            res = analyze.analyse_message(self.case, art, failing)
+            by_code = {f.code: f for f in res.findings}
+            self.assertEqual(by_code["auth-spf"].title, "SPF reported as softfail")
+            self.assertEqual(by_code["auth-dkim"].title, "DKIM reported as none")
+            self.assertEqual(by_code["auth-dmarc"].title, "DMARC reported as fail")
+            self.assertIn("spf=softfail", by_code["auth-spf"].why)
+
+            art2 = self.case.add_bytes(passing, source="memory", method="test", label="message")
+            res2 = analyze.analyse_message(self.case, art2, passing)
+            self.assertEqual([f.code for f in res2.findings if f.code.startswith("auth-")], [],
+                             "a passing header produced an authentication finding")
+        finally:
+            socket_mod.getaddrinfo, socket_mod.socket, socket_mod.create_connection = original
+
     def test_an_ordinary_message_is_extracted_and_left_quiet(self):
         """The limits say the message path extracts infrastructure and stays quiet
         on ordinary mail. Both halves, on one ordinary receipt: aligned

@@ -157,8 +157,41 @@ def _svg2(body, w, h):
             + "\n  ".join(body) + "\n</svg>\n")
 
 
+def custody_chart():
+    """What each tool keeps of the page it judged, from eval/custody.json.
+
+    The comparison the limits section makes is about evidence handling, not detection: every
+    baseline here preserves zero artefacts, and the count is in the file rather than in the
+    sentence.
+    """
+    with open(os.path.join(EVAL, "custody.json"), encoding="utf-8") as fh:
+        data = json.load(fh)
+    baseline = data["baseline_artefacts_preserved"]
+    rows = [("chainfish", data["artefacts_per_case_mean"])]
+    rows += [(name, float(value)) for name, value in baseline.items()]
+    W2, H2, L, R = 640, 250, 190, 90
+    bar_h, gap = 28, 14
+    top = max(value for _, value in rows) or 1.0
+    out = ['<rect x="0" y="0" width="%d" height="%d" fill="%s"/>' % (W2, H2, GROUND),
+           '<text x="24" y="26" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="%s">'
+           'Artefacts kept per case, after the verdict</text>' % INK,
+           '<text x="24" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="%s">'
+           'eval/custody.json, %d sealed cases</text>' % (MUTED, data["samples"])]
+    for i, (name, value) in enumerate(rows):
+        y = 70 + i * (bar_h + gap)
+        width = (W2 - L - R) * value / top
+        out.append('<text x="%d" y="%d" font-family="ui-monospace,monospace" font-size="11" fill="%s" text-anchor="end">%s</text>'
+                   % (L - 12, y + bar_h * 0.68, MUTED, name))
+        out.append('<rect x="%d" y="%d" width="%.1f" height="%d" fill="%s" rx="2"/>'
+                   % (L, y, max(width, 2), bar_h, ACCENT if i == 0 else RULE))
+        out.append('<text x="%.1f" y="%d" font-family="ui-monospace,monospace" font-size="11" fill="%s">%s</text>'
+                   % (L + max(width, 2) + 8, y + bar_h * 0.68, INK,
+                      ("%.1f" % value).rstrip("0").rstrip(".") if value else "0"))
+    return _svg2(out, W2, H2)
+
+
 CHARTS = {"curve-kit-legit.svg": kit_legit_chart, "curve-phreshphish.svg": phreshphish_chart,
-          "gap-phreshphish.svg": gap_chart}
+          "gap-phreshphish.svg": gap_chart, "custody-artefacts.svg": custody_chart}
 
 
 def main() -> int:

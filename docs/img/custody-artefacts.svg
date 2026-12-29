@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 250" width="640" height="250" role="img" aria-label="what the rules have to fire on">
+  <rect x="0" y="0" width="640" height="250" fill="#fbfbfa"/>
+  <text x="24" y="26" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#1b1e22">Artefacts kept per case, after the verdict</text>
+  <text x="24" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="#57575c">eval/custody.json, 20 sealed cases</text>
+  <text x="178" y="89" font-family="ui-monospace,monospace" font-size="11" fill="#57575c" text-anchor="end">chainfish</text>
+  <rect x="190" y="70" width="360.0" height="28" fill="#B3261E" rx="2"/>
+  <text x="558.0" y="89" font-family="ui-monospace,monospace" font-size="11" fill="#1b1e22">1</text>
+  <text x="178" y="131" font-family="ui-monospace,monospace" font-size="11" fill="#57575c" text-anchor="end">phishkit-analyzer</text>
+  <rect x="190" y="112" width="2.0" height="28" fill="#dcd6c8" rx="2"/>
+  <text x="200.0" y="131" font-family="ui-monospace,monospace" font-size="11" fill="#1b1e22">0</text>
+  <text x="178" y="173" font-family="ui-monospace,monospace" font-size="11" fill="#57575c" text-anchor="end">password-grep</text>
+  <rect x="190" y="154" width="2.0" height="28" fill="#dcd6c8" rx="2"/>
+  <text x="200.0" y="173" font-family="ui-monospace,monospace" font-size="11" fill="#1b1e22">0</text>
+  <text x="178" y="215" font-family="ui-monospace,monospace" font-size="11" fill="#57575c" text-anchor="end">iok-ruleset</text>
+  <rect x="190" y="196" width="2.0" height="28" fill="#dcd6c8" rx="2"/>
+  <text x="200.0" y="215" font-family="ui-monospace,monospace" font-size="11" fill="#1b1e22">0</text>
+  <text x="178" y="257" font-family="ui-monospace,monospace" font-size="11" fill="#57575c" text-anchor="end">urlscan-workflow</text>
+  <rect x="190" y="238" width="2.0" height="28" fill="#dcd6c8" rx="2"/>
+  <text x="200.0" y="257" font-family="ui-monospace,monospace" font-size="11" fill="#1b1e22">0</text>
+</svg>

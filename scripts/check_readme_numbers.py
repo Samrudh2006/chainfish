@@ -56,6 +56,31 @@ def demo_pairs(pairs: set) -> set:
     return pairs
 
 
+def refetch_pairs(pairs: set) -> set:
+    """The refetch's own counts, which the README states beside the corpus figures.
+
+    eval/legit-live.json records how many of the 36 refetched login pages each tool
+    flagged. Those are not the corpus's bytes - the README says so in the sentence - but
+    they are committed measurements, so their counts and rate belong in the set instead of
+    being waved through or left unstated.
+    """
+    import json
+    try:
+        with open(os.path.join(ROOT, "eval", "legit-live.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        return pairs
+    measured = data.get("measured") or {}
+    total = measured.get("n")
+    if isinstance(total, int) and total:
+        for key in ("chainfish_flagged", "phishkit_flagged", "password_grep_flagged",
+                    "kit_hunter_flagged"):
+            count = measured.get(key)
+            if isinstance(count, int):
+                pairs.add((count, total))
+    return pairs
+
+
 ROW = re.compile(r"^\|\s*(\d+)(?:\s*\([^)]*\))?\s*\|\s*(\d+)/(\d+)\s*\(([\d.]+)%\)\s*\|"
                  r"\s*(\d+)/(\d+)\s*\(([\d.]+)%\)\s*\|(?:[^|]*\|)?\s*$", re.M)
 
@@ -147,7 +172,7 @@ def main() -> int:
         text = fh.read()
     # A badge URL carries a version like 3.8%2B, which is not a figure the README states.
     text = re.sub(r"https?://\S+", " ", text)
-    pairs = demo_pairs(check_page.known_pairs())
+    pairs = refetch_pairs(demo_pairs(check_page.known_pairs()))
     rates = {round(100 * count / total, 1) for count, total in pairs if total}
     problems = []
     seen = set()

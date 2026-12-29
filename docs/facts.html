@@ -7,7 +7,11 @@ body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,H
 .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0 18px}
 .tscroll table{margin:0}
 table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 18px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}th{background:#ececea}
-code{background:#ececea;padding:1px 5px;border-radius:4px;font-size:13px}a{color:var(--accent)}.small{color:var(--soft);font-size:13px}
+code{background:#ececea;padding:1px 5px;border-radius:4px;font-size:13px;overflow-wrap:anywhere}
+/* At phone width a long code token pushed the document 10px wider than the viewport, so
+   the whole page scrolled sideways; and the widest table kept a 25px column hidden inside
+   its own scroll box. Both are fixed here rather than left to the reader to discover. */
+@media(max-width:640px){.tscroll table{min-width:0}.tscroll table th,.tscroll table td{padding-left:6px;padding-right:6px}}a{color:var(--accent)}.small{color:var(--soft);font-size:13px}
 .fshot{margin:20px 0;border:1px solid #dcd6c8;border-radius:8px;overflow:hidden;background:#fbfbfa}
 .fshot img{display:block;width:100%;height:auto;border-bottom:1px solid #dcd6c8}
 .fshot figcaption{font-size:13px;color:#57575c;line-height:1.5;padding:10px 14px}

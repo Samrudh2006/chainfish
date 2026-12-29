@@ -1,7 +1,10 @@
 #!/bin/sh
-# Refuse a commit whose files git will not actually carry.
+# Refuse a commit that would carry a file git did not actually stage.
 #
-# After a sandbox restart a restored file can keep an older mtime, so git's stat cache
-# calls it unchanged: `git add` skips it, `git status` reports a clean tree, and the
-# commit ships without the edit. This compares blob hashes, not status output.
-exec python3 scripts/check_staged.py --intends-all
+# The trap: a restored file keeps an older mtime, git's stat cache calls it unchanged, `git add`
+# skips it silently and `git status` reports a clean tree. This compares blob hashes, so it sees
+# the edit the status output hides.
+#
+#   git config core.hooksPath .githooks    # once per clone; it was /dev/null in this one
+set -e
+python3 scripts/check_staged.py --intends-all

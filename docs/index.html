@@ -58,6 +58,13 @@ html[data-theme="dark"] .btn.alt:hover{color:var(--fg);filter:brightness(1.07)}
    later in the sheet, so they win while the pointer is down. */
 .btn.alt:active{filter:brightness(.90);transform:translateY(0)}
 html[data-theme="dark"] .btn.alt:active{color:var(--fg);filter:brightness(.96);transform:translateY(0)}
+/* keyboard focus: the browser default is a 1px near-black outline, which on the dark theme's
+   #15171a is invisible. Same ring the theme button and search box already use. */
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion: reduce){
+  .btn,.btn:hover,.btn:active,.btn.alt:hover,.btn.alt:active{transform:none}
+  .btn{transition:filter .16s ease,border-color .16s ease,color .16s ease}
+}
 .inst{margin-top:16px;border:1px solid var(--rule);background:var(--bg2);display:flex;flex-wrap:wrap;align-items:center;
  justify-content:space-between;gap:12px;padding:11px 12px;border-radius:2px;font-family:var(--mono);font-size:11px;color:var(--soft)}
 .inst span{min-width:0;overflow-wrap:anywhere}

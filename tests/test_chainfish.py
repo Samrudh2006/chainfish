@@ -1365,3 +1365,41 @@ class BaseHrefWithoutUrlTests(unittest.TestCase):
         res = analyze.analyse_document(case, art, data.decode(), page_url=None)
         self.assertEqual(res.page.get("host"), "login.example")
         self.assertTrue(res.findings, "a page with a password form and a host should find something")
+
+
+class OddInputTests(unittest.TestCase):
+    """Bytes a stranger can paste must produce a verdict, not a traceback.
+
+    The <base href> crash was found by measuring, not by reading, so the shapes that broke
+    it and its neighbours are pinned here: an empty file, binary, a page that is only a
+    <base>, malformed URLs, nested forms, a NUL byte, a non-UTF-8 page, an iframe-only
+    page, and an action the analyser cannot follow. Each must come back with a verdict.
+    """
+
+    CASES = {
+        "empty": b"",
+        "binary": bytes(range(256)) * 4,
+        "base only": b'<html><head><base href="//x/"></head><body></body></html>',
+        "base malformed": b'<base href="http://[::1">',
+        "no tags": b"just text, no tags",
+        "nested forms": b"<form><form><input type=password></form></form>",
+        "mailto action": b'<form action="mailto:a@b.c"><input type=password></form>',
+        "javascript action": b'<form action="javascript:void(0)"><input type=password></form>',
+        "nul byte": b"<p>a\x00b</p><form action=/x><input type=password>",
+        "iframe only": b'<iframe src="https://x/"></iframe>',
+    }
+
+    def test_every_odd_input_gets_a_verdict(self):
+        import os
+        import tempfile
+        from chainfish import analyze
+        from chainfish.case import Case
+        for name, data in self.CASES.items():
+            with self.subTest(case=name):
+                root = tempfile.mkdtemp()
+                case = Case(root)
+                art = case.add_bytes(data, source="test", method="read from disk", label="input")
+                text, _encoding = __import__("chainfish.ingest", fromlist=["x"]).decode_text(data)
+                res = analyze.analyse_document(case, art, text, page_url=None)
+                scored = analyze.score_and_verdict(res)
+                self.assertIn(scored.verdict, ("no-signal", "weak-signal", "suspicious", "malicious"))

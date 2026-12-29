@@ -1,0 +1,333 @@
+{
+  "generated": "2026-12-29T05:51:07Z",
+  "source": "github.com/btcodes101/PhishingKitAnalysis (APWG eCrime 2022 leaky kits), pages pinned by sha256 in eval/corpus-manifest.json",
+  "method": "eval/run.py's run_password_grep and run_phishkit on each restored page; password-grep flags on the PASSWORD regex, phishkit-analyzer on score >= 30",
+  "restored": 29,
+  "missing": [],
+  "password_grep_flagged": 29,
+  "phishkit_flagged": 12,
+  "phishkit_errors": 0,
+  "n": 29,
+  "legit_note": "the 41 login pages are not restored here; their figures stay the 2026-12-24 run recorded in eval/baselines.json",
+  "rows": [
+    {
+      "kit": "01022022164009-TOOFINE",
+      "sha256": "749ba2c7c8197d1ff7fe9ec17169c0dd608911d382a5f5da8abd23fbed6f6fad",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    },
+    {
+      "kit": "01182022234529-CN4E",
+      "sha256": "5d07d0d93f79c6c304d8331cfe2d5cf6f4fda7f1888de516768465e3b0b660b8",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "kit": "01252022233244-Office365",
+      "sha256": "0b7f63a41c461b413021f3a3d6513ccd99820db708f1cc22259875ad585dd445",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 0
+      }
+    },
+    {
+      "kit": "01312022212301-Linkedin",
+      "sha256": "9c33c13b735ca5d8435e826c5b3b5cc3cb8a656917e494e32a92524b74e8d4fc",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "kit": "02012022175019-OneDrive-SharePoint-Diff",
+      "sha256": "dc072a285e6515b746b9172cc649c1d806ac5bb62fc0c879f17b265adced2ca9",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 55
+      }
+    },
+    {
+      "kit": "02032022200234-Owa",
+      "sha256": "7a352c0d2c41a4b5746873800e2a981e01ad8ae09d9230ece7b6ad133372ff1a",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "kit": "02052022091857-onedrive",
+      "sha256": "ab8a09fa191dae8597518bbdc630a759e74b0cdd4f9dc1f3edcaa1878cd79a53",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 55
+      }
+    },
+    {
+      "kit": "02092022214456-officecom",
+      "sha256": "b213d309b027abe9cbb2c9fd9ef5007112076431836a22412332ed1d05fba746",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "kit": "02172022091958-https",
+      "sha256": "2a687598ee735df432c1cc93c50a49ca89099d7a511150e02b4f726ea26a407b",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "kit": "03042022090240-allDomainEnglish",
+      "sha256": "a2318eeb5839c51651090c1d2215e4beb9165043bb2bda60ddf6c096550a1b3a",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 0
+      }
+    },
+    {
+      "kit": "03182022091237-78569",
+      "sha256": "f47925f31ee0c663307ac707831e16faafd33db99c377d8141720840af08b5e9",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    },
+    {
+      "kit": "03242022090859-auth.sso.biglobe.ne.jp3",
+      "sha256": "18e3196a32bf0581d516be76c8e3d8218e1212efa810a78ac09be21df1a8008c",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 50
+      }
+    },
+    {
+      "kit": "03312022091020-OneDrivePage",
+      "sha256": "4bb158f1971f05a1036056c4c196a1a42cb3aa6d016b2f991d940ec59444f53d",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 0
+      }
+    },
+    {
+      "kit": "04022022091935-square-working",
+      "sha256": "ffd6beeeab3315039b8df64a5f445ebfa500c2f599ab5c8df8297e021840a180",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    },
+    {
+      "kit": "04052022091648-zk.t",
+      "sha256": "13f793051ac3fba5ac021989de15784b7341a3b7150bdbc3b1b5199861fbfcfb",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "kit": "04072022091423-Einlog",
+      "sha256": "96abaa7ddbb39558dc8721b973ce00561c2d8a5f68620e5bba11da38b51a94c0",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "kit": "04092021141358-btele",
+      "sha256": "c335d680fbb896b66c6c71d30253638b04abdd6175fae31402a6123432151a8a",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "kit": "04102022090408-mtbnemail",
+      "sha256": "1f455a5b80d8b4e559a97e843b5ec3c40261c72a1957cd8b2d8684412e23cb46",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    },
+    {
+      "kit": "04152022175242-IsraelPost",
+      "sha256": "c41434e494fa153292af582db86d7fd177070116e020ef1356ebcf4ae8c72ad0",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 20
+      }
+    },
+    {
+      "kit": "04232022144659-MSthOffice",
+      "sha256": "981b6ef9809538f31895fb3fa64fd1f10c4f82cd0d5e19d6000d29f4e89e36d1",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "kit": "04242022101657-fleek",
+      "sha256": "95b604ecb2b96951ec97223a69fefabc2b7ee5b8a10addcde4a85db51f3e5f1e",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "kit": "04302022090236-PP-EN",
+      "sha256": "b38a540406d339882a12d2d5294db74ff3c9a64972a6e205527ed0fb8f426fee",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 55
+      }
+    },
+    {
+      "kit": "05122022133435-DHL33",
+      "sha256": "cbd9f7f4559b78b6d0e76135f1eb7efcd9f26b93f96586430e123112bedbec40",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 55
+      }
+    },
+    {
+      "kit": "05172022090102-form-request",
+      "sha256": "6decb6124215d227e79e6f2ae9c1b2d1ed2900cc4e198f36e3f72f75d570003b",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "kit": "05192022140221-53rdbank",
+      "sha256": "7910a81f082a6310762b64ff4701a03098f832c9f2f389cf63e2ba59f25fa28f",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    },
+    {
+      "kit": "05242022090442-absa2022",
+      "sha256": "31b29ab7247851ca99a68e502411c825c03b04bbdfc03036c74b8603e30225df",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "kit": "06012022115727-OneDrive",
+      "sha256": "1df2f6846245cd9b074df46b4f4c17d484e6751b53a9a8c615815a06ed76c42f",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "kit": "06062022094353-0002983310",
+      "sha256": "19c55e9917233e61e75e92ad5739c188f8fb6718d2cd42459791463632686360",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "kit": "06082022092557-11126897531859220.php",
+      "sha256": "c6ac4308e6b02c9431c6de8fe6703aed7a1158939be817a657d9a32001b7c1d6",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    }
+  ]
+}

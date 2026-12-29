@@ -19,7 +19,8 @@ import subprocess
 import sys
 
 PAGES = ("docs/index.html",
-         "README.md")
+         "README.md",
+         "docs/COMPARISON.md")
 PATH = re.compile(r"(?<![\w/])((?:[\w.-]+/){1,3}[\w.-]+\.(?:json|jsonl|csv))(?!\w)")
 RESULTISH = ("result", "measure", "bench", "eval")
 

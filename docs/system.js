@@ -395,29 +395,9 @@
   })();
 
 
-  /* 15. dark mode: a stored choice, applied before paint by the inline head script. */
-  (function () {
-    var root = document.documentElement;
-    var bar = document.querySelector('.topbar .sys-wrap');
-    if (!bar) return;
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'sys-theme';
-    function paint() {
-      var dark = root.getAttribute('data-theme') === 'dark';
-      btn.textContent = dark ? '\u2600' : '\u263e';
-      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-      btn.setAttribute('aria-label', dark ? 'switch to light mode' : 'switch to dark mode');
-      btn.title = btn.getAttribute('aria-label');
-    }
-    btn.addEventListener('click', function () {
-      var dark = root.getAttribute('data-theme') === 'dark';
-      if (dark) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', 'dark');
-      try { localStorage.setItem('theme', dark ? 'light' : 'dark'); } catch (e) {}
-      paint();
-    });
-    bar.appendChild(btn);
-    paint();
-  })();
+  /* 15. dark mode lives in the page now: the control is in the static markup, so it
+     exists whether or not this file runs. This file used to create it, which meant
+     a reader with prefers-reduced-motion - the first line of this file returns
+     early for them - had a dark palette and no way to reach it. */
 
 })();

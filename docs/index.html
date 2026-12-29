@@ -48,8 +48,16 @@ h1{font-size:48px;line-height:1.02;letter-spacing:-.032em;font-weight:700;margin
 .btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
 .btn:active{filter:brightness(.94);transform:translateY(0)}
 .btn.alt{background:transparent;border:1px solid var(--rule2);color:var(--fg)}
+/* the light secondary drops from 15.3:1 to 5.99:1 on hover, on purpose: the fill is transparent,
+   so the hover recolours the label to the accent and keeps the border. It stays above AA (4.5:1)
+   and it is a deliberate drop, not a fault - do not "fix" it back to 15:1. */
 .btn.alt:hover{filter:none;border-color:var(--accent);color:var(--accent)}
 html[data-theme="dark"] .btn.alt:hover{color:var(--fg);filter:brightness(1.07)}
+/* the secondary needs its own press state: .btn.alt:hover outranks .btn:active, so without these
+   two lines a press on it keeps the hover colour and only the lift drops back. Same specificity,
+   later in the sheet, so they win while the pointer is down. */
+.btn.alt:active{filter:brightness(.90);transform:translateY(0)}
+html[data-theme="dark"] .btn.alt:active{color:var(--fg);filter:brightness(.96);transform:translateY(0)}
 .inst{margin-top:16px;border:1px solid var(--rule);background:var(--bg2);display:flex;flex-wrap:wrap;align-items:center;
  justify-content:space-between;gap:12px;padding:11px 12px;border-radius:2px;font-family:var(--mono);font-size:11px;color:var(--soft)}
 .inst span{min-width:0;overflow-wrap:anywhere}

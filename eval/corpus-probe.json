@@ -1,0 +1,38 @@
+{
+  "1": {
+    "kit_bare_15": 27,
+    "kit_bare_25": 21,
+    "kit_bare_40": 10,
+    "kit_bare_55": 4,
+    "kit_url_15": 29,
+    "kit_url_25": 22,
+    "kit_url_40": 12,
+    "kit_url_55": 6,
+    "login_bare_15": 35,
+    "login_bare_25": 29,
+    "login_bare_40": 13,
+    "login_bare_55": 2,
+    "login_url_15": 35,
+    "login_url_25": 28,
+    "login_url_40": 11,
+    "login_url_55": 5
+  },
+  "3": {
+    "kit_bare_15": 27,
+    "kit_bare_25": 21,
+    "kit_bare_40": 10,
+    "kit_bare_55": 4,
+    "kit_url_15": 29,
+    "kit_url_25": 29,
+    "kit_url_40": 21,
+    "kit_url_55": 10,
+    "login_bare_15": 35,
+    "login_bare_25": 29,
+    "login_bare_40": 13,
+    "login_bare_55": 2,
+    "login_url_15": 35,
+    "login_url_25": 28,
+    "login_url_40": 11,
+    "login_url_55": 5
+  }
+}

@@ -155,20 +155,31 @@ Every finding in the report carries `artefact`, `sha256`, `layer` and `offset`. 
 
 All numbers below come out of `eval/` over files listed in `eval/corpus-manifest.json`. Nothing synthetic.
 
-**Reproducing them.** The corpora are not committed - the kit release is 1.2 GB and the login pages are
-somebody else's sites. Both are rebuildable, and the manifest pins every file by sha256 so a rebuild can be
-checked rather than trusted:
+**Reproducing them, and the part that does not reproduce.** The corpora are not committed - the kit release is
+1.2 GB and the login pages are somebody else's sites. The kit column reproduces byte for byte; the login column
+does not, and this is where that is said plainly rather than buried.
 
 ```bash
 git clone --depth 1 https://github.com/btcodes101/PhishingKitAnalysis /tmp/kitrepo   # 29 kit pages, restored by sha256
-python3 eval/kits_remeasure.py --restore /tmp/kitrepo                                 # -> /workspace/corpus/kitx
-python3 eval/legit_refetch.py                                                         # 36-41 login pages, fetched once
+python3 eval/kits_remeasure.py --repo /tmp/kitrepo                                    # re-measures all 29, verifies each pack
+python3 eval/legit_refetch.py --out /workspace/corpus/legit                           # a CURRENT login sample, 36 pages
 python3 eval/run.py && python3 eval/thresholds.py                                     # the tables below
 ```
 
-The kit column reproduces byte for byte, because the kit pages are the same bytes. The login column does not:
-those pages were fetched once in December and have changed since, which is why the refetch on 2026-12-29 is
-recorded beside it rather than overwriting it. A fresh run reproduces the method, not the bytes.
+- **The kit column reproduces exactly.** The 29 pages are pinned by sha256 in `eval/corpus-manifest.json` and
+  restored from that release, so the same bytes produce the same numbers on any machine. Measured 2026-12-30:
+  29 restored, 0 missing, every pack verifies, and `eval/kits-remeasured.json` unchanged except its timestamp.
+- **The login column does not reproduce, and cannot be made to.** It was measured on 41 real login pages fetched
+  once on 2026-12-24. Those bytes were never stored, and the sites have changed since: a fresh fetch on 2026-12-29
+  returned 36 pages, and one on 2026-12-30 returned 36 again, with different bytes from December. So the 41-page
+  numbers below are a dated observation, not a re-runnable measurement. The reproducible substitute is the
+  refetched sample, published beside them: at the four thresholds, 34 of 36, 27 of 36, 10 of 36 and 5 of 36 real
+  login pages flagged (`eval/thresholds-refetch.json`), against 36 of 41, 29 of 41, 9 of 41 and 0 of 41 on the
+  December corpus at the same four thresholds. The top band is where the two disagree most: the December corpus
+  could say no real login page was flagged at 55, and the current sample flags 5 of 36.
+- Anyone re-running the commands above gets the kit numbers exactly and a login sample of about 36 pages whose
+  numbers will drift with the web. That is the honest shape of this measurement, and it is why the kit corpus
+  carries the reproducibility claim and the login corpus carries a date.
 
 ### Chain of custody (`eval/custody.py`)
 

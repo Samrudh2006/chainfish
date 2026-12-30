@@ -1,0 +1,31 @@
+name: nightly
+
+# The two guards the ci profile excludes need a third-party network, so the build cannot run
+# them. This is the route that does: the full gate, with no profile, once a night, so an
+# exclusion is a place a guard runs late rather than a place it stops running.
+#
+# scripts/check_ci_profile.py fails if an exclusion names a nightly route and no workflow here
+# schedules the full gate, so deleting this file cannot leave the exclusions looking kept.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  full-gate:
+    name: every guard, nothing excluded
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: the clone commits as him, so the identity guard has something to read
+        run: |
+          git config user.name "Venkata Satya Samrudh Dwivedula"
+          git config user.email "samrudhdwivedula12@gmail.com"
+      - name: Install pytest, so the two runners can be compared
+        run: python -m pip install pytest
+      - name: Every guard, none excluded
+        run: python scripts/check_all.py

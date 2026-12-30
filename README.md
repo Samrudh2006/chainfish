@@ -223,12 +223,12 @@ That last row is the reason this tool exists. The other tools give you a verdict
 
 157 real phishing emails from `phishing_pot` and 300 real ham messages from SpamAssassin's public corpus, both untouched:
 
-| Measure | Result |
-|---|---|
-| Phishing messages that yield at least one URL | 147/157 (93.6%) |
-| Phishing messages that yield the originating IP | **157/157 (100%)** |
-| Phishing messages that yield a landing candidate off the sender's domain | 145/157 (92.4%) |
-| Ham messages flagged malicious or suspicious | **0/300 (0.0%)** |
+| Measure | Result | Source |
+|---|---|---|
+| Phishing messages that yield at least one URL | 147/157 (93.6%) | `eval/labelled-eml-summary.json` -> `phishing` |
+| Phishing messages that yield the originating IP | **157/157 (100%)** | `eval/labelled-eml-summary.json` -> `phishing` |
+| Phishing messages that yield a landing candidate off the sender's domain | 145/157 (92.4%) | `eval/labelled-eml-summary.json` -> `phishing` |
+| Ham messages flagged malicious or suspicious | **0/300 (0.0%)** | `eval/labelled-eml-summary.json` -> `ham` |
 
 The message path is an extraction tool, not a verdict tool: it hands you the sender infrastructure and a page to follow, and it stays quiet on ordinary mail. Rows in `eval/labelled-eml.csv`.
 

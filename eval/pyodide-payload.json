@@ -107,5 +107,6 @@
    "url": "https://samrudh2006.github.io/chainfish/engine/chainfish/__main__.py",
    "bytes": 290
   }
- ]
+ ],
+ "note": "The 637443-byte top-100k domain list is 91% of the 697885 bytes this repository's own page and engine carry, so on a slow line the wait is almost entirely a list. The runtime is the larger half of the total and comes from a CDN cache; that split is the one-line answer to why the console is not instant."
 }

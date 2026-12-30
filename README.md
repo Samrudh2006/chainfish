@@ -337,7 +337,7 @@ can read as a green one. The last line of the log says `RESULT: PASS` or `RESULT
 counts, so the verdict survives wherever stdout goes.
 
 `scripts/check_all.py` also enforces a floor on how many guards it found (`expected_guards` in
-`scripts/check_all.json`, 9 today). Enumerating by glob stops a guard being dropped from a list; the floor stops one
+`scripts/check_all.json`, set to the number of guards the repository has rather than below it). Enumerating by glob stops a guard being dropped from a list; the floor stops one
 being deleted from the repository. If you delete a guard on purpose, lower the floor in the same commit and say why.
 
 The console measurements in `eval/console-inputs.json` say, row by row, whether they can be rebuilt:

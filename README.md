@@ -216,7 +216,7 @@ That last row is the reason this tool exists. The other tools give you a verdict
 
 | Run | Kits flagged | Benign flagged | Kits missed | Benign cleared |
 |---|---|---|---|---|
-| bare file | 9 | 9 | 20 | 32 |
+| bare file | 10 | 9 | 19 | 32 |
 | with `--page-url` | 21 | 10 | 8 | 31 |
 
 ### A second corpus: real messages

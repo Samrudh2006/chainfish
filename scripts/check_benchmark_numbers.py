@@ -21,6 +21,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+README = os.path.join(ROOT, "README.md")
 PAGE = os.path.join(ROOT, "docs", "BENCHMARK.md")
 RESULTS = os.path.join(ROOT, "eval", "results.json")
 MESSAGES = os.path.join(ROOT, "eval", "labelled-eml-summary.json")
@@ -78,6 +79,25 @@ def problems(page: str, results: dict, messages: dict) -> list:
     return out
 
 
+def readme_problems(text: str, results: dict) -> list:
+    """The README carries the same matrix, and it drifted: it said 9/9/20/32 for a year after
+    docs/BENCHMARK.md was corrected to 10/9/19/32, because the guard only read the page. Two
+    files stating the same measurement is a place to check both."""
+    out = []
+    rows = re.findall(r"^\| (bare file|with `--page-url`) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|$",
+                      text, re.M)
+    want = {"bare file": matrix(results, "chainfish", 40),
+            "with `--page-url`": matrix(results, "chainfish_with_url", 40)}
+    if len(rows) != 2:
+        out.append("README.md does not carry the two-row confusion matrix")
+    for name, *cells in rows:
+        got = tuple(int(c) for c in cells)
+        if name in want and got != want[name]:
+            out.append("README matrix %r: the page says %s and eval/results.json gives %s"
+                       % (name, got, want[name]))
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--self-test", action="store_true")
@@ -85,7 +105,11 @@ def main() -> int:
     page = open(PAGE, encoding="utf-8").read()
     results = json.load(open(RESULTS, encoding="utf-8"))
     messages = json.load(open(MESSAGES, encoding="utf-8"))
+    readme = open(README, encoding="utf-8").read()
     if args.self_test:
+        if readme_problems(readme, results):
+            print("self-test: the committed README does not derive: %s" % readme_problems(readme, results))
+            return 1
         if problems(page, results, messages):
             print("self-test: the committed page does not derive: %s" % problems(page, results, messages))
             return 1
@@ -100,9 +124,14 @@ def main() -> int:
         if not problems(bad2, results, messages):
             print("self-test: a changed message count was accepted")
             return 1
-        print("self-test: the page derives, and a matrix cell or a message count that moves fails")
+        stale = readme.replace("| bare file | 10 | 9 | 19 | 32 |", "| bare file | 9 | 9 | 20 | 32 |")
+        if not readme_problems(stale, results):
+            print("self-test: the README's superseded matrix was accepted")
+            return 1
+        print("self-test: the page and the README derive, and a matrix cell, a message count or "
+              "the README's old row fails")
         return 0
-    found = problems(page, results, messages)
+    found = problems(page, results, messages) + readme_problems(readme, results)
     if found:
         print("\n".join(found))
         return 1

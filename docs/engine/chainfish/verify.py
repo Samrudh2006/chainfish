@@ -169,7 +169,9 @@ def write_verification(root: str, ok: bool, lines: List[str]) -> str:
     path = os.path.join(root, "verify.txt")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("chainfish verify\n")
-        fh.write("case: %s\n" % os.path.abspath(root))
+        # The transcript travels with the pack, so it names the pack as itself; the
+        # terminal still prints the absolute path for whoever ran it.
+        fh.write("case: .\n")
         fh.write("time: %s\n" % utcnow())
         fh.write("result: %s\n\n" % ("PASS" if ok else "FAIL"))
         for line in lines:

@@ -139,7 +139,8 @@ def write_markdown(root: str, payload: Dict[str, object]) -> str:
             art["id"], art["sha256"], art["size"], art["label"], art["source"], art["captured_at"]))
     lines.append("")
     lines.append("The ledger is an append-only hash chain: each entry carries the SHA-256 of the entry before it, and the manifest")
-    lines.append("was sealed into the ledger when the case closed. Run `chainfish verify %s` to re-check every hash and re-derive" % root)
+    lines.append("was sealed into the ledger when the case closed. Run `chainfish verify .` inside the pack to re-check every")
+    lines.append("hash and re-derive")
     lines.append("every finding above from the stored bytes.")
     lines.append("")
     lines.append("## Limits of this analysis")
@@ -277,8 +278,13 @@ def write_html(root: str, payload: Dict[str, object]) -> str:
         out.append("<tr><td>%s</td><td class=\"mono small\">%s</td><td>%d</td><td>%s</td><td class=\"mono small\">%s</td><td class=\"small\">%s</td></tr>" % (
             e(art["id"]), e(art["sha256"]), art["size"], e(art["label"]), e(art["source"]), e(art["captured_at"])))
     out.append("</table>")
-    out.append('<p class="small">Re-check the whole pack with <code>chainfish verify %s</code>. It recomputes every hash, '
-               'walks the chain and re-derives every evidence excerpt above.</p></div>' % e(os.path.abspath(root)))
+    # The pack travels: it is downloaded from the console, mailed on, opened on another
+    # machine. An absolute path in it names a directory that exists on the machine that
+    # built it and nowhere else - a visitor who downloaded a pack read
+    # "chainfish verify /work/case-own" and had no /work to run it in. Inside the pack the
+    # command that works is the one run from inside the pack.
+    out.append('<p class="small">Re-check the whole pack with <code>chainfish verify .</code> from inside it. It '
+               'recomputes every hash, walks the chain and re-derives every evidence excerpt above.</p></div>')
 
     out.append('<h2>Limits of this analysis</h2><div class="card"><ul>')
     for limit in res["limits"]:

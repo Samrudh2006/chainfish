@@ -1,7 +1,7 @@
 {
  "self_test_floor": 8,
- "expected_guards": 43,
- "guards_fail_floor": 40,
+ "expected_guards": 44,
+ "guards_fail_floor": 41,
  "guards_fail_note": "guards_fail_floor is the number of guards scripts/check_guards_fail.py proves by planting their fault and watching them reject it: 39 of 42, with three declared skips (this harness does not fault itself, and the two guards that need a third-party network cannot be faulted offline). Raise it in the commit that adds a fault; lowering it is a red build and needs a reason.",
  "note": "self_test_floor is the number of broken figures the self-test proves today; it is 8 of 8 because the self-test breaks figures in visible text only, and the page carries a check for its own version. expected_guards is set to the number of guards this repository has, not below it: a floor with slack lets guards be deleted, renamed out of the enumeration or silently skipped without anything going red. Raise it in the same commit that adds a guard; lowering it is a red build and needs a reason.",
  "ci_parity_exceptions": {},

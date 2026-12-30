@@ -36,7 +36,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args()
-    known = {os.path.relpath(path, check_all.ROOT) for path, _ in check_all.guards()}
+    known = {check_all._rel(path) for path, _ in check_all.guards()}
     exclusions = check_all.ci_exclusions()
 
     if args.self_test:

@@ -101,6 +101,15 @@ def _tree_state() -> str:
         return ""
 
 
+def _rel(path: str) -> str:
+    """A guard's name as check_all.json writes it, on every platform.
+
+    relpath returns backslashes on Windows, so a table keyed on "scripts/check_live.py" would
+    match nothing there and the excluded guard would quietly run in the build.
+    """
+    return os.path.relpath(path, ROOT).replace(os.sep, "/")
+
+
 def ci_exclusions() -> dict:
     """The guards the ci profile does not run, each with why and where it runs instead.
 
@@ -125,13 +134,13 @@ def run_all(verbose: bool = True, profile: str = "") -> int:
     excluded = {}
     if profile == "ci":
         excluded = ci_exclusions()
-        known = {os.path.relpath(p, ROOT) for p, _ in guards()}
+        known = {_rel(p) for p, _ in guards()}
         for name in sorted(set(excluded) - known):
             failures += 1
             print("FAIL the ci profile excludes %r, which is not a guard this repository has: "
                   "an exclusion that names nothing excludes nothing" % name, file=sys.stderr)
     for path, extra in guards():
-        name = os.path.relpath(path, ROOT)
+        name = _rel(path)
         if name in excluded:
             if verbose:
                 print("excl %s  %s (runs: %s)"
@@ -176,7 +185,7 @@ def run_all(verbose: bool = True, profile: str = "") -> int:
     # always zero. This line makes the outcome readable wherever stdout goes, and the
     # exit code stays the authority.
     guards_run = len(guards())
-    guards_excluded = len([n for n in excluded if n in {os.path.relpath(p, ROOT) for p, _ in guards()}])
+    guards_excluded = len([n for n in excluded if n in {_rel(p) for p, _ in guards()}])
     profile_note = ("%d excluded for %s, %d run" % (guards_excluded, profile, guards_run - guards_excluded)
                     if profile else "")
     floor = _expected_guards()

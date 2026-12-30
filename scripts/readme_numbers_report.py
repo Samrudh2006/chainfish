@@ -42,8 +42,11 @@ import subprocess
 import sys
 
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+# A pointer may name a key with a hyphen in it: eval/custody.json stores
+# tamper_caught.object-byte-flip, and a class without "-" stopped the pointer at "object" and
+# reported the row as naming a file that does not resolve.
 SOURCE = re.compile(r"`?(?:([A-Za-z0-9_.-]+):)?`?`?([\w./-]+\.(?:json|csv|md|txt|html))`?"
-                    r"(?:\s*(?:->|→)\s*`?([\w.\[\]]+)`?)?")
+                    r"(?:\s*(?:->|→)\s*`?([\w.\[\]-]+)`?)?")
 CELL = re.compile(r"^\|(.*)\|\s*$")
 POINTER = re.compile(r"([A-Za-z_][\w-]*)((?:\[\d+\])*)")
 SOURCE_HEADER = re.compile(r"read from|source", re.I)

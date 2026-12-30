@@ -106,7 +106,7 @@ def main(argv=None) -> int:
     if args.self_test:
         import tempfile
         broken = os.path.join(tempfile.mkdtemp(), "broken.svg")
-        with open(broken, "w", encoding="utf-8") as fh:
+        with open(broken, "w", encoding="utf-8") as fh:  # write-scope: temp - the self-test writes a broken copy into a temp directory
             fh.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
                      '<rect x="10" y="90" width="20" height="40" fill="#000"/></svg>')
         found = problems([broken])

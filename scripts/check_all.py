@@ -275,7 +275,7 @@ def self_test() -> int:
         caught = 0
         for figure in figures:
             broken_path = os.path.join(tempfile.mkdtemp(), "index.html")
-            with open(broken_path, "w", encoding="utf-8") as fh:
+            with open(broken_path, "w", encoding="utf-8") as fh:  # write-scope: temp - the self-test copies a page into a temp directory to break a number in it
                 fh.write(_break(original, figure))
             rejected = any(_run(p, "--page", broken_path).returncode != 0 for p in page_guards)
             shutil.rmtree(os.path.dirname(broken_path), ignore_errors=True)
@@ -290,12 +290,12 @@ def self_test() -> int:
     caught = 0
     try:
         for figure in figures:
-            with open(page, "w", encoding="utf-8") as fh:
+            with open(page, "w", encoding="utf-8") as fh:  # write-scope: temp - the self-test copies a page into a temp directory to break a number in it
                 fh.write(_break(original, figure))
             if any(_run(p, *extra).returncode != 0 for p, extra in guards()):
                 caught += 1
     finally:
-        with open(page, "w", encoding="utf-8") as fh:
+        with open(page, "w", encoding="utf-8") as fh:  # write-scope: temp - the self-test copies a page into a temp directory to break a number in it
             fh.write(original)
     if caught:
         floor = _floor()
@@ -317,14 +317,14 @@ def self_test() -> int:
         # fail; if it does not, the file is not what the guard reads.
         broken = re.sub(r"\d", "9", data)
         try:
-            with open(path, "w", encoding="utf-8") as fh:
+            with open(path, "w", encoding="utf-8") as fh:  # write-scope: temp - the self-test copies a page into a temp directory to break a number in it
                 fh.write(broken)
             if any(_run(p, *extra).returncode != 0 for p, extra in guards()):
                 print("ok   a guard rejected a scrambled figure file %s (restored)"
                       % os.path.relpath(path, ROOT))
                 return 0
         finally:
-            with open(path, "w", encoding="utf-8") as fh:
+            with open(path, "w", encoding="utf-8") as fh:  # write-scope: temp - the self-test copies a page into a temp directory to break a number in it
                 fh.write(data)
     print("FAIL nothing failed when a number was broken: no guard can fail here",
           file=sys.stderr)

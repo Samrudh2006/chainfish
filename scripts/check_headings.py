@@ -51,7 +51,7 @@ def main(argv=None) -> int:
     if args.self_test:
         import tempfile
         broken = os.path.join(tempfile.mkdtemp(), "page.html")
-        with open(broken, "w", encoding="utf-8") as fh:
+        with open(broken, "w", encoding="utf-8") as fh:  # write-scope: temp - the self-test writes a broken copy into a temp directory
             fh.write("<h1>one</h1><h3>skipped</h3>")
         found = problems([broken])
         if not found:

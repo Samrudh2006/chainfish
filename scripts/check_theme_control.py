@@ -66,7 +66,7 @@ def main(argv=None) -> int:
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
             target = os.path.join(tmp, "index.html")
-            open(target, "w", encoding="utf-8").write(broken[0])
+            open(target, "w", encoding="utf-8").write(broken[0])  # write-scope: temp - the self-test writes a broken copy into a temp directory
             found, _ = problems([target])
         if not found:
             print("FAIL: a page with the control removed passed", file=sys.stderr)

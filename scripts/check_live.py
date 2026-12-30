@@ -66,7 +66,7 @@ def fetch(name, work):
         print("unverified: could not fetch %s%s (%s)" % (SITE, name, exc))
         return None
     path = os.path.join(work, name)
-    with open(path, "wb") as fh:
+    with open(path, "wb") as fh:  # write-scope: temp - the page fetched for the live check is written into a temp directory
         fh.write(body)
     return path
 

@@ -27,8 +27,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
 EVAL = os.path.join(ROOT, "eval")
 FLOOR_BYTES = 2000
-WRITERS = ["scripts/embed_published_run.py", "scripts/render_charts.py", "scripts/render_figures.py",
-           "scripts/check_test_count.py", "scripts/probe_server.py"]
+# Every script under scripts/, not a list somebody typed. A writer added tomorrow is scanned
+# without this file changing, which is the difference between an enumeration and a memory.
+WRITE_OPEN = re.compile(r"""open\([^)]*,\s*["'](?:w|wb|a)["']""")
+MARKER = "# write-scope: temp"
 
 
 def page_problems(name: str, text: str) -> list:
@@ -54,11 +56,17 @@ def problems(pages: dict, json_text: dict, writers: dict) -> list:
             out.append("eval/%s does not parse (%s): a truncated measurement renders as a page "
                        "with no data" % (name, exc))
     for name, text in sorted(writers.items()):
-        if re.search(r'open\([^)]*,\s*"w"', text):
-            out.append("%s still opens its output with a plain write; route it through "
-                       "scripts/atomic_io.py" % name)
-        if "atomic_text" not in text and "atomic_bytes" not in text:
-            out.append("%s does not use scripts/atomic_io.py" % name)
+        lines = text.split("\n")
+        for number, line in enumerate(lines, 1):
+            if not WRITE_OPEN.search(line):
+                continue
+            # A plain write is allowed only where it is declared as writing into a temporary of
+            # its own making - a self-test copying the tree, not a published file. The marker is
+            # at the site so the reason travels with the line.
+            if MARKER in line or (number >= 2 and MARKER in lines[number - 2]):
+                continue
+            out.append("%s:%d opens a path for writing without scripts/atomic_io.py and without "
+                       "the %r marker: %s" % (name, number, MARKER, line.strip()[:80]))
     return out
 
 
@@ -71,7 +79,10 @@ def load() -> tuple:
     for name in sorted(os.listdir(EVAL)):
         if name.endswith(".json"):
             json_text[name] = open(os.path.join(EVAL, name), encoding="utf-8").read()
-    writers = {name: open(os.path.join(ROOT, name), encoding="utf-8").read() for name in WRITERS}
+    writers = {}
+    for name in sorted(os.listdir(os.path.join(ROOT, "scripts"))):
+        if name.endswith(".py") and name not in ("atomic_io.py", "check_page_complete.py"):
+            writers["scripts/" + name] = open(os.path.join(ROOT, "scripts", name), encoding="utf-8").read()
     return pages, json_text, writers
 
 
@@ -95,7 +106,7 @@ def main() -> int:
         if not problems({}, cut_json, {}):
             print("self-test: a truncated measurement file was accepted")
             return 1
-        plain = dict(writers, **{"scripts/render_figures.py": 'with open(OUT, "w") as fh:\n    pass\n'})
+        plain = dict(writers, **{"scripts/_plant.py": 'with open("docs/index.html", "w") as fh:\n    pass\n'})
         if not problems({}, {}, plain):
             print("self-test: a plain in-place writer was accepted")
             return 1
@@ -109,7 +120,7 @@ def main() -> int:
         return 1
     smallest = min(len(t.encode("utf-8")) for t in pages.values())
     print("page-complete: %d pages end with </html> and a newline (smallest %d bytes, floor %d), "
-          "%d measurement files parse, %d writers go through atomic_io"
+          "%d measurement files parse, %d scripts scanned for plain writes"
           % (len(pages), smallest, FLOOR_BYTES, len(json_text), len(writers)))
     return 0
 

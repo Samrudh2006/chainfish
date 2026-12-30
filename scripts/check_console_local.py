@@ -6,7 +6,7 @@ leaves it", and its meta description says the file never leaves the browser. Bot
 of the code as written and nothing checked them, so they would have stopped being true the
 first time someone added a fetch that carried the bytes.
 
-Four rules, each proved able to fail by --self-test:
+Five rules, each proved able to fail by --self-test:
 
   1. Every network reach in the page is enumerated with a count. A second fetch is a change
      to what the page contacts, and has to be added here deliberately.
@@ -16,6 +16,9 @@ Four rules, each proved able to fail by --self-test:
      cannot pass by the sentence being deleted.
   4. ?engine= is pinned to this page's own origin. The analyser is what reads the file, so a
      link that points it at another host defeats rules 1 and 2 without touching either.
+  5. No other page publishes the same promise without being enumerated here. The claim is on
+     two pages today, the console and the front page; a third page can repeat it, and this is
+     where that would be noticed rather than assumed.
 
     python3 scripts/check_console_local.py
     python3 scripts/check_console_local.py --self-test
@@ -49,6 +52,12 @@ NETWORK = {
 # `bytes` identifier ownBytes hands on. None of these may appear in a network call.
 TAINT = [r"reader\.result", r"ownPaste\.value", r"\bbytes\b"]
 
+# Pages that publish the promise, and the sentence family that marks one. Both directions are
+# checked: a page that starts publishing it must be added here, and an entry that stops
+# publishing it must be removed, so the list cannot go stale in either direction.
+CLAIM_PAGES = {"console.html", "index.html"}
+CLAIM = re.compile(r"\b(file|page|kit|source)\b[^.]{0,120}?\bnever leaves\b", re.I | re.S)
+
 ORIGIN_PIN = [
     'URLSearchParams(location.search).get("engine")',
     "new URL(asked, location.href)",
@@ -57,7 +66,7 @@ ORIGIN_PIN = [
 ]
 
 
-def problems(page: str) -> list:
+def problems(page: str, docs: dict = None) -> list:
     out = []
     flat = re.sub(r"\s+", " ", page)
 
@@ -83,6 +92,15 @@ def problems(page: str) -> list:
         out.append("bytes: the visitor's bytes are no longer written to the in-tab filesystem, "
                    "so the rule above would pass with nothing analysed")
 
+    if docs is not None:
+        claiming = {name for name, text in docs.items() if CLAIM.search(text)}
+        for name in sorted(claiming - CLAIM_PAGES):
+            out.append("claim-page: docs/%s publishes the promise and is not enumerated in "
+                       "CLAIM_PAGES; add it here and say what holds it there" % name)
+        for name in sorted(CLAIM_PAGES - claiming):
+            out.append("claim-page: CLAIM_PAGES lists docs/%s, which no longer publishes the "
+                       "promise; remove the entry rather than leaving it stale" % name)
+
     reads = page.count('URLSearchParams(location.search).get("engine")')
     if reads != 1:
         out.append("origin: the engine parameter is read %d times; it must be read in one place" % reads)
@@ -97,9 +115,13 @@ def main() -> int:
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args()
     page = open(CONSOLE, encoding="utf-8").read()
+    docs = {}
+    for name in sorted(os.listdir(os.path.dirname(CONSOLE))):
+        if name.endswith(".html"):
+            docs[name] = open(os.path.join(os.path.dirname(CONSOLE), name), encoding="utf-8").read()
 
     if args.self_test:
-        found = problems(page)
+        found = problems(page, docs)
         if found:
             print("self-test: the committed console does not pass: %s" % "; ".join(found))
             return 1
@@ -119,8 +141,15 @@ def main() -> int:
                 page.replace("pyodide.FS.writeFile(ownPath, bytes)",
                              "pyodide.FS.writeFile(ownPath, new Uint8Array())"), {"bytes"}),
         }
+        docs_with_new = dict(docs, newpage="<p>your file never leaves the browser</p>")
+        mutations["a third page publishing the promise"] = (
+            (page, docs_with_new), {"claim-page"})
+        docs_without = dict(docs, **{"index.html": docs["index.html"].replace("never leaves", "stays")})
+        mutations["an enumerated page dropping the promise"] = (
+            (page, docs_without), {"claim-page"})
         for name, (mutated, expected) in mutations.items():
-            tags = {p.split(":")[0] for p in problems(mutated)}
+            tags = {p.split(":")[0] for p in problems(mutated[0] if isinstance(mutated, tuple) else mutated,
+                                                       mutated[1] if isinstance(mutated, tuple) else docs)}
             if not expected <= tags:
                 print("self-test: %s was accepted; expected %s, got %s"
                       % (name, sorted(expected), sorted(tags) or "no problem"))
@@ -128,16 +157,17 @@ def main() -> int:
         print("self-test: the console passes, and each of %d breakages is caught" % len(mutations))
         return 0
 
-    found = problems(page)
+    found = problems(page, docs)
     if found:
         print("\n".join(found))
         return 1
     quiet = sum(page.count(k) for k in ("sendBeacon", "XMLHttpRequest", "WebSocket",
                                         "EventSource", "importScripts", "new Worker"))
-    print("console-local: 4 rules; network reaches fetch %d, loadScript %d (one of them the "
+    print("console-local: 5 rules; %d page(s) publish the promise, all enumerated; "
+          "network reaches fetch %d, loadScript %d (one of them the "
           "definition), script tag %d, other primitives %d; 1 origin pin; the visitor's bytes "
           "reach the in-tab filesystem and nothing else"
-          % (page.count("fetch("), page.count("loadScript("), page.count("tag.src ="), quiet))
+          % (len(CLAIM_PAGES), page.count("fetch("), page.count("loadScript("), page.count("tag.src ="), quiet))
     return 0
 
 

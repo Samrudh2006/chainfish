@@ -18,6 +18,7 @@ import re
 import sys
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
+from urllib.parse import urlsplit
 
 from . import __version__, analyze, anchor, deobf, extract, fetch, ingest, report, verify
 from .case import Case, sha256_file, utcnow
@@ -111,6 +112,14 @@ def _print_summary(payload: Dict[str, object], case_root: str) -> None:
 
 
 def cmd_analyze(args: argparse.Namespace) -> int:
+    page_url = getattr(args, "page_url", None)
+    if page_url:
+        scheme = urlsplit(page_url).scheme.lower()
+        if scheme and scheme not in ("http", "https"):
+            print("%r is a %s address, not a page address. This tool reads pages that were served\n"
+                  "over http or https, and the page URL is what the host rules compare a brand\n"
+                  "against. Nothing was analysed." % (page_url, scheme), file=sys.stderr)
+            return 2
     target = args.target
     root = _new_case_root(args.out)
 

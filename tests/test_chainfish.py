@@ -1716,6 +1716,69 @@ class BaseHrefWithoutUrlTests(unittest.TestCase):
         self.assertTrue(res.findings, "a page with a password form and a host should find something")
 
 
+class PageAddressTests(unittest.TestCase):
+    """A page URL that is not an http(s) address has no host, and inventing one invents findings.
+
+    Found by driving the served console: pasting "javascript:alert(1)" into the page-URL box
+    produced "javascript is not in the Tranco top 100k", because host_of() read the scheme as a
+    host. "mailto:a@b.c" was worse - it read the address as userinfo and returned "b.c". A page
+    address is http or https; anything else is not something this tool can compare a brand to.
+    """
+
+    def test_a_scheme_that_is_not_http_has_no_host(self):
+        from chainfish import extract
+
+        for url in ("javascript:alert(1)", "mailto:a@b.c", "data:text/html,x", "about:blank",
+                    "tel:+123"):
+            with self.subTest(url=url):
+                self.assertEqual(extract.host_of(url), "",
+                                 "%s was read as naming a host" % url)
+
+    def test_a_host_and_a_port_is_still_a_host(self):
+        from chainfish import extract
+
+        self.assertEqual(extract.host_of("login.example:8080"), "login.example")
+        self.assertEqual(extract.host_of("http://a.example:8443/p"), "a.example")
+        self.assertEqual(extract.host_of("login.example/x"), "login.example")
+
+    def test_the_cli_refuses_a_page_url_that_is_not_http(self):
+        import contextlib
+        import io
+        import tempfile
+        from chainfish import cli
+
+        root = tempfile.mkdtemp(prefix="cf-url-")
+        page = os.path.join(root, "page.html")
+        open(page, "w", encoding="utf-8").write(
+            '<html><body><form action="https://collect.example/x"><input type=password></form></body></html>')
+        out = os.path.join(root, "case")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            code = cli.main(["analyze", page, "--page-url", "javascript:alert(1)", "--out", out])
+        self.assertEqual(code, 2, "a javascript: page URL must be refused, not scored")
+        self.assertIn("not a page address", buf.getvalue())
+        self.assertFalse(os.path.exists(os.path.join(out, "manifest.json")),
+                         "a refused page URL must not leave a case behind")
+
+    def test_a_page_url_without_a_scheme_is_read_as_a_host(self):
+        import contextlib
+        import io
+        import tempfile
+        from chainfish import cli
+
+        root = tempfile.mkdtemp(prefix="cf-url2-")
+        page = os.path.join(root, "page.html")
+        open(page, "w", encoding="utf-8").write(
+            '<html><body><form action="/x"><input type=password name=p></form></body></html>')
+        out = os.path.join(root, "case")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            code = cli.main(["analyze", page, "--page-url", "login-office365.example", "--out", out])
+        self.assertEqual(code, 0, buf.getvalue()[-800:])
+        self.assertIn("login-office365.example", buf.getvalue(),
+                      "a scheme-less page URL is a host and must still reach the report")
+
+
 class OddInputTests(unittest.TestCase):
     """Bytes a stranger can paste must produce a verdict, not a traceback.
 

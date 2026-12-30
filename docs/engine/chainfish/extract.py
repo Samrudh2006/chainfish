@@ -40,7 +40,21 @@ HIGH_ABUSE_TLDS = {
 
 
 def host_of(url: str) -> str:
+    """The host a URL names, or "" when it names none.
+
+    A scheme that is not http or https has no host to compare a brand against, and reading one
+    out of it invented facts: "javascript:alert(1)" was read as the host "javascript", which then
+    appeared in a finding as "javascript is not in the Tranco top 100k", and "mailto:a@b.c" was
+    read as the host "b.c" because the address looked like userinfo. A page address is http or
+    https; anything else is not an address this tool can reason about.
+    """
     try:
+        # A scheme is letters, digits, "+", "-" and "." before a colon - except that
+        # "login.example:8080" is a host and a port, so a scheme followed by digits only is a port.
+        scheme = re.match(r"^([A-Za-z][A-Za-z0-9+.\-]*):", url or "")
+        if scheme and not re.match(r"^[A-Za-z][A-Za-z0-9+.\-]*:\d+($|/)", url or ""):
+            if scheme.group(1).lower() not in ("http", "https"):
+                return ""
         parts = urlsplit(url if "://" in url else "http://" + url)
         return (parts.hostname or "").lower().strip(".")
     except ValueError:

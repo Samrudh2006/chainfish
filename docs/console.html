@@ -577,7 +577,7 @@
           pyodide.globals.set("own_path", ownPath);
           pyodide.globals.set("own_url", url);
           var result = pyodide.runPython([
-            "import io, contextlib, shutil, json",
+            "import io, contextlib, shutil, json, os",
             "shutil.rmtree('/work/case-own', ignore_errors=True)",
             "from chainfish import cli",
             "args = ['analyze', own_path, '--out', '/work/case-own']",
@@ -586,16 +586,25 @@
             "buf = io.StringIO()",
             "with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):",
             "    code = cli.main(args)",
-            "m = json.load(open('/work/case-own/manifest.json'))",
-            "a = m['artefacts'][0]",
-            "buf.getvalue() + ('\\ninput sha256 %s  %d bytes' % (a['sha256'], a['size'])) + ('\\nexit %d' % code)"
+            "manifest = '/work/case-own/manifest.json'",
+            "if not os.path.exists(manifest):",
+            "    # the tool refused the input - an empty file, or something it will not read - and",
+            "    # wrote no case. Its own message is the explanation, and reading a manifest that",
+            "    # does not exist turned that message into a traceback in front of the visitor.",
+            "    text = buf.getvalue().strip() + ('\\nexit %d' % code)",
+            "else:",
+            "    m = json.load(open(manifest))",
+            "    a = m['artefacts'][0]",
+            "    text = buf.getvalue() + ('\\ninput sha256 %s  %d bytes' % (a['sha256'], a['size'])) + ('\\nexit %d' % code)",
+            "text"
           ].join("\n"));
           timing.textContent = Math.round(performance.now() - started) + " ms in this tab";
           out.innerHTML = colour(result);
           showVerdict(result);
-          statusEl.textContent = "analysis finished";
-          statusEl.className = "status ready";
-          offerCase("/work/case-own");
+          var wroteCase = result.indexOf("exit 0") >= 0;
+          statusEl.textContent = wroteCase ? "analysis finished" : "nothing was analysed - the reason is above";
+          statusEl.className = wroteCase ? "status ready" : "status failed";
+          if (wroteCase) offerCase("/work/case-own");
           // The tool's structural claim is that a host is what decides impersonation.
           // With a URL in hand, run the same bytes again without it and show the pair:
           // the claim becomes something the visitor can see on their own file.

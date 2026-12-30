@@ -1091,6 +1091,43 @@ class ConsoleEngineOriginTests(unittest.TestCase):
         self.assertIn("Nothing was loaded and nothing was read", page)
 
 
+class ConsoleRefusedInputTests(unittest.TestCase):
+    """The console must show the tool's refusal, not a traceback about a case that was never written.
+
+    An empty file is the smallest thing a stranger can hand it, and the CLI answers it in one
+    line: "is empty (0 bytes): there is nothing to analyse". The console read the case manifest
+    unconditionally afterwards, so that one line reached the visitor as a PythonError traceback
+    ending in FileNotFoundError for a manifest the tool had deliberately not written. Found by
+    driving the served page in a browser with five odd files, not by reading it.
+    """
+
+    def test_the_cli_refuses_an_empty_file_and_writes_no_case(self):
+        import contextlib
+        import io
+        import tempfile
+        from chainfish import cli
+
+        root = tempfile.mkdtemp(prefix="cf-empty-")
+        empty = os.path.join(root, "empty.html")
+        open(empty, "wb").close()
+        out = os.path.join(root, "case")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            code = cli.main(["analyze", empty, "--out", out])
+        self.assertNotEqual(code, 0, "an empty file must not be analysed as if it had bytes")
+        self.assertIn("is empty", buf.getvalue())
+        self.assertFalse(os.path.exists(os.path.join(out, "manifest.json")),
+                         "a refused input must not leave a case manifest behind")
+
+    def test_the_console_does_not_read_a_case_it_did_not_write(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        page = open(os.path.join(root, "docs", "console.html"), encoding="utf-8").read()
+        self.assertIn("if not os.path.exists(manifest):", page,
+                      "the console reads the manifest without checking the tool wrote one")
+        self.assertLess(page.index("os.path.exists(manifest)"), page.index("json.load(open(manifest))"),
+                        "the existence check must come before the read it guards")
+
+
 class ConsoleFixtureTests(unittest.TestCase):
     """Every console row says whether it can be rebuilt, and the ones that can are."""
 

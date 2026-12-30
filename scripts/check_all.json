@@ -16,5 +16,5 @@
    "route": "nightly, and whenever the README's cited links change"
   }
  ],
- "ci_profile_note": "The ci profile runs every guard except the two above, which need the network to a third party. Each exclusion names the guard, why it cannot run in the build, and the route it runs by instead; an exclusion naming a guard that does not exist fails the run, so the table cannot quietly grow past the set it excludes."
+ "ci_profile_note": "The ci profile runs every guard except the two above, which need the network to a third party. Each exclusion names the guard, why it cannot run in the build, and the route it runs by instead; an exclusion naming a guard that does not exist fails the run, so the table cannot quietly grow past the set it excludes. Guard names in this table are compared with forward slashes on every platform: os.path.relpath hands back a backslash on Windows, and a key written with one would match nothing there, so the excluded guard would quietly run in the build. If a name here ever stops matching, look at the separator before you look at the table."
 }

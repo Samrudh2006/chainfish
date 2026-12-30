@@ -1,0 +1,111 @@
+{
+ "measured_at": "2026-12-30",
+ "page": "https://samrudh2006.github.io/chainfish/console.html",
+ "method": "headless Chrome (/usr/bin/google-chrome, driven by puppeteer-core) with a fresh profile and an empty cache, CDP Network domain, one click of 'Run the analysis', encodedDataLength summed from Network.loadingFinished for every request the page made before the status line read ready",
+ "requests": 25,
+ "total_bytes": 6266320,
+ "runtime_bytes": 5568435,
+ "own_bytes": 697885,
+ "rows": [
+  {
+   "url": "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.asm.wasm",
+   "bytes": 2992129
+  },
+  {
+   "url": "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/python_stdlib.zip",
+   "bytes": 2306732
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/engine/chainfish/data/popular-domains-top100k.txt",
+   "bytes": 637443
+  },
+  {
+   "url": "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.asm.js",
+   "bytes": 241173
+  },
+  {
+   "url": "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide-lock.json",
+   "bytes": 22007
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/console.html",
+   "bytes": 10742
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/engine/chainfish/analyze.py",
+   "bytes": 9505
+  },
+  {
+   "url": "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js",
+   "bytes": 6394
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/engine/chainfish/cli.py",
+   "bytes": 5358
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/engine/chainfish/report.py",
+   "bytes": 4861
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/engine/chainfish/rules/kits.json",
+   "bytes": 4500
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/engine/chainfish/extract.py",
+   "bytes": 3748
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/engine/chainfish/fetch.py",
+   "bytes": 3620
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/engine/chainfish/ingest.py",
+   "bytes": 3545
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/engine/chainfish/verify.py",
+   "bytes": 2516
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/engine/chainfish/case.py",
+   "bytes": 2489
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/engine/chainfish/anchor.py",
+   "bytes": 2199
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/engine/chainfish/brands.py",
+   "bytes": 2165
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/engine/chainfish/deobf.py",
+   "bytes": 1947
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/engine/samples/office365-demo.html",
+   "bytes": 794
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/engine/chainfish/data/public-suffix-second-levels.txt",
+   "bytes": 778
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/engine/chainfish/__init__.py",
+   "bytes": 478
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/engine/samples/legit-login-demo.html",
+   "bytes": 473
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/favicon.svg",
+   "bytes": 434
+  },
+  {
+   "url": "https://samrudh2006.github.io/chainfish/engine/chainfish/__main__.py",
+   "bytes": 290
+  }
+ ]
+}

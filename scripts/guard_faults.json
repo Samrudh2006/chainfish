@@ -1,5 +1,5 @@
 {
-  "note": "One fault per guard, planted by scripts/check_guards_fail.py in a throwaway copy of the tree. Each entry names the file, the exact text to break, and why that break is the thing the guard exists to catch: a fault nobody can read the purpose of proves only that a guard can crash. The text must occur exactly once, or the harness refuses it, because a mutation that lands in five places cannot say which one the guard caught. kind is edit (text), create (a file that should not exist), truncate (a file left half-written) or cmd (a state git has to be put into, with cleanup saying how to put it back). kind skip carries the reason a guard cannot be faulted here.",
+  "note": "One fault per guard, planted by scripts/check_guards_fail.py in a throwaway copy of the tree. Each entry names the file, the exact text to break, and why that break is the thing the guard exists to catch: a fault nobody can read the purpose of proves only that a guard can crash. The text must occur exactly once, or the harness refuses it, because a mutation that lands in five places cannot say which one the guard caught. kind is edit (text), create (a file that should not exist), truncate (a file left half-written) or cmd (a state git has to be put into, with cleanup saying how to put it back). kind skip carries the reason a guard cannot be faulted here. Every fault is expressed without a shell: cmd steps are argv lists and text changes are edit steps, because check_all --profile ci runs this on windows-latest too, where 'sh -c' is not there to run.",
   "faults": {
     "scripts/check_assets.py": {
       "kind": "edit",
@@ -196,13 +196,28 @@
       "why": "HEADs every URL the README cites, so it needs a third-party network; check_all.json excludes it from the build for that reason and names its nightly route"
     },
     "scripts/check_readme_row_numbers.py": {
-      "kind": "cmd",
-      "cmd": [
-        "sh",
-        "-c",
-        "sed -i 's/| +12.5 points |/| +12.4 points |/' README.md && git -c user.name='Venkata Satya Samrudh Dwivedula' -c user.email='samrudhdwivedula12@gmail.com' commit -qam planted"
+      "kind": "multi",
+      "steps": [
+        {
+          "kind": "edit",
+          "file": "README.md",
+          "old": "| +12.5 points |",
+          "new": "| +12.4 points |"
+        },
+        {
+          "kind": "cmd",
+          "cmd": [
+            "git",
+            "-c",
+            "user.name=Venkata Satya Samrudh Dwivedula",
+            "-c",
+            "user.email=samrudhdwivedula12@gmail.com",
+            "commit",
+            "-qam",
+            "planted"
+          ]
+        }
       ],
-      "proof": "the derived gap row committed with a value that no longer recomputes",
       "why": "a derived row whose printed value no longer recomputes from the record at the pin (this guard reads HEAD, so the fault has to be committed)"
     },
     "scripts/check_results_consistency.py": {
@@ -227,13 +242,32 @@
       "why": "a Lighthouse score the recorded run does not carry"
     },
     "scripts/check_staged.py": {
-      "kind": "cmd",
-      "cmd": [
-        "sh",
-        "-c",
-        "git update-index --assume-unchanged docs/facts.html && sed -i 's/<h1>/<H1>/' docs/facts.html && git add docs/facts.html"
+      "kind": "multi",
+      "steps": [
+        {
+          "kind": "cmd",
+          "cmd": [
+            "git",
+            "update-index",
+            "--assume-unchanged",
+            "docs/facts.html"
+          ]
+        },
+        {
+          "kind": "edit",
+          "file": "docs/facts.html",
+          "old": "<h1>Facts page</h1>",
+          "new": "<H1>Facts page</H1>"
+        },
+        {
+          "kind": "cmd",
+          "cmd": [
+            "git",
+            "add",
+            "docs/facts.html"
+          ]
+        }
       ],
-      "proof": "docs/facts.html changed and added while git was told to ignore it",
       "cleanup": [
         [
           "git",
@@ -259,13 +293,28 @@
       "why": "a drawn element outside the chart's own viewBox"
     },
     "scripts/check_svg_claims.py": {
-      "kind": "cmd",
-      "cmd": [
-        "sh",
-        "-c",
-        "sed -i 's/>29 of 29</>28 of 29</' docs/img/chainfish-header.svg && git -c user.name='Venkata Satya Samrudh Dwivedula' -c user.email='samrudhdwivedula12@gmail.com' commit -qam planted"
+      "kind": "multi",
+      "steps": [
+        {
+          "kind": "edit",
+          "file": "docs/img/chainfish-header.svg",
+          "old": ">29 of 29<",
+          "new": ">28 of 29<"
+        },
+        {
+          "kind": "cmd",
+          "cmd": [
+            "git",
+            "-c",
+            "user.name=Venkata Satya Samrudh Dwivedula",
+            "-c",
+            "user.email=samrudhdwivedula12@gmail.com",
+            "commit",
+            "-qam",
+            "planted"
+          ]
+        }
       ],
-      "proof": "a drawn figure committed out of step with its claim record",
       "why": "a number drawn in an SVG that its figures record does not state (this guard reads HEAD, so the fault has to be committed)"
     },
     "scripts/check_test_count.py": {
@@ -296,13 +345,24 @@
       "why": "an agent name in the copy a visitor reads"
     },
     "scripts/check_worktree_matches_index.py": {
-      "kind": "cmd",
-      "cmd": [
-        "sh",
-        "-c",
-        "git update-index --assume-unchanged docs/facts.html && sed -i 's/<h1>/<H1>/' docs/facts.html"
+      "kind": "multi",
+      "steps": [
+        {
+          "kind": "cmd",
+          "cmd": [
+            "git",
+            "update-index",
+            "--assume-unchanged",
+            "docs/facts.html"
+          ]
+        },
+        {
+          "kind": "edit",
+          "file": "docs/facts.html",
+          "old": "<h1>Facts page</h1>",
+          "new": "<H1>Facts page</H1>"
+        }
       ],
-      "proof": "docs/facts.html edited while git was told to report it clean",
       "cleanup": [
         [
           "git",

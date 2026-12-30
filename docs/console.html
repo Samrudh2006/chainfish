@@ -289,11 +289,41 @@
     throw lastError || new Error("no Pyodide source could be loaded");
   }
 
+  // ENGINE_BASE is ./engine/ next to this page. ?engine= still points the console at a
+  // checkout, which is how the page is tested before it is published, but only on this
+  // page's own origin. The analyser is the thing that reads the file a visitor chooses,
+  // so a console that can be pointed at another host is a console that can be made to run
+  // someone else's code over the visitor's file - and a link is enough to do it. That is
+  // why the check is here rather than in a comment.
+  function engineBase() {
+    var asked = new URLSearchParams(location.search).get("engine");
+    if (!asked) return ENGINE_BASE;
+    var resolved;
+    try {
+      resolved = new URL(asked, location.href);
+    } catch (err) {
+      return null;
+    }
+    if (resolved.origin !== location.origin) return null;
+    return resolved.href;
+  }
+
   async function boot() {
-    // ENGINE_BASE is ./engine/ next to this page; ?engine= still points the console
-    // at a checkout or at any other copy, which is how the page is tested
-    // so the same file can be tested before it is published.
-    var base = new URLSearchParams(location.search).get("engine") || ENGINE_BASE;
+    var base = engineBase();
+    if (base === null) {
+      statusEl.textContent = "refused: this link points the analyser at another host";
+      statusEl.className = "status failed";
+      out.textContent = [
+        "This link asked the page to load its analyser from a different host, and the page",
+        "will not do that. The analyser is what reads the file you choose, so a console that",
+        "can be pointed anywhere is a console that can be made to read your file somewhere else.",
+        "",
+        "Nothing was loaded and nothing was read. This page works without that parameter:",
+        "",
+        "  " + location.origin + location.pathname
+      ].join("\n");
+      return;
+    }
     if (base.slice(-1) !== "/") base += "/";
     try {
       pyodide = await bootPyodide();

@@ -3,7 +3,8 @@
 #
 # This environment runs git with core.hooksPath=/dev/null on the command line, and a
 # command-line config beats .git/config, so the pre-commit hook in .githooks never runs in
-# this clone. The hook stays wired for clones where hooks do run; this script is what
+# this clone unless a later -c on the same command line re-enables it, which this script does
+# not do: the identity here is enforced by this script, not by the hook. The hook stays wired for clones where hooks do run; this script is what
 # enforces the identity where they do not.
 #
 # It sets all four identity variables itself, so there is no place left to type the name;

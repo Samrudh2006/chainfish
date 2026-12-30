@@ -1056,6 +1056,41 @@ class PrivacyDisclosureTests(unittest.TestCase):
                           "the privacy page does not name %s, which the console contacts" % host)
 
 
+class ConsoleEngineOriginTests(unittest.TestCase):
+    """?engine= is how the console is tested against a checkout, and it is also a hole.
+
+    The page loads a Python analyser from whatever ?engine= names and then runs it over the
+    file a visitor chooses. Nothing stopped a link from naming another host, which would have
+    made "the file never leaves the browser" false without touching a single fetch: the engine
+    that reads the file would have been someone else's. The page now pins the parameter to its
+    own origin, and these read that the pin is still there and still visible to the visitor.
+    """
+
+    def page(self):
+        import re  # noqa: F401
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        return open(os.path.join(root, "docs", "console.html"), encoding="utf-8").read()
+
+    def test_the_console_refuses_an_engine_url_from_another_origin(self):
+        import re
+
+        page = self.page()
+        self.assertEqual(page.count('URLSearchParams(location.search).get("engine")'), 1,
+                         "the engine parameter is read outside engineBase(); pin it in one place")
+        self.assertIn("new URL(asked, location.href)", page,
+                      "the engine parameter is no longer resolved against this page's own URL")
+        self.assertIn("resolved.origin !== location.origin", page,
+                      "the engine parameter is no longer compared with this page's origin")
+        self.assertRegex(page, r"var base = engineBase\(\);",
+                         "boot() no longer takes its base from the guarded function")
+
+    def test_the_refusal_tells_the_visitor_nothing_was_read(self):
+        """A silent fallback would leave a tester wondering and a visitor unserved."""
+        page = self.page()
+        self.assertIn("refused: this link points the analyser at another host", page)
+        self.assertIn("Nothing was loaded and nothing was read", page)
+
+
 class ConsoleFixtureTests(unittest.TestCase):
     """Every console row says whether it can be rebuilt, and the ones that can are."""
 

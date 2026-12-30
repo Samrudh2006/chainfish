@@ -599,12 +599,15 @@
             "text"
           ].join("\n"));
           timing.textContent = Math.round(performance.now() - started) + " ms in this tab";
-          // The tool names the path it was handed, and in the browser that path is
-          // /work/<name>: a refusal that reads "/work/refusal-demo.html is empty" tells the
-          // visitor the page lost the file they picked. The sandbox path is swapped for the
-          // name they chose before the text is shown, and colour() escapes every line, so a
-          // filename with markup in it is displayed and not run.
-          var shown = String(result).split(ownPath).join(name || safe);
+          // The tool prints the paths it wrote, and in the browser every one of them is under
+          // /work/ - a directory the visitor cannot see and has never heard of. A refusal read
+          // "/work/refusal-demo.html is empty (0 bytes)" and a finished run listed
+          // "/work/case-own/report.html" seven times, so the page told someone about a
+          // filesystem it had invented. The prefix is removed before the text is drawn: the
+          // refusal then names the file they picked, and the case pack's paths read as the
+          // names inside the .zip the page offers. colour() escapes every line, so a filename
+          // with markup in it is displayed and not run.
+          var shown = String(result).split("/work/").join("");
           out.innerHTML = colour(shown);
           showVerdict(result);
           var wroteCase = result.indexOf("exit 0") >= 0;

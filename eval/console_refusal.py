@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """What the console shows a visitor when the tool refuses their file.
 
-The tool names the path it was given. In the browser that path is /work/<name>,
-which is not a place the visitor has ever seen: a refusal that says
-"/work/empty.html is empty" reads like the page lost their file. This drives a
-real Chrome against the console, uploads an empty file called refusal-demo.html,
-presses run, and records the line the page actually displays.
+The tool prints the paths it wrote. In the browser every one of them is under
+/work/, which is not a place the visitor has ever seen: a refusal said
+"/work/refusal-demo.html is empty (0 bytes)" and a finished run listed
+"/work/case-own/report.html" seven times. This drives a real Chrome against the
+console twice - an empty file, and a real phishing sample - and records what the
+page actually drew, including whether any line still names the sandbox path.
 
     python3 eval/console_refusal.py            # measure and write eval/console-refusal.json
     python3 eval/console_refusal.py --check    # measure and fail if an internal path is shown
@@ -21,6 +22,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -38,15 +40,18 @@ def sha256(path: str) -> str:
         return hashlib.sha256(fh.read()).hexdigest()
 
 
-def drive(seconds: int = 180) -> dict:
-    """Load the console in Chrome, hand it an empty file, and read the page back."""
+def drive(upload: str, seconds: int = 180) -> dict:
+    """Load the console in Chrome, hand it one file, and read the page back."""
     node = shutil_which("node")
     if not node:
         raise SystemExit("node is not installed, and the browser driver needs it")
     work = tempfile.mkdtemp(prefix="console-refusal-")
-    empty = os.path.join(work, FILENAME)
-    with open(empty, "wb") as fh:  # write-scope: temp - the empty file the browser uploads
-        fh.write(b"")
+    empty = os.path.join(work, os.path.basename(upload))
+    if os.path.exists(upload):
+        shutil.copyfile(upload, empty)
+    else:
+        with open(empty, "wb") as fh:  # write-scope: temp - the empty file the browser uploads
+            fh.write(b"")
     driver = os.path.join(work, "drive.js")
     with open(driver, "w", encoding="utf-8") as fh:  # write-scope: temp - the driver the measurement runs
         fh.write(DRIVER)
@@ -111,31 +116,46 @@ const puppeteer = require("/tmp/node_modules/puppeteer-core");
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true",
-                        help="fail if the displayed message names an internal path")
+                        help="fail if a displayed line names the sandbox path")
     args = parser.parse_args(argv)
-    seen = drive()
-    text = (seen.get("out") or "") + "\n" + (seen.get("status") or "")
+    sample = os.path.join(ROOT, "samples", "office365-demo.html")
+    cases = []
+    for name, upload, names_file in (
+            ("a refused empty file", os.path.join("/nonexistent", FILENAME), True),
+            ("a real phishing sample", sample, False)):
+        seen = drive(upload)
+        text = (seen.get("out") or "") + "\n" + (seen.get("status") or "")
+        verdict = ""
+        for line in (seen.get("out") or "").splitlines():
+            if line.startswith("verdict"):
+                verdict = line.strip()
+                break
+        cases.append({
+            "case": name,
+            "input": os.path.basename(upload),
+            "status_line": (seen.get("status") or "").strip(),
+            "verdict": verdict,
+            "message": (seen.get("out") or "").strip(),
+            "internal_path_shown": "/work/" in text,
+            "names_the_visitor_file": os.path.basename(upload) in text if names_file else None,
+        })
     record = {
         "page": "docs/console.html",
         "page_sha256": sha256(PAGE),
-        "input": FILENAME,
-        "bytes": 0,
-        "status_line": (seen.get("status") or "").strip(),
-        "message": (seen.get("out") or "").strip(),
-        "internal_path_shown": "/work/" in text,
-        "names_the_visitor_file": FILENAME in text,
+        "cases": cases,
+        "internal_paths_shown": sum(1 for case in cases if case["internal_path_shown"]),
         "measured_by": "eval/console_refusal.py, driving Chrome against a local http server",
     }
     with open(RECORD, "w", encoding="utf-8") as fh:  # write-scope: temp - the record this run measures
         json.dump(record, fh, indent=2, sort_keys=True)
         fh.write("\n")
-    print("status: %s" % record["status_line"])
-    print("message: %s" % record["message"].splitlines()[0] if record["message"] else "message: (none)")
-    print("internal path shown: %s, names the visitor's file: %s"
-          % (record["internal_path_shown"], record["names_the_visitor_file"]))
-    if args.check and (record["internal_path_shown"] or not record["names_the_visitor_file"]):
-        print("FAIL the console shows the visitor an internal path instead of their own filename",
-              file=sys.stderr)
+    for case in cases:
+        print("%-24s %-38s %s" % (case["case"], case["status_line"][:38],
+                                  "internal path shown" if case["internal_path_shown"]
+                                  else "no internal path"))
+    print("internal paths shown across %d case(s): %d" % (len(cases), record["internal_paths_shown"]))
+    if args.check and record["internal_paths_shown"]:
+        print("FAIL the console shows the visitor a path under /work/", file=sys.stderr)
         return 1
     return 0
 

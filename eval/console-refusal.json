@@ -1,11 +1,26 @@
 {
-  "bytes": 0,
-  "input": "refusal-demo.html",
-  "internal_path_shown": false,
+  "cases": [
+    {
+      "case": "a refused empty file",
+      "input": "refusal-demo.html",
+      "internal_path_shown": false,
+      "message": "refusal-demo.html is empty (0 bytes): there is nothing to analyse\nexit 2",
+      "names_the_visitor_file": true,
+      "status_line": "nothing was analysed - the reason is above",
+      "verdict": ""
+    },
+    {
+      "case": "a real phishing sample",
+      "input": "office365-demo.html",
+      "internal_path_shown": false,
+      "message": "chainfish 1.0.0  \u00b7  phishing kit analysis with chain of custody\n==========================================================================\nverdict     WEAK-SIGNAL  (29/100)\ninput       office365-demo.html\ncase        case-own\nevidence    1 artefacts, all hashed at capture\n\nFindings\n  [3] Credential-harvesting form                           art-001 @255\n      the page collects a password or a second factor and sends it to https://collect.example/send.php (telegram)\n  [2] Form posts to a PHP endpoint                         art-001 @255\n      captured fields are sent to a server-side script, the usual kit collector\n  [1] Password field on the page                           art-001 @397\n      the page asks for a secret\n\nWhere the credentials go\n  form 1  POST   -> https://collect.example/send.php                           to a named host, page address unknown\n\nIndicators\n  domains              api.telegram.org\n\nFiles\n  report.html    case-own/report.html\n  report.md      case-own/report.md\n  report.json    case-own/report.json\n  manifest.json  case-own/manifest.json\n  ledger.jsonl   case-own/ledger.jsonl\n  verify.txt     case-own/verify.txt\n\nCheck it yourself: chainfish verify case-own\nverify       PASS  (case-own/verify.txt)\n\ninput sha256 0910a14672d68cf395417978d21ea1ddd3b6e8fb8bf25a2ac9c30f7f2b5c689b  855 bytes\nexit 0",
+      "names_the_visitor_file": null,
+      "status_line": "analysis finished",
+      "verdict": "verdict     WEAK-SIGNAL  (29/100)"
+    }
+  ],
+  "internal_paths_shown": 0,
   "measured_by": "eval/console_refusal.py, driving Chrome against a local http server",
-  "message": "refusal-demo.html is empty (0 bytes): there is nothing to analyse\nexit 2",
-  "names_the_visitor_file": true,
   "page": "docs/console.html",
-  "page_sha256": "b4908707c728a732ed2dcfe1e081e2c410cb2fa7507c3c52e152f18746763bad",
-  "status_line": "nothing was analysed - the reason is above"
+  "page_sha256": "c1bedb1bacbf5c099bb6765378f954f4fd3cf3c51af9c1d3f61ab9b1ee53c1c1"
 }

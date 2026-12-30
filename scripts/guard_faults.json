@@ -394,9 +394,9 @@
     "scripts/check_console_refusal.py": {
       "kind": "edit",
       "file": "eval/console-refusal.json",
-      "old": "\"internal_path_shown\": false",
-      "new": "\"internal_path_shown\": true",
-      "why": "a record showing the console handing a visitor an internal path instead of their own filename"
+      "old": "\"internal_paths_shown\": 0",
+      "new": "\"internal_paths_shown\": 1",
+      "why": "a record whose cases show the console handing a visitor a path under /work/"
     }
   }
 }

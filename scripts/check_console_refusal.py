@@ -35,19 +35,29 @@ def problems(record: dict, page_sha: str) -> list:
     out = []
     if not record:
         return ["eval/console-refusal.json is missing: nothing has measured what the console "
-                "shows a visitor when the tool refuses their file"]
+                "shows a visitor"]
     if record.get("page_sha256") != page_sha:
         out.append("the record was measured against docs/console.html %s and the page is now %s: "
                    "re-run eval/console_refusal.py"
                    % (str(record.get("page_sha256"))[:12], page_sha[:12]))
-    if record.get("internal_path_shown"):
-        out.append("the console showed the visitor an internal path: %r"
-                   % (record.get("message") or "")[:120])
-    if not record.get("names_the_visitor_file"):
-        out.append("the console's message does not name the file the visitor chose: %r"
-                   % (record.get("message") or "")[:120])
-    if not (record.get("message") or "").strip():
-        out.append("the record carries no message, so it does not show what the page drew")
+    cases = record.get("cases") or []
+    if len(cases) < 2:
+        out.append("the record carries %d case(s); it needs the refused empty file and a real "
+                   "page, because a refusal and a finished run print different paths" % len(cases))
+    for case in cases:
+        if case.get("internal_path_shown"):
+            out.append("%r showed a path under /work/: %r"
+                       % (case.get("case"), (case.get("message") or "")[:100]))
+        if not (case.get("message") or "").strip():
+            out.append("%r carries no message, so it does not show what the page drew"
+                       % case.get("case"))
+        if case.get("names_the_visitor_file") is False:
+            out.append("%r does not name the file the visitor chose: %r"
+                       % (case.get("case"), (case.get("message") or "")[:100]))
+    counted = sum(1 for case in cases if case.get("internal_path_shown"))
+    if record.get("internal_paths_shown") != counted:
+        out.append("the record says %r internal path(s) and its own cases say %d"
+                   % (record.get("internal_paths_shown"), counted))
     return out
 
 
@@ -67,11 +77,16 @@ def main(argv=None) -> int:
 
     if args.self_test:
         broken = 0
+        first = dict((record.get("cases") or [{}])[0])
         cases = {
-            "the record shows an internal path": dict(record, internal_path_shown=True),
-            "the record stops naming the visitor's file": dict(record, names_the_visitor_file=False),
+            "a case shows an internal path": dict(record, cases=[dict(first, internal_path_shown=True)]
+                                                  + list(record.get("cases") or [])[1:]),
+            "a case stops naming the visitor's file": dict(
+                record, cases=[dict(first, names_the_visitor_file=False)]
+                + list(record.get("cases") or [])[1:]),
             "the record was taken against another page": dict(record, page_sha256="0" * 64),
-            "the record carries no message": dict(record, message=""),
+            "the record carries only one case": dict(record, cases=[first]),
+            "the count disagrees with the cases": dict(record, internal_paths_shown=3),
         }
         folder = tempfile.mkdtemp(prefix="console-refusal-")
         try:
@@ -96,9 +111,9 @@ def main(argv=None) -> int:
         print("FAIL  %s" % problem, file=sys.stderr)
     if found:
         return 1
-    print("console refusal: 1 record read, measured against docs/console.html %s, the message "
-          "names %r and shows no internal path"
-          % (page_sha[:12], record.get("input")))
+    print("console refusal: %d case(s) read, measured against docs/console.html %s, no line "
+          "names a path under /work/ and the refusal names the file the visitor chose"
+          % (len(record.get("cases") or []), page_sha[:12]))
     return 0
 
 

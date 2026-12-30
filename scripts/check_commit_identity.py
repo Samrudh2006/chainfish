@@ -137,6 +137,31 @@ def staged_identity() -> List[str]:
     return problems
 
 
+TRAILER = "Committed-by: scripts/commit.sh"
+
+
+def provenance_problems(history: List[Tuple[str, str, str, str]]) -> List[str]:
+    """Every commit after the first marked one must carry the mark.
+
+    scripts/commit.sh writes "Committed-by: scripts/commit.sh" into the message and enables the
+    prepare-commit-msg hook, which refuses a commit that did not come from it. A clone whose
+    hooks do not run - this environment injects core.hooksPath=/dev/null - has no hook to
+    refuse anything, so the mark is what a hand-made commit cannot fake by accident: this reads
+    the history and fails on any commit after the first marked one that lacks it.
+
+    Bootstrapped rather than pinned to a sha: the first commit that carries the trailer starts
+    the rule, so the guard needs no constant to drift.
+    """
+    bodies = [(sha, body) for sha, _a, _c, body in history]
+    first = next((i for i, (_sha, body) in enumerate(bodies) if TRAILER in body), None)
+    if first is None:
+        return []
+    return ["%s was committed after the script became the only path and does not carry %r; "
+            "commit through scripts/commit.sh" % (sha, TRAILER)
+            for sha, body in bodies[first + 1:] if TRAILER not in body]
+
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="fail when a commit is not his")
     parser.add_argument("--limit", type=int, default=0,
@@ -154,6 +179,7 @@ def main(argv=None) -> int:
         # how an agent's name ends up on a public commit, and reading only the history
         # cannot see that until the commit exists.
         problems = check_history(args.limit)
+        problems += provenance_problems(history(args.limit))
         if not args.history_only:
             problems += staged_identity()
     if problems:

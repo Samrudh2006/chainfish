@@ -38,7 +38,12 @@ fi
 python3 scripts/check_staged.py --intends-all
 
 # 3. commit, then read it back
-git commit "$@"
+#
+# The hook is enabled for this one command (-c beats the environment's core.hooksPath=/dev/null)
+# and the commit is marked, so a commit made by hand is visibly different from one made here and
+# scripts/check_commit_identity.py can fail on it.
+export CHAINFISH_COMMIT_SCRIPT=1
+git -c core.hooksPath=.githooks commit --trailer "Committed-by: scripts/commit.sh" "$@"
 read_back=$(git log -1 --format='%an <%ae> / %cn <%ce>')
 echo "$read_back"
 case "$read_back" in

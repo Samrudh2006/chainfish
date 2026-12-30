@@ -1,0 +1,16 @@
+#!/bin/sh
+# Refuse a commit that did not come through scripts/commit.sh.
+#
+# The script sets the identity, checks what is staged and marks the commit. A commit made by
+# hand can still carry the right identity by luck of the clone's config, which is what happened
+# twice on 30 Dec; this makes the script the only path rather than the remembered one.
+#
+# It only runs in a clone whose hooks are enabled - commit.sh enables them for its own commit
+# with -c core.hooksPath=.githooks, because this environment injects /dev/null. The guard in
+# scripts/check_commit_identity.py is what catches a hand-made commit in a clone where no hook
+# runs at all, by requiring the trailer the script writes.
+if [ "${CHAINFISH_COMMIT_SCRIPT:-}" != "1" ]; then
+  echo "refusing: commits go through scripts/commit.sh, which sets the identity and the trailer" >&2
+  echo "          (CHAINFISH_COMMIT_SCRIPT is not set, so this commit did not come from it)" >&2
+  exit 1
+fi

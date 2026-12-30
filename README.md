@@ -271,10 +271,10 @@ CC-BY-4.0, public, needs no account, and ships the page HTML itself
 (<https://huggingface.co/datasets/phreshphish/phreshphish>, arXiv:2507.10854). 40 phishing pages and 40 benign
 pages from one shard of the test split, analysed as bare files and then again with the URL the corpus recorded:
 
-| Run | Phishing detected (40) | Benign flagged (40) |
-|---|---|---|
-| bare file | **1/40 (2.5%)** | 4/40 (10.0%) |
-| with the recorded URL | **4/40 (10.0%)** | 6/40 (15.0%) |
+| Run | Phishing detected (40) | Benign flagged (40) | Source |
+|---|---|---|---|
+| bare file | **1/40 (2.5%)** | 4/40 (10.0%) | `eval/phreshphish.json` |
+| with the recorded URL | **4/40 (10.0%)** | 6/40 (15.0%) | `eval/phreshphish.json` |
 
 This is the worst number in this repository and it is here on purpose. The reason is measured, not guessed: the
 rules need a credential form to fire, and only 2 of these 40 phishing pages carry one - 13 of the 40 score zero.

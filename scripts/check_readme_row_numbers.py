@@ -19,6 +19,10 @@ different defects:
                             the row states a number that is real, but belongs to a different
                             row's source. A pair check passes this; a column check catches it.
 
+A table with no source column is outside this check entirely, and the summary counts those rows
+rather than leaving them implied: "0 problems" over four rows is not a pass over a README of
+sixty-six, and a reader should be able to see the difference without opening the file.
+
 Cross-repository rows name the repository in the source cell: `loghawk:eval/results.json`.
 Such a source is read at the commit this repository pins that repository at, not at its
 origin/main, because a number checked against a newer commit than the one drawn is stale in
@@ -228,7 +232,7 @@ def rows_of(text: str):
 # one, so a commit that fixes a stale row would be checked against the text it replaces and
 # could never pass. A sibling repository is still read at its pin: that is a different
 # question, and the pin is what makes a cross-repository number reproducible.
-def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int]:
+def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int, int]:
     text = git(repo, "show", "%s:README.md" % ref)
     problems: list[str] = []
     cache: dict = {}
@@ -247,11 +251,18 @@ def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int]:
     parsed = []
     notes: list[str] = []
     section = ""
+    outside = 0
     for kind, header, cells in rows_of(text):
         if kind == "section":
             section = header
             continue
         if not any(SOURCE_HEADER.search(h) for h in header):
+            # A table with no source column is outside this check, and a summary that says
+            # "0 problems" without saying so reads as a pass over the whole README. Counted,
+            # not failed: most such tables are prose or images, and turning them into problems
+            # is how a report gets switched off.
+            if any(NUMBER.search(c) for c in cells):
+                outside += 1
             continue
         column = next(i for i, h in enumerate(header) if SOURCE_HEADER.search(h))
         if column >= len(cells):
@@ -357,7 +368,7 @@ def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int]:
     # A unit mismatch is information, not a defect: the row states the right number in the unit
     # a reader wants and the file stores it in another. It is printed as a note and does not fail.
     problems = notes + [("NOTE " + p if p.startswith("UNIT ") else p) for p in problems]
-    return problems, len(parsed), checked
+    return problems, len(parsed), checked, outside
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -368,7 +379,7 @@ def main(argv: list[str] | None = None) -> int:
     repo = os.path.abspath(args.repo)
     name = os.path.basename(repo.rstrip("/"))
     try:
-        problems, rows, checked = check(repo, args.ref)
+        problems, rows, checked, outside = check(repo, args.ref)
     except SystemExit as exc:
         print("skip  %s: %s" % (name, exc))
         return 0
@@ -383,8 +394,9 @@ def main(argv: list[str] | None = None) -> int:
     kinds = {}
     for problem in failures:
         kinds[problem.split(" ")[0].rstrip(":")] = kinds.get(problem.split(" ")[0].rstrip(":"), 0) + 1
-    print("%-14s %d row(s) with a named source, %d number(s) checked, %d problem(s), %d note(s)%s"
-          % (name, rows, checked, len(failures), len(notes),
+    print("%-14s %d row(s) with a named source, %d number(s) checked, %d problem(s), %d note(s), "
+          "%d row(s) in tables that name no source (not checked)%s"
+          % (name, rows, checked, len(failures), len(notes), outside,
              "".join(" %s=%d" % (k, v) for k, v in sorted(kinds.items()))))
     if checked == 0:
         print("  - EXAMINED NOTHING %s: no row with a named source and a number, so this run is "

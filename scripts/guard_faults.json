@@ -1,0 +1,335 @@
+{
+  "note": "One fault per guard, planted by scripts/check_guards_fail.py in a throwaway copy of the tree. Each entry names the file, the exact text to break, and why that break is the thing the guard exists to catch: a fault nobody can read the purpose of proves only that a guard can crash. The text must occur exactly once, or the harness refuses it, because a mutation that lands in five places cannot say which one the guard caught. kind is edit (text), create (a file that should not exist), truncate (a file left half-written) or cmd (a state git has to be put into, with cleanup saying how to put it back). kind skip carries the reason a guard cannot be faulted here.",
+  "faults": {
+    "scripts/check_assets.py": {
+      "kind": "edit",
+      "file": "docs/index.html",
+      "old": "href=\"favicon.svg\"",
+      "new": "href=\"favicon-missing.svg\"",
+      "why": "a page that asks for a file the repository does not carry"
+    },
+    "scripts/check_benchmark_numbers.py": {
+      "kind": "edit",
+      "file": "docs/BENCHMARK.md",
+      "old": "| bare file | 10 | 9 | 19 | 32 |",
+      "new": "| bare file | 11 | 9 | 19 | 32 |",
+      "why": "a matrix cell that the committed run does not produce"
+    },
+    "scripts/check_ci_parity.py": {
+      "kind": "multi",
+      "steps": [
+        {
+          "kind": "create",
+          "file": "scripts/verify_planted.py",
+          "text": "#!/usr/bin/env python3\n\"\"\"Planted: a check the build runs and the local runner never enumerates.\"\"\"\n\nimport sys\n\n\nif \"--check\" in sys.argv[1:]:\n    sys.exit(0)\n"
+        },
+        {
+          "kind": "edit",
+          "file": ".github/workflows/tests.yml",
+          "old": "run: python3 scripts/check_corpus_counts.py",
+          "new": "run: python3 scripts/check_corpus_counts.py\n          python3 scripts/verify_planted.py --check"
+        }
+      ],
+      "why": "a check the build runs that nothing local runs"
+    },
+    "scripts/check_ci_profile.py": {
+      "kind": "edit",
+      "file": "scripts/check_all.json",
+      "old": "\"route\": \"nightly and after every deploy, by hand or by a scheduled run of the full gate\"",
+      "new": "\"route\": \"\"",
+      "why": "a guard excluded from the build with no route it runs by instead"
+    },
+    "scripts/check_cited_sources.py": {
+      "kind": "edit",
+      "file": "docs/index.html",
+      "old": "<td data-l=\"file\">results.json &rarr; kits</td>",
+      "new": "<td data-l=\"file\">eval/results-gone.json &rarr; kits</td>",
+      "why": "a page citing a result file the repository does not carry"
+    },
+    "scripts/check_commit_identity.py": {
+      "kind": "cmd",
+      "cmd": [
+        "git",
+        "-c",
+        "user.name=Claude",
+        "-c",
+        "user.email=noreply@anthropic.com",
+        "commit",
+        "--allow-empty",
+        "-q",
+        "-m",
+        "planted: a commit with an agent name on it"
+      ],
+      "proof": "an empty commit authored and committed by Claude",
+      "why": "a commit with an agent name in the author field, which is the one thing that cannot be undone without rewriting public history"
+    },
+    "scripts/check_comparison_rows.py": {
+      "kind": "edit",
+      "file": "docs/COMPARISON.md",
+      "old": "of the five tools compared here",
+      "new": "of the six tools compared here",
+      "why": "a sentence that states a table size the table does not have"
+    },
+    "scripts/check_competitor_links.py": {
+      "kind": "edit",
+      "file": "docs/COMPARISON.md",
+      "old": "[phishkit-analyzer](https://github.com/B0bTheSkull/phishkit-analyzer)",
+      "new": "phishkit-analyzer",
+      "why": "a competitor named without a link to its own page"
+    },
+    "scripts/check_console_local.py": {
+      "kind": "edit",
+      "file": "docs/console.html",
+      "old": "Nothing is uploaded: the page is read in the browser",
+      "new": "Nothing is kept: the page is read in the browser",
+      "why": "the promise the console makes about the visitor's file, withdrawn in the page's own words"
+    },
+    "scripts/check_console_payload.py": {
+      "kind": "edit",
+      "file": "docs/console.html",
+      "old": "(~5.3 MB)",
+      "new": "(~4.3 MB)",
+      "why": "a runtime size the page quotes and the measurement does not"
+    },
+    "scripts/check_console_timings.py": {
+      "kind": "edit",
+      "file": "docs/console.html",
+      "old": "in 99 ms",
+      "new": "in 89 ms",
+      "why": "a timing the page quotes and the measurement does not"
+    },
+    "scripts/check_corpus_counts.py": {
+      "kind": "edit",
+      "file": "README.md",
+      "old": "29/29 kits and 41/41 login pages",
+      "new": "29/29 kits and 40/40 login pages",
+      "why": "a corpus count the manifest does not carry"
+    },
+    "scripts/check_demo_reproducible.py": {
+      "kind": "edit",
+      "file": "eval/demo-run.json",
+      "old": "\"verdict\": \"malicious\"",
+      "new": "\"verdict\": \"clean\"",
+      "why": "a committed demo run whose verdict the current engine does not produce"
+    },
+    "scripts/check_engine_parity.py": {
+      "kind": "edit",
+      "file": "eval/engine-parity.json",
+      "old": "\"agree\": 5",
+      "new": "\"agree\": 4",
+      "why": "a parity record whose summary disagrees with its own rows"
+    },
+    "scripts/check_engine_sync.py": {
+      "kind": "create",
+      "file": "docs/engine/chainfish/_planted.py",
+      "text": "# a module the console never loads\n",
+      "why": "an engine module in the console's copy that the console does not load"
+    },
+    "scripts/check_header_svg.py": {
+      "kind": "edit",
+      "file": "docs/img/chainfish-header.svg",
+      "old": ">10 of 29<",
+      "new": ">11 of 29<",
+      "why": "a figure drawn in the README header that the eval does not state"
+    },
+    "scripts/check_headings.py": {
+      "kind": "edit",
+      "file": "docs/facts.html",
+      "old": "<h1>Facts page</h1>",
+      "new": "<h2>Facts page</h2>",
+      "why": "a page with no h1"
+    },
+    "scripts/check_limits_backed.py": {
+      "kind": "edit",
+      "file": "README.md",
+      "old": "`scripts/check_suffix_list.py` counts the file the README quotes",
+      "new": "`scripts/check_suffix_list_gone.py` counts the file the README quotes",
+      "why": "a stated limit that names a check the repository does not have"
+    },
+    "scripts/check_live.py": {
+      "kind": "skip",
+      "why": "fetches the live site over the network; check_all.json excludes it from the build for that reason and names its nightly route"
+    },
+    "scripts/check_overflow.py": {
+      "kind": "edit",
+      "file": "eval/overflow.json",
+      "old": "\"docOverflow\": 0,\n      \"page\": \"index.html\",\n      \"pastEdge\": 0,\n      \"preHidden\": 0,\n      \"tableHidden\": 0,\n      \"width\": 1440",
+      "new": "\"docOverflow\": 1,\n      \"page\": \"index.html\",\n      \"pastEdge\": 0,\n      \"preHidden\": 0,\n      \"tableHidden\": 0,\n      \"width\": 1440",
+      "why": "a recorded page that scrolls sideways at a width a visitor uses"
+    },
+    "scripts/check_page.py": {
+      "kind": "edit",
+      "file": "docs/index.html",
+      "old": "<td data-l=\"result\">10 of 29</td>",
+      "new": "<td data-l=\"result\">11 of 29</td>",
+      "why": "a harvest number on the page that the committed eval does not produce"
+    },
+    "scripts/check_page_complete.py": {
+      "kind": "truncate",
+      "file": "docs/facts.html",
+      "keep": 0.6,
+      "why": "a page left half-written by a run killed between the truncate and the last write"
+    },
+    "scripts/check_palette.py": {
+      "kind": "edit",
+      "file": "docs/facts.html",
+      "old": "<h1>Facts page</h1>",
+      "new": "<style>:root{--bg:#0b3d2e}</style><h1>Facts page</h1>",
+      "why": "a second :root block that silently overrides the palette"
+    },
+    "scripts/check_published_embed.py": {
+      "kind": "edit",
+      "file": "docs/console.html",
+      "old": "\"page_url\": \"https://login-office365.example/\",\n   \"verdict\": \"malicious\",",
+      "new": "\"page_url\": \"https://login-office365.example/\",\n   \"verdict\": \"clean\",",
+      "why": "the copy of the demo run embedded in the console drifting from the committed run"
+    },
+    "scripts/check_readme_numbers.py": {
+      "kind": "edit",
+      "file": "README.md",
+      "old": "| 25 | 21/29 (72.4%) | 29/41 (70.7%) |",
+      "new": "| 25 | 21/29 (72.4%) | 30/41 (70.7%) |",
+      "why": "a threshold row whose count disagrees with the curve the file records"
+    },
+    "scripts/check_readme_render.py": {
+      "kind": "skip",
+      "why": "HEADs every URL the README cites, so it needs a third-party network; check_all.json excludes it from the build for that reason and names its nightly route"
+    },
+    "scripts/check_readme_row_numbers.py": {
+      "kind": "cmd",
+      "cmd": [
+        "sh",
+        "-c",
+        "sed -i 's/| +12.5 points |/| +12.4 points |/' README.md && git -c user.name='Venkata Satya Samrudh Dwivedula' -c user.email='samrudhdwivedula12@gmail.com' commit -qam planted"
+      ],
+      "proof": "the derived gap row committed with a value that no longer recomputes",
+      "why": "a derived row whose printed value no longer recomputes from the record at the pin (this guard reads HEAD, so the fault has to be committed)"
+    },
+    "scripts/check_results_consistency.py": {
+      "kind": "edit",
+      "file": "eval/results.json",
+      "old": "\"chainfish_harvest_detected\": 10",
+      "new": "\"chainfish_harvest_detected\": 11",
+      "why": "a summary count that disagrees with the per-file rows beneath it"
+    },
+    "scripts/check_sample_report.py": {
+      "kind": "edit",
+      "file": "docs/sample-report.html",
+      "old": ">32/100<",
+      "new": ">33/100<",
+      "why": "a published sample report whose score is not the run recorded beside it"
+    },
+    "scripts/check_scores.py": {
+      "kind": "edit",
+      "file": "docs/SCORES.md",
+      "old": "| index.html | 100 | 100 | 100 | 100 | 0 |",
+      "new": "| index.html | 99 | 100 | 100 | 100 | 0 |",
+      "why": "a Lighthouse score the recorded run does not carry"
+    },
+    "scripts/check_staged.py": {
+      "kind": "cmd",
+      "cmd": [
+        "sh",
+        "-c",
+        "git update-index --assume-unchanged docs/facts.html && sed -i 's/<h1>/<H1>/' docs/facts.html && git add docs/facts.html"
+      ],
+      "proof": "docs/facts.html changed and added while git was told to ignore it",
+      "cleanup": [
+        [
+          "git",
+          "update-index",
+          "--no-assume-unchanged",
+          "docs/facts.html"
+        ]
+      ],
+      "why": "a change git will not actually stage"
+    },
+    "scripts/check_suffix_list.py": {
+      "kind": "edit",
+      "file": "README.md",
+      "old": "the 81 ccTLD second levels",
+      "new": "the 80 ccTLD second levels",
+      "why": "a count of second levels that the bundled list does not have"
+    },
+    "scripts/check_svg_bounds.py": {
+      "kind": "edit",
+      "file": "docs/img/chainfish-header.svg",
+      "old": "<rect x=\"0\" y=\"0\" width=\"940\" height=\"3\" fill=\"#B3261E\"/>",
+      "new": "<rect x=\"0\" y=\"0\" width=\"940\" height=\"900\" fill=\"#B3261E\"/>",
+      "why": "a drawn element outside the chart's own viewBox"
+    },
+    "scripts/check_svg_claims.py": {
+      "kind": "cmd",
+      "cmd": [
+        "sh",
+        "-c",
+        "sed -i 's/>29 of 29</>28 of 29</' docs/img/chainfish-header.svg && git -c user.name='Venkata Satya Samrudh Dwivedula' -c user.email='samrudhdwivedula12@gmail.com' commit -qam planted"
+      ],
+      "proof": "a drawn figure committed out of step with its claim record",
+      "why": "a number drawn in an SVG that its figures record does not state (this guard reads HEAD, so the fault has to be committed)"
+    },
+    "scripts/check_test_count.py": {
+      "kind": "edit",
+      "file": "README.md",
+      "old": "# 130 tests",
+      "new": "# 129 tests",
+      "why": "a stated test count that the suite does not collect"
+    },
+    "scripts/check_test_parity.py": {
+      "kind": "create",
+      "file": "tests/test_planted_pytest_only.py",
+      "text": "\"\"\"Planted: a test only pytest collects, so the two runners disagree.\"\"\"\n\n\ndef test_only_pytest_collects_this():\n    assert True\n",
+      "why": "a test file unittest does not collect and pytest does"
+    },
+    "scripts/check_theme_control.py": {
+      "kind": "edit",
+      "file": "docs/index.html",
+      "old": "class=\"sys-theme\"",
+      "new": "class=\"sys-theme-off\"",
+      "why": "a page that ships a dark palette with no theme control"
+    },
+    "scripts/check_user_facing_names.py": {
+      "kind": "edit",
+      "file": "docs/facts.html",
+      "old": "</body>",
+      "new": "<p>Claude wrote this.</p></body>",
+      "why": "an agent name in the copy a visitor reads"
+    },
+    "scripts/check_worktree_matches_index.py": {
+      "kind": "cmd",
+      "cmd": [
+        "sh",
+        "-c",
+        "git update-index --assume-unchanged docs/facts.html && sed -i 's/<h1>/<H1>/' docs/facts.html"
+      ],
+      "proof": "docs/facts.html edited while git was told to report it clean",
+      "cleanup": [
+        [
+          "git",
+          "update-index",
+          "--no-assume-unchanged",
+          "docs/facts.html"
+        ]
+      ],
+      "why": "a file whose bytes differ from the index while git reports it clean"
+    },
+    "scripts/render_charts.py": {
+      "kind": "edit",
+      "file": "docs/img/curve-kit-legit.svg",
+      "old": ">50%<",
+      "new": ">51%<",
+      "why": "a drawn chart value that the chart's source data no longer produces"
+    },
+    "scripts/render_figures.py": {
+      "kind": "edit",
+      "file": "results/figures.json",
+      "old": "\"value\": \"29 of 29\"",
+      "new": "\"value\": \"28 of 29\"",
+      "why": "a published figure whose value its own source file no longer produces"
+    },
+    "scripts/check_guards_fail.py": {
+      "kind": "skip",
+      "why": "this harness does not fault itself: its --self-test proves it reports an unproved guard and refuses a fault that changes nothing"
+    }
+  }
+}

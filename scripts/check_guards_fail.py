@@ -1,0 +1,347 @@
+#!/usr/bin/env python3
+"""Prove every guard fails when its fault is planted.
+
+check_all.py proves the guards pass. That is half of a guard: one that has only
+ever printed ok has never run the line that prints FAIL, so nobody knows it can
+fail. check_all --self-test breaks numbers in one page and requires *some* guard to
+reject them, which is a proof of the set and not of the members.
+
+This is the per-guard proof. For every guard it copies the tree into a temporary
+directory, runs the guard there unmodified and requires exit 0, plants the fault
+that guard exists to catch - refusing to continue unless the bytes actually
+changed - runs the guard again and requires a non-zero exit, then puts the copy
+back and requires it to be clean.
+
+The faults live in scripts/guard_faults.json: the file, the exact text to break,
+and why that break is the thing the guard exists to catch. A guard with no entry
+fails this run, so a guard added tomorrow cannot land without either a fault or a
+written reason it has none. The number of guards proved is a floor in
+scripts/check_all.json (guards_fail_floor): raising it is the commit that adds a
+fault, and lowering it is a red build that needs a reason.
+
+    python3 scripts/check_guards_fail.py                  # prove every guard
+    python3 scripts/check_guards_fail.py --only scripts/check_page.py
+    python3 scripts/check_guards_fail.py --self-test      # prove this harness can say no
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+# The enumeration is check_all's, so a guard added tomorrow is in this harness the
+# same day. A second list here would be a memory of the first one.
+import check_all  # noqa: E402
+
+ROOT = check_all.ROOT
+CONFIG = os.path.join(ROOT, "scripts", "check_all.json")
+TABLE = os.path.join(ROOT, "scripts", "guard_faults.json")
+SELF = "scripts/check_guards_fail.py"
+TIMEOUT = 240
+
+
+class FaultError(Exception):
+    """The fault could not be planted, so nothing was proved either way."""
+
+
+def guards() -> list:
+    """Every guard check_all runs, as repository-relative names with forward slashes."""
+    return [(os.path.relpath(path, ROOT).replace(os.sep, "/"), extra)
+            for path, extra in check_all.guards()]
+
+
+def faults() -> dict:
+    with open(TABLE, encoding="utf-8") as fh:
+        return json.load(fh).get("faults", {})
+
+
+def floor() -> int:
+    try:
+        with open(CONFIG, encoding="utf-8") as fh:
+            return int(json.load(fh).get("guards_fail_floor", 0))
+    except (OSError, ValueError):
+        return 0
+
+
+def _sha(path: str) -> str:
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
+
+
+def _git(cwd: str, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", cwd] + list(args), capture_output=True, text=True)
+
+
+def scratch_copy() -> tuple:
+    """A throwaway copy of the tree, and the commit it starts from.
+
+    A copy and not the real tree: a fault is planted 40 times in a run, and one
+    finally block that does not fire would leave the repository with a broken page
+    in it. The copy carries .git because several guards read history.
+    """
+    parent = tempfile.mkdtemp(prefix="guards-fail-")
+    dst = os.path.join(parent, "repo")
+    shutil.copytree(ROOT, dst, symlinks=True,
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".mypy_cache",
+                                                  "node_modules", ".pytest_cache"))
+    head = _git(dst, "rev-parse", "HEAD").stdout.strip()
+    if not head:
+        raise FaultError("the copy at %s is not a git repository, so the guards that read "
+                         "history cannot run there" % dst)
+    return parent, dst, head
+
+
+def restore(cwd: str, spec: dict, base: str) -> None:
+    """Put the copy back exactly as it was, and prove it came back."""
+    for cmd in spec.get("cleanup", []):
+        subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    _git(cwd, "reset", "-q", "--hard", base)
+    _git(cwd, "clean", "-fdq")
+    dirty = _git(cwd, "status", "--porcelain").stdout.strip()
+    if dirty:
+        raise FaultError("the copy did not come back clean after this fault: %s"
+                         % ", ".join(dirty.splitlines()[:3]))
+
+
+def plant(cwd: str, spec: dict) -> str:
+    """Apply the fault. Returns a one-line proof that the bytes changed.
+
+    The proof is the point: a mutation that silently does nothing makes the guard
+    look proved when nothing was planted at all, which is the failure mode this
+    whole harness exists to close.
+    """
+    kind = spec.get("kind")
+    if kind == "multi":
+        # A fault that takes more than one change: a check the build runs needs both the
+        # script and the step that runs it. Each step is proved on its own, so a step that
+        # silently did nothing cannot hide behind the one beside it.
+        return "; ".join(plant(cwd, step) for step in spec["steps"])
+    if kind == "edit":
+        path = os.path.join(cwd, spec["file"])
+        if not os.path.exists(path):
+            raise FaultError("%s does not exist in the copy" % spec["file"])
+        with open(path, encoding="utf-8", newline="") as fh:
+            before = fh.read()
+        old, new = spec["old"], spec["new"]
+        if old == new:
+            raise FaultError("the fault replaces the text with itself, which changes nothing")
+        seen = before.count(old)
+        if seen != 1:
+            raise FaultError("%r occurs %d times in %s and a fault that does not land exactly "
+                             "once cannot say what it broke" % (old[:60], seen, spec["file"]))
+        sha_before = _sha(path)
+        with open(path, "w", encoding="utf-8", newline="") as fh:  # write-scope: temp - the fault is planted in a throwaway copy of the tree, never in this one
+            fh.write(before.replace(old, new))
+        sha_after = _sha(path)
+        if sha_before == sha_after:
+            raise FaultError("%s has the same sha256 after the fault was written" % spec["file"])
+        return "%s %s -> %s" % (spec["file"], sha_before[:8], sha_after[:8])
+    if kind == "create":
+        path = os.path.join(cwd, spec["file"])
+        if os.path.exists(path):
+            raise FaultError("%s already exists, so creating it proves nothing" % spec["file"])
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:  # write-scope: temp - the fault is planted in a throwaway copy of the tree, never in this one
+            fh.write(spec["text"])
+        return "%s created %s" % (spec["file"], _sha(path)[:8])
+    if kind == "truncate":
+        path = os.path.join(cwd, spec["file"])
+        with open(path, "rb") as fh:
+            data = fh.read()
+        keep = int(len(data) * float(spec.get("keep", 0.5)))
+        if keep <= 0 or keep >= len(data):
+            raise FaultError("%s cannot be truncated to %d of %d bytes"
+                             % (spec["file"], keep, len(data)))
+        with open(path, "wb") as fh:  # write-scope: temp - the fault is planted in a throwaway copy of the tree, never in this one
+            fh.write(data[:keep])
+        if _sha(path) == hashlib.sha256(data).hexdigest():
+            raise FaultError("%s has the same sha256 after truncation" % spec["file"])
+        return "%s truncated %d -> %d bytes" % (spec["file"], len(data), keep)
+    if kind == "cmd":
+        result = subprocess.run(spec["cmd"], cwd=cwd, capture_output=True, text=True)
+        if result.returncode != 0:
+            raise FaultError("the fault command failed: %s"
+                             % ((result.stderr or result.stdout).strip().splitlines() or ["?"])[-1])
+        return spec.get("proof") or " ".join(spec["cmd"])[:70]
+    raise FaultError("unknown fault kind %r" % kind)
+
+
+def run_guard(cwd: str, name: str, extra: list) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, os.path.join(cwd, name)] + list(extra),
+                          cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT)
+
+
+def _last(result: subprocess.CompletedProcess) -> str:
+    lines = (result.stdout + result.stderr).strip().splitlines()
+    return lines[-1][:90] if lines else "no output"
+
+
+def prove(cwd: str, base: str, name: str, extra: list, spec: dict) -> tuple:
+    """Clean pass, planted fault, rejection. Returns (proved, message)."""
+    clean = run_guard(cwd, name, extra)
+    if clean.returncode != 0:
+        restore(cwd, spec, base)
+        return False, ("the pass case does not pass: exit %d on an unmodified copy (%s)"
+                       % (clean.returncode, _last(clean)))
+    proof = plant(cwd, spec)
+    try:
+        broken = run_guard(cwd, name, extra)
+    finally:
+        restore(cwd, spec, base)
+    if broken.returncode == 0:
+        return False, ("passed with its fault planted (%s): the guard cannot catch the thing "
+                       "this fault says it exists for" % proof)
+    return True, "%s -> exit %d: %s" % (proof, broken.returncode, _last(broken))
+
+
+def run(only: str = "", verbose: bool = True) -> int:
+    table = faults()
+    parent, cwd, base = scratch_copy()
+    proved, skipped, failures, unproved = 0, [], [], []
+    try:
+        for name, extra in guards():
+            spec = table.get(name)
+            if not spec:
+                failures.append("%s has no entry in scripts/guard_faults.json: a guard with no "
+                                "fault and no written reason it cannot have one is a claim that "
+                                "it can fail" % name)
+                continue
+            if spec.get("kind") == "skip":
+                skipped.append((name, spec.get("why", "no reason given")))
+                if verbose:
+                    print("skip %-38s %s" % (name, spec.get("why", "no reason given")))
+                continue
+            if only and name != only:
+                continue
+            try:
+                ok, message = prove(cwd, base, name, extra, spec)
+            except FaultError as exc:
+                failures.append("%s: %s" % (name, exc))
+                _git(cwd, "reset", "-q", "--hard", base)
+                _git(cwd, "clean", "-fdq")
+                continue
+            except subprocess.TimeoutExpired:
+                failures.append("%s did not finish inside %ds with its fault planted"
+                                % (name, TIMEOUT))
+                continue
+            if ok:
+                proved += 1
+                if verbose:
+                    print("ok   %-38s %s" % (name, message))
+            else:
+                unproved.append((name, message))
+                if verbose:
+                    print("FAIL %-38s %s" % (name, message))
+    finally:
+        shutil.rmtree(parent, ignore_errors=True)
+
+    known = {name for name, _ in guards()}
+    for name in sorted(set(table) - known):
+        failures.append("scripts/guard_faults.json names %r, which is not a guard this "
+                        "repository has: a fault for a guard that does not exist proves nothing"
+                        % name)
+
+    for name, message in unproved:
+        print("FAIL %s: %s" % (name, message), file=sys.stderr)
+        failures.append("%s was not proved: %s" % (name, message))
+    for message in failures:
+        print("FAIL %s" % message, file=sys.stderr)
+
+    total = len(guards())
+    want = floor()
+    if proved < want:
+        failures.append("%d guard(s) proved to fail and the floor is %d: a fault has been removed "
+                        "or a guard stopped catching its own" % (proved, want))
+        print("FAIL %d guard(s) proved to fail and the floor is %d" % (proved, want), file=sys.stderr)
+    verdict = "PASS" if not failures else "FAIL"
+    print("RESULT: %s  %d of %d guards proved to fail (floor %d), %d skipped with a reason"
+          % (verdict, proved, total, want, len(skipped)))
+    return 0 if not failures else 1
+
+
+def self_test() -> int:
+    """Prove this harness can report an unproved guard, and refuses a fault that does nothing.
+
+    Two failures are possible in a harness like this one: it plants a byte the guard
+    does not read and calls the guard proved because the run failed for another
+    reason, or it plants nothing at all and calls the guard proved because the copy
+    was already broken. Both are checked here on one guard, with the clean pass and
+    the faulted run counted so a silent pass cannot read as a success.
+    """
+    table = faults()
+    name = "scripts/check_suffix_list.py"
+    if name not in table:
+        print("FAIL no fault for %s to test the harness against" % name, file=sys.stderr)
+        return 1
+    parent, cwd, base = scratch_copy()
+    problems = []
+    try:
+        spec = table[name]
+        clean = run_guard(cwd, name, [])
+        if clean.returncode != 0:
+            problems.append("%s does not pass on a clean copy, so the harness cannot tell a "
+                            "fault it caught from a tree already broken" % name)
+        decoy = {"kind": "edit", "file": "docs/facts.html",
+                 "old": "<h1>Facts page</h1>", "new": "<h1>Facts page.</h1>",
+                 "why": "a byte no guard here reads"}
+        try:
+            plant(cwd, decoy)
+            decoy_run = run_guard(cwd, name, [])
+            if decoy_run.returncode == 0:
+                print("ok   a fault the guard does not read leaves it passing, so a planted "
+                      "fault is not mistaken for a caught one")
+            else:
+                problems.append("%s failed on a decoy edit in docs/facts.html, which it does not "
+                                "read: a guard failing for another reason would be scored as "
+                                "proved" % name)
+        finally:
+            restore(cwd, decoy, base)
+
+        for bad, why in (({"kind": "edit", "file": "docs/facts.html", "old": "facts",
+                           "new": "facts"}, "a fault that replaces text with itself"),
+                         ({"kind": "edit", "file": "docs/facts.html", "old": "e",
+                           "new": "3"}, "a fault whose text occurs everywhere")):
+            try:
+                plant(cwd, bad)
+                problems.append("the harness planted %s instead of refusing it" % why)
+            except FaultError:
+                print("ok   refused %s" % why)
+            finally:
+                restore(cwd, bad, base)
+
+        proved, message = prove(cwd, base, name, [], spec)
+        if proved:
+            print("ok   %s proved: %s" % (name, message))
+        else:
+            problems.append("%s was not proved: %s" % (name, message))
+    finally:
+        shutil.rmtree(parent, ignore_errors=True)
+    for problem in problems:
+        print("FAIL %s" % problem, file=sys.stderr)
+    print("RESULT: %s  the harness reports an unproved guard and refuses a fault that changes "
+          "nothing" % ("PASS" if not problems else "FAIL"))
+    return 0 if not problems else 1
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--only", default="", help="prove one guard, by its path")
+    parser.add_argument("--self-test", action="store_true",
+                        help="prove this harness reports an unproved guard")
+    parser.add_argument("--quiet", action="store_true")
+    args = parser.parse_args(argv)
+    if args.self_test:
+        return self_test()
+    return run(only=args.only, verbose=not args.quiet)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

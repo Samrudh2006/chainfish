@@ -1,0 +1,6 @@
+# Checkouts are the same bytes on every platform.
+#
+# Without this, a Windows checkout converts line endings, the working tree no longer matches
+# the blobs in the index, and scripts/check_staged.py reports files that nobody changed - which
+# is exactly what failed the windows legs of the first CI run of the guard profile.
+* text=auto eol=lf

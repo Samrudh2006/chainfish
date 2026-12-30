@@ -47,6 +47,46 @@ scan for plain writes, a `scripts/_plant.py` writing `docs/index.html` with a pl
 planted, the guard was watched to exit 1 and name the line, and the file was removed. Do that
 rather than reasoning about whether the guard would catch it.
 
+## Prove every guard, not one of them
+
+`scripts/check_all.py --self-test` breaks numbers in the index page and requires *some* guard to
+reject them. That is a proof of the set and it says nothing about any guard in it: fourteen guards
+carried a `--self-test` of their own and nothing ran it, and the other twenty-eight had never been
+shown to be able to fail at all.
+
+`scripts/check_guards_fail.py` is the per-guard proof. For every guard it copies the tree into a
+temporary directory, runs the guard there unmodified and requires exit 0, plants the fault that
+guard exists to catch, runs it again and requires a non-zero exit, then puts the copy back and
+requires it to be clean. Each fault lives in `scripts/guard_faults.json` with the file, the exact
+text and the reason that break is the thing the guard exists for. The harness refuses a mutation
+whose text does not occur exactly once, or that leaves the same sha256 behind, because a fault that
+silently does nothing scores a guard as proved when nothing was planted.
+
+39 of 42 guards are proved on every run, with a floor of 39 in `scripts/check_all.json`. The three
+that are not: this harness does not fault itself, and `check_live` and `check_readme_render` need a
+third-party network, which is the reason the ci profile already excludes them.
+
+**This is why `check_all` takes 65 seconds and not 23.** The cost is deliberate and it is the right
+side of the trade: proving 39 guards on every run is worth more than running them faster. A build
+that gets three times slower should say so where the next reader looks.
+
+Four things the first fault table got wrong, each of them about guards rather than about the table:
+
+* **A guard's subject is not always the worktree.** `check_svg_claims` and `check_readme_row_numbers`
+  read HEAD through `git show`, so an uncommitted edit is invisible to them and their faults have to
+  be commits. The same family as the stat cache `check_worktree_matches_index` exists for: the file
+  in front of you is not always what the guard is reading.
+* **A guard that asks "is everything enumerated" cannot be faulted by adding to the enumeration.** A
+  planted `scripts/build_planted.py` answering `--check` was picked up by `check_all` automatically,
+  so it was covered and `check_ci_parity` rightly passed. The gap only appears with a script the
+  runner does not enumerate.
+* **`check_commit_identity` fails in a fresh clone until the clone configures the identity**, because
+  it reads the identity about to be committed. That is why the workflow carries that step, and it is
+  not a red commit.
+* **The harness was caught by two existing guards on its first run** - a plain write with no
+  `# write-scope` marker, and an uncommitted tree. The guards did their job on the thing built to
+  test them.
+
 ## What a guard does not do
 
 A guard proves the named check exists and runs. It does not prove the check asserts the right

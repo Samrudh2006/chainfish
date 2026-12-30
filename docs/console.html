@@ -599,7 +599,13 @@
             "text"
           ].join("\n"));
           timing.textContent = Math.round(performance.now() - started) + " ms in this tab";
-          out.innerHTML = colour(result);
+          // The tool names the path it was handed, and in the browser that path is
+          // /work/<name>: a refusal that reads "/work/refusal-demo.html is empty" tells the
+          // visitor the page lost the file they picked. The sandbox path is swapped for the
+          // name they chose before the text is shown, and colour() escapes every line, so a
+          // filename with markup in it is displayed and not run.
+          var shown = String(result).split(ownPath).join(name || safe);
+          out.innerHTML = colour(shown);
           showVerdict(result);
           var wroteCase = result.indexOf("exit 0") >= 0;
           // The tool warns in the text when a page address could not be read. The status line

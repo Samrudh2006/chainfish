@@ -1,0 +1,11 @@
+{
+  "bytes": 0,
+  "input": "refusal-demo.html",
+  "internal_path_shown": false,
+  "measured_by": "eval/console_refusal.py, driving Chrome against a local http server",
+  "message": "refusal-demo.html is empty (0 bytes): there is nothing to analyse\nexit 2",
+  "names_the_visitor_file": true,
+  "page": "docs/console.html",
+  "page_sha256": "b4908707c728a732ed2dcfe1e081e2c410cb2fa7507c3c52e152f18746763bad",
+  "status_line": "nothing was analysed - the reason is above"
+}

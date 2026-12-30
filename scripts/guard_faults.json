@@ -390,6 +390,13 @@
     "scripts/check_guards_fail.py": {
       "kind": "skip",
       "why": "this harness does not fault itself: its --self-test proves it reports an unproved guard and refuses a fault that changes nothing"
+    },
+    "scripts/check_console_refusal.py": {
+      "kind": "edit",
+      "file": "eval/console-refusal.json",
+      "old": "\"internal_path_shown\": false",
+      "new": "\"internal_path_shown\": true",
+      "why": "a record showing the console handing a visitor an internal path instead of their own filename"
     }
   }
 }

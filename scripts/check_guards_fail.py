@@ -81,11 +81,11 @@ def _git(cwd: str, *args: str) -> subprocess.CompletedProcess:
 
 
 def scratch_copy() -> tuple:
-    """A throwaway copy of the tree, and the commit it starts from.
+    """A throwaway copy of the tree, the commit it starts from, and the lane's own edits.
 
-    A copy and not the real tree: a fault is planted 40 times in a run, and one
-    finally block that does not fire would leave the repository with a broken page
-    in it. The copy carries .git because several guards read history.
+    A copy and not the real tree: a fault is planted 40 times in a run, and one finally
+    block that does not fire would leave the repository with a broken page in it. The copy
+    carries .git because several guards read history.
     """
     parent = tempfile.mkdtemp(prefix="guards-fail-")
     dst = os.path.join(parent, "repo")
@@ -96,19 +96,53 @@ def scratch_copy() -> tuple:
     if not head:
         raise FaultError("the copy at %s is not a git repository, so the guards that read "
                          "history cannot run there" % dst)
-    return parent, dst, head
+    # The lane's uncommitted edits, read from the real tree and not from the copy: the copy
+    # keeps the index's stat cache, so git there reports clean for a file whose bytes have
+    # changed, which is the trap check_worktree_matches_index exists for.
+    dirty = [line[3:].strip() for line in _git(ROOT, "status", "--porcelain").stdout.splitlines()
+             if line.strip() and not line.startswith("??")]
+    return parent, dst, head, dirty
 
 
-def restore(cwd: str, spec: dict, base: str) -> None:
-    """Put the copy back exactly as it was, and prove it came back."""
+def _touched(spec: dict) -> list:
+    """The paths a fault writes, so a restore can put exactly those back."""
+    if spec.get("kind") == "multi":
+        return [step["file"] for step in spec["steps"] if step.get("file")]
+    return [spec["file"]] if spec.get("file") else []
+
+
+def restore(cwd: str, spec: dict, base: str, touched: list, dirty: list) -> None:
+    """Put the copy back as the real tree has it, and prove it for every file it touched.
+
+    git reset --hard undoes a fault that changed or committed a tracked file, and it
+    deliberately leaves untracked files alone, so a fault that created one is undone by
+    removing that file by name. It also reverts the edits the lane had already made, and
+    those are copied back from the real tree: a guard proved in a copy that is not the tree
+    being checked proves something about a tree nobody is working on.
+
+    The check afterwards is on the bytes of the files the fault touched, not on git status:
+    the copy inherits the index's stat cache, so status is the one thing here that cannot be
+    trusted to describe what is on disk.
+    """
     for cmd in spec.get("cleanup", []):
         subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
     _git(cwd, "reset", "-q", "--hard", base)
-    _git(cwd, "clean", "-fdq")
-    dirty = _git(cwd, "status", "--porcelain").stdout.strip()
-    if dirty:
-        raise FaultError("the copy did not come back clean after this fault: %s"
-                         % ", ".join(dirty.splitlines()[:3]))
+    for path in dirty:
+        source = os.path.join(ROOT, path)
+        if os.path.exists(source):
+            shutil.copyfile(source, os.path.join(cwd, path))
+    for path, existed in touched:
+        full = os.path.join(cwd, path)
+        if not existed:
+            if os.path.exists(full):
+                os.remove(full)
+            continue
+        source = os.path.join(ROOT, path)
+        # An untracked file is not restored by git at all, so its faulted bytes are still
+        # there: every touched file is copied back, and then checked.
+        shutil.copyfile(source, full)
+        if _sha(full) != _sha(source):
+            raise FaultError("%s did not come back as the real tree has it" % path)
 
 
 def plant(cwd: str, spec: dict) -> str:
@@ -184,18 +218,19 @@ def _last(result: subprocess.CompletedProcess) -> str:
     return lines[-1][:90] if lines else "no output"
 
 
-def prove(cwd: str, base: str, name: str, extra: list, spec: dict) -> tuple:
+def prove(cwd: str, base: str, pristine: str, name: str, extra: list, spec: dict) -> tuple:
     """Clean pass, planted fault, rejection. Returns (proved, message)."""
+    touched = [(path, os.path.exists(os.path.join(cwd, path))) for path in _touched(spec)]
     clean = run_guard(cwd, name, extra)
     if clean.returncode != 0:
-        restore(cwd, spec, base)
+        restore(cwd, spec, base, touched, pristine)
         return False, ("the pass case does not pass: exit %d on an unmodified copy (%s)"
                        % (clean.returncode, _last(clean)))
     proof = plant(cwd, spec)
     try:
         broken = run_guard(cwd, name, extra)
     finally:
-        restore(cwd, spec, base)
+        restore(cwd, spec, base, touched, pristine)
     if broken.returncode == 0:
         return False, ("passed with its fault planted (%s): the guard cannot catch the thing "
                        "this fault says it exists for" % proof)
@@ -219,7 +254,7 @@ def prove(cwd: str, base: str, name: str, extra: list, spec: dict) -> tuple:
 
 def run(only: str = "", verbose: bool = True) -> int:
     table = faults()
-    parent, cwd, base = scratch_copy()
+    parent, cwd, base, pristine = scratch_copy()
     proved, skipped, failures, unproved = 0, [], [], []
     try:
         for name, extra in guards():
@@ -237,11 +272,14 @@ def run(only: str = "", verbose: bool = True) -> int:
             if only and name != only:
                 continue
             try:
-                ok, message = prove(cwd, base, name, extra, spec)
+                ok, message = prove(cwd, base, pristine, name, extra, spec)
             except FaultError as exc:
                 failures.append("%s: %s" % (name, exc))
                 _git(cwd, "reset", "-q", "--hard", base)
-                _git(cwd, "clean", "-fdq")
+                for path in _touched(spec):
+                    full = os.path.join(cwd, path)
+                    if os.path.exists(full) and not os.path.exists(os.path.join(ROOT, path)):
+                        os.remove(full)
                 continue
             except subprocess.TimeoutExpired:
                 failures.append("%s did not finish inside %ds with its fault planted"
@@ -296,7 +334,7 @@ def self_test() -> int:
     if name not in table:
         print("FAIL no fault for %s to test the harness against" % name, file=sys.stderr)
         return 1
-    parent, cwd, base = scratch_copy()
+    parent, cwd, base, pristine = scratch_copy()
     problems = []
     try:
         spec = table[name]
@@ -318,7 +356,7 @@ def self_test() -> int:
                                 "read: a guard failing for another reason would be scored as "
                                 "proved" % name)
         finally:
-            restore(cwd, decoy, base)
+            restore(cwd, decoy, base, [(path, True) for path in _touched(decoy)], pristine)
 
         for bad, why in (({"kind": "edit", "file": "docs/facts.html", "old": "facts",
                            "new": "facts"}, "a fault that replaces text with itself"),
@@ -330,9 +368,9 @@ def self_test() -> int:
             except FaultError:
                 print("ok   refused %s" % why)
             finally:
-                restore(cwd, bad, base)
+                restore(cwd, bad, base, [(path, True) for path in _touched(bad)], pristine)
 
-        proved, message = prove(cwd, base, name, [], spec)
+        proved, message = prove(cwd, base, pristine, name, [], spec)
         if proved:
             print("ok   %s proved: %s" % (name, message))
         else:

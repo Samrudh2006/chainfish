@@ -1760,6 +1760,39 @@ class PageAddressTests(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(out, "manifest.json")),
                          "a refused page URL must not leave a case behind")
 
+    def test_the_cli_warns_about_a_page_url_it_cannot_read(self):
+        """A URL that parses to nothing must be said out loud, not dropped.
+
+        "http://[::1" is not a URL urlsplit will parse. The console used to score the page as
+        if no address had been given, so a reader who pasted something had no way to know it
+        was not used. The tool now says so and analyses the message alone.
+        """
+        import contextlib
+        import io
+        import tempfile
+        from chainfish import cli
+
+        root = tempfile.mkdtemp(prefix="cf-url3-")
+        page = os.path.join(root, "page.html")
+        open(page, "w", encoding="utf-8").write(
+            '<html><body><form action="/x"><input type=password name=p></form></body></html>')
+        out = os.path.join(root, "case")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            code = cli.main(["analyze", page, "--page-url", "http://[::1", "--out", out])
+        text = buf.getvalue()
+        self.assertEqual(code, 0, "a URL that cannot be read must not cost the reader the analysis")
+        self.assertIn("could not be read", text)
+        self.assertIn("verdict", text.lower())
+
+    def test_the_console_repeats_the_warning_in_its_status(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        page = open(os.path.join(root, "docs", "console.html"), encoding="utf-8").read()
+        self.assertIn('result.indexOf("could not be read")', page,
+                      "the console no longer checks whether the tool warned about the page address")
+        self.assertIn("the page address could not be read, so the score is from the message alone", page,
+                      "the status line no longer carries the warning")
+
     def test_a_page_url_without_a_scheme_is_read_as_a_host(self):
         import contextlib
         import io

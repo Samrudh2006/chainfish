@@ -114,12 +114,23 @@ def _print_summary(payload: Dict[str, object], case_root: str) -> None:
 def cmd_analyze(args: argparse.Namespace) -> int:
     page_url = getattr(args, "page_url", None)
     if page_url:
-        scheme = urlsplit(page_url).scheme.lower()
+        try:
+            scheme = urlsplit(page_url).scheme.lower()
+        except ValueError:
+            # "http://[::1" is not a URL urlsplit will parse. It is still something a reader
+            # typed, so it is warned about below rather than raised at.
+            scheme = ""
         if scheme and scheme not in ("http", "https"):
             print("%r is a %s address, not a page address. This tool reads pages that were served\n"
                   "over http or https, and the page URL is what the host rules compare a brand\n"
                   "against. Nothing was analysed." % (page_url, scheme), file=sys.stderr)
             return 2
+        if not extract.host_of(page_url):
+            # A URL was given and nothing could be read out of it. Saying so and analysing the
+            # message alone is honest; dropping it silently would print a score as if the
+            # reader's input had been used.
+            print("page URL %r could not be read, so no host was compared: the analysis below is "
+                  "from the message alone." % page_url, file=sys.stderr)
     target = args.target
     root = _new_case_root(args.out)
 

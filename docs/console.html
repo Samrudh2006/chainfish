@@ -602,7 +602,13 @@
           out.innerHTML = colour(result);
           showVerdict(result);
           var wroteCase = result.indexOf("exit 0") >= 0;
-          statusEl.textContent = wroteCase ? "analysis finished" : "nothing was analysed - the reason is above";
+          // The tool warns in the text when a page address could not be read. The status line
+          // carries it too, because a reader who pasted something and got a score has no other
+          // way to know their address was not used.
+          var unreadUrl = url && result.indexOf("could not be read") >= 0;
+          statusEl.textContent = !wroteCase ? "nothing was analysed - the reason is above"
+            : unreadUrl ? "analysis finished - the page address could not be read, so the score is from the message alone"
+            : "analysis finished";
           statusEl.className = wroteCase ? "status ready" : "status failed";
           if (wroteCase) offerCase("/work/case-own");
           // The tool's structural claim is that a host is what decides impersonation.

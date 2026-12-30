@@ -18,6 +18,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from chainfish import fetch  # noqa: E402
+from atomic_io import atomic_text
 
 TARGETS = ["https://example.com/", "http://example.com/"]
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "eval", "server-probe.json")
@@ -40,7 +41,7 @@ def main() -> int:
             (tls.get("sha256_der") or "none")[:16], len(facts.get("resolved") or [])))
     if "--write" in sys.argv:
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
-        with open(OUT, "w", encoding="utf-8") as fh:
+        with atomic_text(OUT) as fh:
             json.dump({"probed_at": records[0].get("observed_at") if records else None, "records": records}, fh, indent=2, sort_keys=True)
             fh.write("\n")
         print("wrote %s" % OUT)

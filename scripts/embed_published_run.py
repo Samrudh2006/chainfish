@@ -17,6 +17,7 @@ import json
 import os
 import re
 import sys
+from atomic_io import atomic_text
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -59,7 +60,7 @@ def main() -> int:
         print("console: no published-run block to fill", file=sys.stderr)
         return 1
     end = page.find(END, start) + len(END)
-    with open(PAGE, "w", encoding="utf-8") as fh:
+    with atomic_text(PAGE) as fh:
         fh.write(page[:start] + render(block) + page[end:])
     print("console: published run embedded for %s" % ", ".join(sorted(block["cases"])))
     return 0

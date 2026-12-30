@@ -17,6 +17,7 @@ import os
 import re
 import subprocess
 import sys
+from atomic_io import atomic_text
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README = os.path.join(ROOT, "README.md")
@@ -53,7 +54,7 @@ def main() -> int:
         print("README says %d tests, the suite runs %d" % (stated[0], count))
         return 0
     if args.write:
-        with open(README, "w", encoding="utf-8") as fh:
+        with atomic_text(README) as fh:
             fh.write(PATTERN.sub(str(count), text))
         print("README updated: %s -> %d tests" % (wrong, count))
         return 0

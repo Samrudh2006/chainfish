@@ -29,6 +29,7 @@ import json
 import os
 import re
 import sys
+from atomic_io import atomic_text
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "results", "figures.json")
@@ -318,7 +319,7 @@ def main():
     if "--check" in sys.argv[1:]:
         return check()
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as handle:
+    with atomic_text(OUT) as handle:
         json.dump(build(), handle, indent=1)
         handle.write("\n")
     print("wrote results/figures.json")

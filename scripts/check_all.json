@@ -1,6 +1,6 @@
 {
  "self_test_floor": 8,
- "expected_guards": 40,
+ "expected_guards": 41,
  "note": "self_test_floor is the number of broken figures the self-test proves today; it is 8 of 8 because the self-test breaks figures in visible text only, and the page carries a check for its own version. expected_guards is set to the number of guards this repository has, not below it: a floor with slack lets guards be deleted, renamed out of the enumeration or silently skipped without anything going red. Raise it in the same commit that adds a guard; lowering it is a red build and needs a reason.",
  "ci_parity_exceptions": {},
  "ci_parity_note": "No declarations today: every check CI runs is already run by the runner, and this block exists so the next check added cannot be invisible. An entry here means a check CI runs that this runner cannot, and it has to carry the reason.",

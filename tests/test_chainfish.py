@@ -745,6 +745,8 @@ class WorktreeIndexTests(unittest.TestCase):
         self._git("config", "core.autocrlf", "true")
         os.makedirs(os.path.join(self.root, "scripts"))
         shutil.copy(self.GUARD, os.path.join(self.root, "scripts"))
+        shutil.copy(os.path.join(os.path.dirname(self.GUARD), "atomic_io.py"),
+                    os.path.join(self.root, "scripts"))
         self.path = os.path.join(self.root, "notes.txt")
         with open(self.path, "wb") as fh:
             fh.write(b"one\ntwo\nthree\n")
@@ -960,6 +962,8 @@ class UserFacingNameTests(unittest.TestCase):
         os.makedirs(os.path.join(root, "scripts"))
         os.makedirs(os.path.join(root, "docs"))
         shutil.copy(self.GUARD, os.path.join(root, "scripts"))
+        shutil.copy(os.path.join(os.path.dirname(self.GUARD), "atomic_io.py"),
+                    os.path.join(root, "scripts"))
         with open(os.path.join(root, "docs", "index.html"), "w", encoding="utf-8") as fh:
             fh.write("<html><body>%s</body></html>\n" % body)
         return root
@@ -1166,6 +1170,8 @@ class PaletteTests(unittest.TestCase):
         os.makedirs(os.path.join(root, "scripts"))
         os.makedirs(os.path.join(root, "docs"))
         shutil.copy(self.GUARD, os.path.join(root, "scripts"))
+        shutil.copy(os.path.join(os.path.dirname(self.GUARD), "atomic_io.py"),
+                    os.path.join(root, "scripts"))
         with open(os.path.join(root, "docs", "index.html"), "w", encoding="utf-8") as fh:
             fh.write("<html><head><style>%s</style></head><body>x</body></html>\n" % body)
         return root
@@ -1225,7 +1231,7 @@ class PublishedRunTests(unittest.TestCase):
             os.makedirs(os.path.join(root, "scripts"))
             os.makedirs(os.path.join(root, "docs"))
             os.makedirs(os.path.join(root, "eval"))
-            for name in ("embed_published_run.py", "check_published_embed.py"):
+            for name in ("embed_published_run.py", "check_published_embed.py", "atomic_io.py"):
                 shutil.copy(os.path.join(os.path.dirname(self.GUARD), name),
                             os.path.join(root, "scripts", name))
             page = os.path.join(root, "docs", "console.html")
@@ -1257,6 +1263,8 @@ class ResultsConsistencyTests(unittest.TestCase):
             os.makedirs(os.path.join(root, "scripts"))
             os.makedirs(os.path.join(root, "eval"))
             shutil.copy(self.GUARD, os.path.join(root, "scripts"))
+            shutil.copy(os.path.join(os.path.dirname(self.GUARD), "atomic_io.py"),
+                        os.path.join(root, "scripts"))
             with open(os.path.join(root, "eval", "results.json"), "w", encoding="utf-8") as fh:
                 json.dump(results, fh)
             import subprocess
@@ -1306,6 +1314,8 @@ class ResultsConsistencyDirectionTests(unittest.TestCase):
             os.makedirs(os.path.join(root, "scripts"))
             os.makedirs(os.path.join(root, "eval"))
             shutil.copy(self.GUARD, os.path.join(root, "scripts"))
+            shutil.copy(os.path.join(os.path.dirname(self.GUARD), "atomic_io.py"),
+                        os.path.join(root, "scripts"))
             for name, payload in (("results.json", results), ("corpus-manifest.json", manifest),
                                   ("thresholds.json", thresholds)):
                 if payload is None:
@@ -1435,6 +1445,8 @@ class FiguresTests(unittest.TestCase):
         for folder in ("scripts", "eval", "docs", "chainfish"):
             os.makedirs(os.path.join(root, folder))
         shutil.copy(self.GUARD, os.path.join(root, "scripts"))
+        shutil.copy(os.path.join(os.path.dirname(self.GUARD), "atomic_io.py"),
+                    os.path.join(root, "scripts"))
         shutil.copy(os.path.join(self.REPO, "chainfish", "__init__.py"),
                     os.path.join(root, "chainfish", "__init__.py"))
         for name in ("results.json", "phreshphish.json", "custody.json", "thresholds.json"):

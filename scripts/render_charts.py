@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from atomic_io import atomic_text
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the repository
 ROOT = HERE
@@ -282,7 +283,7 @@ def main() -> int:
             if have != wanted:
                 problems.append("docs/img/%s no longer matches the measurement that draws it" % name)
         else:
-            with open(path, "w", encoding="utf-8") as fh:
+            with atomic_text(path) as fh:
                 fh.write(wanted)
     if check:
         for problem in problems:

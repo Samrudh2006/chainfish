@@ -16,7 +16,11 @@
   /* The type scale: nine steps, each named, so a heading and the text under it are
      chosen from a declared hierarchy rather than by typing a number. The two largest are
      fluid, because 48px at 390 wide is a headline that pushes everything below it off the
-     screen; the rest hold their size and are the sizes this page has always used. */
+     screen; the rest hold their size and are the sizes this page has always used.
+     Arithmetic, not a measurement of the page: --t-3xl resolves to 34px at 390 wide (6vw
+     is 23.4, below the floor) and 48px at 1440 (6vw is 86.4, above the ceiling); --t-2xl
+     resolves to 26px and 32px the same way. Nobody has looked at the rendered page since
+     this change, so a clamp that resolves correctly can still break a line. */
   --t-3xl: clamp(34px, 6vw, 48px);
   --t-2xl: clamp(26px, 4vw, 32px);
   --t-xl: 24px;

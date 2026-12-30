@@ -56,6 +56,11 @@ TAINT = [r"reader\.result", r"ownPaste\.value", r"\bbytes\b"]
 # checked: a page that starts publishing it must be added here, and an entry that stops
 # publishing it must be removed, so the list cannot go stale in either direction.
 CLAIM_PAGES = {"console.html", "index.html"}
+# The privacy page makes the same promise in different words, and it is the page a visitor is
+# sent to when they ask what happens to their file. It is held by exact sentence rather than by
+# the pattern above, because the pattern would also catch its sentence about localStorage.
+PRIVACY_PAGE = "privacy.html"
+PRIVACY_SENTENCE = "Nothing you paste or open in the console is sent to it"
 CLAIM = re.compile(r"\b(file|page|kit|source)\b[^.]{0,120}?\bnever leaves\b", re.I | re.S)
 
 ORIGIN_PIN = [
@@ -100,6 +105,12 @@ def problems(page: str, docs: dict = None) -> list:
         for name in sorted(CLAIM_PAGES - claiming):
             out.append("claim-page: CLAIM_PAGES lists docs/%s, which no longer publishes the "
                        "promise; remove the entry rather than leaving it stale" % name)
+
+    if docs is not None:
+        privacy = docs.get(PRIVACY_PAGE, "")
+        if PRIVACY_SENTENCE not in privacy:
+            out.append("claim-page: docs/%s no longer says %r, the promise in its own words"
+                       % (PRIVACY_PAGE, PRIVACY_SENTENCE))
 
     reads = page.count('URLSearchParams(location.search).get("engine")')
     if reads != 1:
@@ -147,6 +158,10 @@ def main() -> int:
         docs_without = dict(docs, **{"index.html": docs["index.html"].replace("never leaves", "stays")})
         mutations["an enumerated page dropping the promise"] = (
             (page, docs_without), {"claim-page"})
+        docs_without_privacy = dict(docs, **{PRIVACY_PAGE: docs[PRIVACY_PAGE].replace(
+            PRIVACY_SENTENCE, "Nothing you paste is kept")})
+        mutations["the privacy page dropping the promise"] = (
+            (page, docs_without_privacy), {"claim-page"})
         for name, (mutated, expected) in mutations.items():
             tags = {p.split(":")[0] for p in problems(mutated[0] if isinstance(mutated, tuple) else mutated,
                                                        mutated[1] if isinstance(mutated, tuple) else docs)}
@@ -163,11 +178,12 @@ def main() -> int:
         return 1
     quiet = sum(page.count(k) for k in ("sendBeacon", "XMLHttpRequest", "WebSocket",
                                         "EventSource", "importScripts", "new Worker"))
-    print("console-local: 5 rules; %d page(s) publish the promise, all enumerated; "
+    print("console-local: 5 rules; %d page(s) publish the promise and %s states it in its own "
+          "words, all enumerated; "
           "network reaches fetch %d, loadScript %d (one of them the "
           "definition), script tag %d, other primitives %d; 1 origin pin; the visitor's bytes "
           "reach the in-tab filesystem and nothing else"
-          % (len(CLAIM_PAGES), page.count("fetch("), page.count("loadScript("), page.count("tag.src ="), quiet))
+          % (len(CLAIM_PAGES), PRIVACY_PAGE, page.count("fetch("), page.count("loadScript("), page.count("tag.src ="), quiet))
     return 0
 
 

@@ -43,6 +43,10 @@ a{color:inherit;text-decoration:none}
 .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
 .mono{font-family:var(--mono)}
 .k{font-family:var(--mono);font-size:var(--t-xs);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+/* The eyebrow breaks at its separator or not at all: at 390 the two halves each fit a line,
+   and letting the second half wrap put "over" alone on a line, which in letter-spaced
+   uppercase reads as a mistake. */
+.k span{white-space:nowrap}
 header{position:sticky;top:0;z-index:20;background:var(--bg);
  border-bottom:1px solid var(--rule)}
 .hrow{height:64px;display:flex;align-items:center;justify-content:space-between}
@@ -374,7 +378,7 @@ h3{font-size:var(--t-lg)}
 <main id="top" tabindex="-1">
 <section class="hero"><div class="wrap hgrid">
   <div>
-    <p class="k">phishing kits &middot; evidence you can hand over</p>
+    <p class="k"><span>phishing kits</span> &middot; <span>evidence you can hand over</span></p>
     <p class="casefile">case <b>cf-001</b> &middot; 20 custody checks &middot; 87 excerpts</p>
     <h1>Every finding<br>re-derived from<br><span style="color:var(--accent)">the stored bytes.</span></h1>
     <p class="lede">ChainFish analyses a phishing kit or a real <span class="mono">.eml</span>, hashes every artefact

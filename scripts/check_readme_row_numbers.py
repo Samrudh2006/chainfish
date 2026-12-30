@@ -141,7 +141,7 @@ def walk(doc, pointer: str):
 def pin_of(repo: str, other: str) -> str | None:
     for path in ("figures.json", "results/figures.json"):
         try:
-            doc = json.loads(git(repo, "show", "origin/main:%s" % path))
+            doc = json.loads(git(repo, "show", "HEAD:%s" % path))
         except (SystemExit, ValueError):
             continue
         spec = (doc.get("tools") or {}).get(other) or {}
@@ -156,7 +156,11 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
     if key in cache:
         return cache[key]
     target = repo
-    ref = "origin/main"
+    # HEAD, not origin/main. On a push to the base branch origin/main is the commit before this
+    # one, so a commit that fixes a stale row would be checked against the text it replaces and
+    # could never pass. A sibling repository is still read at its pin: that is a different
+    # question, and the pin is what makes a cross-repository number reproducible.
+    ref = "HEAD"
     # A lane that writes "phishscope/weights.json" inside phishscope means weights.json: the
     # path repeats the repository it is already in. Strip it rather than resolve a doubled path.
     own = os.path.basename(repo.rstrip("/"))
@@ -220,7 +224,11 @@ def rows_of(text: str):
         yield ("row", header, cells)
 
 
-def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
+# HEAD, not origin/main. On a push to the base branch origin/main is the commit before this
+# one, so a commit that fixes a stale row would be checked against the text it replaces and
+# could never pass. A sibling repository is still read at its pin: that is a different
+# question, and the pin is what makes a cross-repository number reproducible.
+def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int]:
     text = git(repo, "show", "%s:README.md" % ref)
     problems: list[str] = []
     cache: dict = {}
@@ -355,7 +363,7 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repo", default=".")
-    ap.add_argument("--ref", default="origin/main", help="git ref to read (default origin/main)")
+    ap.add_argument("--ref", default="HEAD", help="git ref to read (default HEAD)")
     args = ap.parse_args(argv)
     repo = os.path.abspath(args.repo)
     name = os.path.basename(repo.rstrip("/"))

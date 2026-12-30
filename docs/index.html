@@ -380,7 +380,7 @@ h3{font-size:var(--t-lg)}
     <p class="lede">ChainFish analyses a phishing kit or a real <span class="mono">.eml</span>, hashes every artefact
       at capture and re-derives every excerpt from the stored bytes on one command. The sealed ledger is
       <a href="https://samrudh2006.github.io/dastavej/">dastavej</a>'s claim, not this one's. Other tools give you a verdict and throw the bytes away.</p>
-    <div class="cta">
+    <div class="cta" data-mo="hero-rows">
       <a class="btn" href="./console.html?run=1">Use now &middot; analyse a kit in this tab</a>
       <a class="btn alt" href="https://github.com/Samrudh2006/chainfish">Read the source</a>
     </div>
@@ -615,7 +615,10 @@ make custody     # python3 eval/custody.py -> eval/custody.json</pre>
 </script>
 
 <script src="system.js" defer></script>
-<script>setTimeout(function(){document.documentElement.classList.add("mo-done")},600)</script>
+<script>/* The safety net, not the animation: after the longest delay (240ms) plus the
+    transition itself, everything is forced to its final state so no content can stay hidden.
+    At 600ms it cut the tail off the stagger it was meant to protect. */
+setTimeout(function(){document.documentElement.classList.add("mo-done")},1400)</script>
 <script src="mech.js" defer></script>
 <script>
 /* the palette is reachable: a stored choice wins, the system preference is the default,

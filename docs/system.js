@@ -45,16 +45,39 @@
 
   /* 1. hero headline, word by word */
   var h1 = document.querySelector('h1');
-  if (h1 && h1.innerHTML.indexOf('<') < 0) {
-    var words = h1.textContent.split(/(\s+)/), out = '', n = 0;
-    for (var i = 0; i < words.length; i++) {
-      if (/^\s+$/.test(words[i]) || !words[i]) { out += words[i]; continue; }
-      out += '<span class="mo-w" style="transition-delay:' + Math.min(n * 24, 240) + 'ms">' + words[i] + '</span>';
-      n++;
+  if (h1) {
+    // The headline carries inline markup - <br> and a coloured span - so the old guard
+    // (innerHTML.indexOf('<') < 0) was false on this page and the whole stagger was dead code:
+    // it had been written and had never once run. Walk the child nodes instead, wrapping the
+    // words of each text node and each element child in turn, so the markup survives and the
+    // sequence continues across it.
+    var seq = 0;
+    var wrap = function (node, text) {
+      var span = document.createElement('span');
+      span.className = 'mo-w';
+      span.style.transitionDelay = Math.min(seq++ * 24, 240) + 'ms';
+      if (text === null) { span.appendChild(node); } else { span.textContent = text; }
+      return span;
+    };
+    // Build the whole replacement in a fragment and swap it in once: replacing children while
+    // walking a snapshot of them loses nodes, which is how the first version left the headline
+    // half-wrapped and threw on the next replaceChild.
+    var frag = document.createDocumentFragment();
+    var kids = Array.prototype.slice.call(h1.childNodes);
+    for (var i = 0; i < kids.length; i++) {
+      var node = kids[i];
+      if (node.nodeType === 1) { frag.appendChild(wrap(node, null)); continue; }
+      if (node.nodeType !== 3) { frag.appendChild(node.cloneNode(true)); continue; }
+      var pieces = node.textContent.split(/(\s+)/);
+      for (var w = 0; w < pieces.length; w++) {
+        if (!pieces[w] || /^\s+$/.test(pieces[w])) { frag.appendChild(document.createTextNode(pieces[w])); continue; }
+        frag.appendChild(wrap(null, pieces[w]));
+      }
     }
-    h1.innerHTML = out;
+    h1.textContent = '';
+    h1.appendChild(frag);
     var ws = h1.querySelectorAll('.mo-w');
-    for (var w = 0; w < ws.length; w++) armed.push(ws[w]);
+    for (var q = 0; q < ws.length; q++) armed.push(ws[q]);
     requestAnimationFrame(function () { for (var j = 0; j < ws.length; j++) reveal(ws[j]); });
   }
 

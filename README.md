@@ -427,6 +427,15 @@ console runs the copy in `docs/engine/`, and `scripts/check_engine_sync.py` fail
 package ever differ by a byte. The copy is there so the page and the code it executes are one deploy, and a build guard fails if they ever stop
 being the same bytes.
 
+**Commit through `scripts/commit.sh`.** It sets all four identity variables itself, checks the repository
+identity before committing and refuses with the wrong value named, runs the staged check, commits, and reads
+the commit back. The `pre-commit` hook in `.githooks` runs the same staged check for clones where hooks run,
+but do not rely on it: an environment that sets `core.hooksPath=/dev/null` on the command line disables every
+hook, and a command-line setting beats `.git/config`. Measured here on 2026-12-30: with the hook pointed at a
+script that writes a file, a commit under `-c core.hooksPath=<dir>` ran it, and this clone's own setting is
+`/dev/null`, so nothing in `.githooks` has ever run here. The identity is enforced by the script and by CI, not
+by the hook.
+
 `scripts/check_commit_identity.py` reads the whole history and, in the same run, the identity the next
 commit would use - so a fresh clone with no local identity fails before the commit exists rather than after
 it is public. `--staged-identity` asks only that question and `--history-only` asks only the other. It reads

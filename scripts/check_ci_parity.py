@@ -127,6 +127,13 @@ def classify(ci: dict, local: set, declared: dict, seen: dict) -> dict:
     for name in sorted(ci):
         if name in local or name in declared:
             continue
+        if name == "check_all":
+            # CI invoking the runner itself is the strongest form of coverage this guard can
+            # see: the build then runs everything the runner enumerates, and the runner's own
+            # floor stops a guard being dropped from it. The profile's exclusions are named in
+            # check_all.json and checked by scripts/check_ci_profile.py.
+            covered_by_guard.append(name)
+            continue
         uses = [u for u in seen.get(name, []) if u["executes"] and not u["suspect"]]
         plain = [u for u in uses if "--check" in u["flags"]]
         if plain:

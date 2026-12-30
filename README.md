@@ -336,6 +336,10 @@ then read the file. A pipeline takes its status from the last command, and `| ta
 can read as a green one. The last line of the log says `RESULT: PASS` or `RESULT: FAIL` with the guard and test
 counts, so the verdict survives wherever stdout goes.
 
+CI runs the same runner with `--profile ci`, which runs every guard except the two that need a third-party
+network; each exclusion names its reason and the route it runs by instead in `scripts/check_all.json`, and an
+exclusion naming a guard that does not exist fails the run.
+
 `scripts/check_all.py` also enforces a floor on how many guards it found (`expected_guards` in
 `scripts/check_all.json`, set to the number of guards the repository has rather than below it). Enumerating by glob stops a guard being dropped from a list; the floor stops one
 being deleted from the repository. If you delete a guard on purpose, lower the floor in the same commit and say why.

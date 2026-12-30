@@ -101,10 +101,43 @@ def _tree_state() -> str:
         return ""
 
 
-def run_all(verbose: bool = True) -> int:
+def ci_exclusions() -> dict:
+    """The guards the ci profile does not run, each with why and where it runs instead.
+
+    A guard left out of the build is a guard nobody runs, so an exclusion has to carry both a
+    reason and a route. The table lives in check_all.json beside the floor, which is the file a
+    reader already opens to find out what this repository enforces.
+    """
+    try:
+        with open(CONFIG, encoding="utf-8") as fh:
+            entries = json.load(fh).get("ci_exclusions", [])
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for entry in entries:
+        out[str(entry.get("guard", ""))] = entry
+    return out
+
+
+def run_all(verbose: bool = True, profile: str = "") -> int:
     failures = 0
     before = _tree_state()
+    excluded = {}
+    if profile == "ci":
+        excluded = ci_exclusions()
+        known = {os.path.relpath(p, ROOT) for p, _ in guards()}
+        for name in sorted(set(excluded) - known):
+            failures += 1
+            print("FAIL the ci profile excludes %r, which is not a guard this repository has: "
+                  "an exclusion that names nothing excludes nothing" % name, file=sys.stderr)
     for path, extra in guards():
+        name = os.path.relpath(path, ROOT)
+        if name in excluded:
+            if verbose:
+                print("excl %s  %s (runs: %s)"
+                      % (name, excluded[name].get("why", "no reason given"),
+                         excluded[name].get("route", "no route given")))
+            continue
         result = _run(path, *extra)
         name = os.path.relpath(path, ROOT)
         if result.returncode != 0 and "the following arguments are required" in result.stderr:
@@ -143,6 +176,9 @@ def run_all(verbose: bool = True) -> int:
     # always zero. This line makes the outcome readable wherever stdout goes, and the
     # exit code stays the authority.
     guards_run = len(guards())
+    guards_excluded = len([n for n in excluded if n in {os.path.relpath(p, ROOT) for p, _ in guards()}])
+    profile_note = ("%d excluded for %s, %d run" % (guards_excluded, profile, guards_run - guards_excluded)
+                    if profile else "")
     floor = _expected_guards()
     tests_run = (re.search(r"Ran (\d+) test", tests.stderr or tests.stdout or "") or [None, "?"])[1]
     if floor and guards_run < floor:
@@ -152,11 +188,12 @@ def run_all(verbose: bool = True) -> int:
               file=sys.stderr)
     if failures:
         print("\n%d guard(s) failed" % failures, file=sys.stderr)
-        print("RESULT: FAIL  %d of %d guards (floor %d), %s tests"
-              % (failures, guards_run, floor, tests_run))
+        print("RESULT: FAIL  %d of %d guards (floor %d)%s, %s tests"
+              % (failures, guards_run, floor, (", " + profile_note) if profile_note else "", tests_run))
         return 1
     print("\nall guards pass")
-    print("RESULT: PASS  %d guards (floor %d), %s tests" % (guards_run, floor, tests_run))
+    print("RESULT: PASS  %d guards (floor %d)%s, %s tests"
+          % (guards_run, floor, (", " + profile_note) if profile_note else "", tests_run))
     return 0
 
 
@@ -290,10 +327,13 @@ def main(argv=None) -> int:
     parser.add_argument("--self-test", action="store_true",
                         help="prove every page guard fails when a number is broken")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--profile", default="", choices=["", "ci"],
+                        help="ci runs everything except the guards check_all.json excludes, each "
+                             "with the reason and the route it runs by instead")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
-    return run_all(verbose=not args.quiet)
+    return run_all(verbose=not args.quiet, profile=args.profile)
 
 
 if __name__ == "__main__":

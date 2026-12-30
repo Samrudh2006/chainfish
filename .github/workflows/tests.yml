@@ -35,14 +35,12 @@ jobs:
         run: python -m pip install pytest
       - name: Run the test suite
         run: python -m unittest discover -s tests -v
-      - name: Both runners collect the same suite
-        run: python scripts/check_test_parity.py
-      - name: The page states only what the committed results produce
-        run: python scripts/check_page.py
-      - name: The shipped engine is the package, byte for byte
-        run: python scripts/check_engine_sync.py
-      - name: Every local file the pages ask for exists
-        run: python scripts/check_assets.py
+      # One step for every guard this repository has, rather than a list here that drifts
+      # behind it: this workflow used to invoke 8 of 40, and nothing said which 32 were
+      # missing. The ci profile runs all of them except the two that need a third-party
+      # network, each excluded by name with its reason and its route in scripts/check_all.json.
+      - name: Every guard, in the profile the build can run
+        run: python scripts/check_all.py --profile ci
       - name: Run the CLI on a real message
         shell: bash
         run: |
@@ -73,7 +71,6 @@ jobs:
         run: |
           python scripts/check_commit_identity.py
           python scripts/check_cited_sources.py
-          python scripts/check_assets.py
       - name: the README test count matches the suite
         run: python3 scripts/check_test_count.py
       - name: the README corpus counts match the manifest

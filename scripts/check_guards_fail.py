@@ -199,6 +199,21 @@ def prove(cwd: str, base: str, name: str, extra: list, spec: dict) -> tuple:
     if broken.returncode == 0:
         return False, ("passed with its fault planted (%s): the guard cannot catch the thing "
                        "this fault says it exists for" % proof)
+    # A non-zero exit is not a catch. A guard that crashes on the broken file also exits
+    # non-zero, and scoring that as proof is how a guard with a bug in it passes this
+    # harness. What separates the two is the traceback: a guard that rejects a fault says
+    # so in its own words, and one that dies on it prints a stack. The rule is deliberately
+    # not "the output must name the faulted file" - half the guards here name the check
+    # ("matrix 'bare file': the page says 11 and the run gives 10") rather than the file,
+    # and that is a catch, not a crash.
+    output = broken.stdout + broken.stderr
+    if "Traceback (most recent call last)" in output:
+        return False, ("crashed on its fault instead of rejecting it: a traceback is not a "
+                       "catch, and a guard with a bug in it would pass this harness without "
+                       "this rule (%s)" % _last(broken))
+    if not output.strip():
+        return False, ("exited %d with no output at all, so nothing says it looked at the fault"
+                       % broken.returncode)
     return True, "%s -> exit %d: %s" % (proof, broken.returncode, _last(broken))
 
 

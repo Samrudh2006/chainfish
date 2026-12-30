@@ -404,6 +404,13 @@
       "old": "        fh.write(\"case: .\\n\")",
       "new": "        fh.write(\"case: %s\\n\" % os.path.abspath(root))",
       "why": "a pack whose transcript names the directory it was built in, which no reader of a downloaded pack can reach"
+    },
+    "scripts/check_pack_layout.py": {
+      "kind": "edit",
+      "file": "eval/pack-layout.json",
+      "old": "\"widths_that_scroll_sideways\": 0",
+      "new": "\"widths_that_scroll_sideways\": 1",
+      "why": "a record showing the pack scrolling sideways at a width a reader uses"
     }
   }
 }

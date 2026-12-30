@@ -190,17 +190,23 @@ python3 eval/run.py && python3 eval/thresholds.py                               
 
 ### Chain of custody (`eval/custody.py`)
 
+| Check | Result | Source |
+|---|---|---|
+| Cases that verify end to end | **20 of 20** | `eval/custody.json` -> `verify_pass`, `samples` |
+| Evidence excerpts re-derived from stored bytes | **87 of 87** | `eval/custody.json` -> `evidence_items_total` |
+| Artefact byte-flip caught | **20 of 20** | `eval/custody.json` -> `tamper_caught.object-byte-flip` |
+| Ledger entry edited, caught | **20 of 20** | `eval/custody.json` -> `tamper_caught.ledger-edit` |
+| Ledger truncated, caught | **20 of 20** | `eval/custody.json` -> `tamper_caught.ledger-truncate` |
+| Report edited, caught | **20 of 20** | `eval/custody.json` -> `tamper_caught.report-edit` |
+| Artefacts any baseline preserves for later re-checking | **0** ([phishkit-analyzer](https://github.com/B0bTheSkull/phishkit-analyzer), password-grep, [IOK ruleset](https://github.com/phish-report/IOK/), [urlscan](https://urlscan.io/) workflows) | `eval/custody.json` -> `baseline_artefacts_preserved` |
+
+Two rows below are not in that file, so they carry no source: they come from the tamper tests in
+`tests/test_chainfish.py`, which re-seal a pack and re-run verify, rather than from a measured run.
+
 | Check | Result |
 |---|---|
-| Cases that verify end to end | **20 of 20** |
-| Evidence excerpts re-derived from stored bytes | **87 of 87** |
-| Artefact byte-flip caught | **20 of 20** |
-| Ledger entry edited, caught | **20 of 20** |
-| Ledger truncated, caught | **20 of 20** |
-| Report edited, caught | **20 of 20** |
 | Pack re-sealed from scratch, chain alone | **2 of 2 pass** (the edge a hash chain cannot cross) |
 | Pack re-sealed from scratch, caught by the anchor | **2 of 2** |
-| Artefacts any baseline preserves for later re-checking | **0** ([phishkit-analyzer](https://github.com/B0bTheSkull/phishkit-analyzer), password-grep, [IOK ruleset](https://github.com/phish-report/IOK/), [urlscan](https://urlscan.io/) workflows) |
 
 That last row is the reason this tool exists. The other tools give you a verdict and throw the bytes away.
 

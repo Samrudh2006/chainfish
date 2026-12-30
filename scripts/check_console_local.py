@@ -52,16 +52,26 @@ NETWORK = {
 # `bytes` identifier ownBytes hands on. None of these may appear in a network call.
 TAINT = [r"reader\.result", r"ownPaste\.value", r"\bbytes\b"]
 
-# Pages that publish the promise, and the sentence family that marks one. Both directions are
-# checked: a page that starts publishing it must be added here, and an entry that stops
-# publishing it must be removed, so the list cannot go stale in either direction.
-CLAIM_PAGES = {"console.html", "index.html"}
-# The privacy page makes the same promise in different words, and it is the page a visitor is
-# sent to when they ask what happens to their file. It is held by exact sentence rather than by
-# the pattern above, because the pattern would also catch its sentence about localStorage.
+# Each family of wording that publishes the promise, and the pages allowed to publish it. Both
+# directions are checked per family: a page that starts publishing a family must be added here,
+# and an entry that stops publishing it must be removed, so neither list can go stale.
+# The rule when adding one: a promise is held by the wording that publishes it, not by the
+# wording you wish it used. A family is enumerated per phrasing, so each fails on its own.
+FAMILIES = {
+    "never-leaves": (
+        re.compile(r"\b(file|page|kit|source)\b[^.]{0,120}?\bnever leaves\b", re.I | re.S),
+        {"console.html", "index.html"},
+    ),
+    "not-sent": (
+        re.compile(r"\bnothing you (paste|open)\b[^.]{0,160}?\bis sent\b", re.I | re.S),
+        {"privacy.html"},
+    ),
+}
+# The privacy page's exact wording, pinned, because a pattern alone would let the sentence be
+# reworded into something weaker that still matched. It is the page a visitor is sent to when
+# they ask what happens to their file.
 PRIVACY_PAGE = "privacy.html"
-PRIVACY_SENTENCE = "Nothing you paste or open in the console is sent to it"
-CLAIM = re.compile(r"\b(file|page|kit|source)\b[^.]{0,120}?\bnever leaves\b", re.I | re.S)
+PRIVACY_WORDING = "Nothing you paste or open in the console is sent to it"
 
 ORIGIN_PIN = [
     'URLSearchParams(location.search).get("engine")',
@@ -98,19 +108,18 @@ def problems(page: str, docs: dict = None) -> list:
                    "so the rule above would pass with nothing analysed")
 
     if docs is not None:
-        claiming = {name for name, text in docs.items() if CLAIM.search(text)}
-        for name in sorted(claiming - CLAIM_PAGES):
-            out.append("claim-page: docs/%s publishes the promise and is not enumerated in "
-                       "CLAIM_PAGES; add it here and say what holds it there" % name)
-        for name in sorted(CLAIM_PAGES - claiming):
-            out.append("claim-page: CLAIM_PAGES lists docs/%s, which no longer publishes the "
-                       "promise; remove the entry rather than leaving it stale" % name)
-
-    if docs is not None:
-        privacy = docs.get(PRIVACY_PAGE, "")
-        if PRIVACY_SENTENCE not in privacy:
+        for family, (pattern, pages) in sorted(FAMILIES.items()):
+            claiming = {name for name, text in docs.items() if pattern.search(text)}
+            for name in sorted(claiming - pages):
+                out.append("claim-page: docs/%s publishes the %s promise and is not enumerated "
+                           "for that family; add it there and say what holds it" % (name, family))
+            for name in sorted(pages - claiming):
+                out.append("claim-page: the %s family lists docs/%s, which no longer publishes "
+                           "that wording; remove the entry rather than leaving it stale"
+                           % (family, name))
+        if PRIVACY_WORDING not in docs.get(PRIVACY_PAGE, ""):
             out.append("claim-page: docs/%s no longer says %r, the promise in its own words"
-                       % (PRIVACY_PAGE, PRIVACY_SENTENCE))
+                       % (PRIVACY_PAGE, PRIVACY_WORDING))
 
     reads = page.count('URLSearchParams(location.search).get("engine")')
     if reads != 1:
@@ -158,8 +167,11 @@ def main() -> int:
         docs_without = dict(docs, **{"index.html": docs["index.html"].replace("never leaves", "stays")})
         mutations["an enumerated page dropping the promise"] = (
             (page, docs_without), {"claim-page"})
+        docs_with_new_sent = dict(docs, otherpage="<p>Nothing you paste into it is sent anywhere.</p>")
+        mutations["a third page publishing the not-sent wording"] = (
+            (page, docs_with_new_sent), {"claim-page"})
         docs_without_privacy = dict(docs, **{PRIVACY_PAGE: docs[PRIVACY_PAGE].replace(
-            PRIVACY_SENTENCE, "Nothing you paste is kept")})
+            PRIVACY_WORDING, "Nothing you paste is kept")})
         mutations["the privacy page dropping the promise"] = (
             (page, docs_without_privacy), {"claim-page"})
         for name, (mutated, expected) in mutations.items():
@@ -178,12 +190,12 @@ def main() -> int:
         return 1
     quiet = sum(page.count(k) for k in ("sendBeacon", "XMLHttpRequest", "WebSocket",
                                         "EventSource", "importScripts", "new Worker"))
-    print("console-local: 5 rules; %d page(s) publish the promise and %s states it in its own "
-          "words, all enumerated; "
+    print("console-local: 5 rules; %d page(s) publish the never-leaves wording and %s the "
+          "not-sent wording, all enumerated; "
           "network reaches fetch %d, loadScript %d (one of them the "
           "definition), script tag %d, other primitives %d; 1 origin pin; the visitor's bytes "
           "reach the in-tab filesystem and nothing else"
-          % (len(CLAIM_PAGES), PRIVACY_PAGE, page.count("fetch("), page.count("loadScript("), page.count("tag.src ="), quiet))
+          % (len(FAMILIES["never-leaves"][1]), PRIVACY_PAGE, page.count("fetch("), page.count("loadScript("), page.count("tag.src ="), quiet))
     return 0
 
 

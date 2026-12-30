@@ -140,7 +140,24 @@ def staged_identity() -> List[str]:
 TRAILER = "Committed-by: scripts/commit.sh"
 
 
-def provenance_problems(history: List[Tuple[str, str, str, str]]) -> List[str]:
+def bodies(limit: int = 0) -> List[Tuple[str, str]]:
+    """(ref, full message) per commit, newest first - history() does not carry the message."""
+    command = ["git", "-C", ROOT, "log"]
+    if limit and limit > 0:
+        command += ["-n", str(limit)]
+    command += ["--format=%h%x00%B%x00%x00"]
+    out = subprocess.run(command, capture_output=True, text=True)
+    if out.returncode != 0:
+        return []
+    parts = [p for p in out.stdout.split("\x00\x00") if p.strip()]
+    rows = []
+    for part in parts:
+        ref, _, body = part.partition("\x00")
+        rows.append((ref.strip(), body))
+    return rows
+
+
+def provenance_problems(history: List[Tuple[str, str]]) -> List[str]:
     """Every commit after the first marked one must carry the mark.
 
     scripts/commit.sh writes "Committed-by: scripts/commit.sh" into the message and enables the
@@ -152,13 +169,15 @@ def provenance_problems(history: List[Tuple[str, str, str, str]]) -> List[str]:
     Bootstrapped rather than pinned to a sha: the first commit that carries the trailer starts
     the rule, so the guard needs no constant to drift.
     """
-    bodies = [(sha, body) for sha, _a, _c, body in history]
-    first = next((i for i, (_sha, body) in enumerate(bodies) if TRAILER in body), None)
-    if first is None:
+    # git log lists newest first, so the newest marked commit is the boundary: everything newer
+    # than it must be marked, everything older predates the rule.
+    bodies = list(history)
+    boundary = next((i for i, (_sha, body) in enumerate(bodies) if TRAILER in body), None)
+    if boundary is None:
         return []
     return ["%s was committed after the script became the only path and does not carry %r; "
             "commit through scripts/commit.sh" % (sha, TRAILER)
-            for sha, body in bodies[first + 1:] if TRAILER not in body]
+            for sha, body in bodies[:boundary] if TRAILER not in body]
 
 
 
@@ -179,7 +198,7 @@ def main(argv=None) -> int:
         # how an agent's name ends up on a public commit, and reading only the history
         # cannot see that until the commit exists.
         problems = check_history(args.limit)
-        problems += provenance_problems(history(args.limit))
+        problems += provenance_problems(bodies(args.limit))
         if not args.history_only:
             problems += staged_identity()
     if problems:

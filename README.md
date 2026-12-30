@@ -240,7 +240,7 @@ The same 29 kit pages and 41 login pages, run twice: once as bare files, once wi
 |---|---|---|
 | Real kit pages detected (29) | 10 (34.5%) | **20 (69.0%)** |
 | Real login pages flagged (41) | 9 (22.0%) | **10 (24.4%)** |
-| Gap between the two | +9 points | **+45 points** |
+| Gap between the two | +12.5 points | **+44.6 points** |
 
 Two of the 41 login hosts, wpguardian.com and wpguardian.io, serve byte-identical pages, so those 41
 captures are 40 distinct byte sequences; both are counted, because the host is part of what the tool judges.

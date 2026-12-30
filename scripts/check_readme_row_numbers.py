@@ -374,6 +374,82 @@ def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int, int]:
     return problems, len(parsed), checked, outside
 
 
+
+def _node(repo: str, ref: str, path: str, pointer: str, cache: dict):
+    if (path, pointer) in cache:
+        return cache[(path, pointer)]
+    try:
+        doc = json.loads(git(repo, "show", "%s:%s" % (ref, path)))
+    except (SystemExit, ValueError):
+        cache[(path, pointer)] = None
+        return None
+    value = walk(doc, pointer)
+    cache[(path, pointer)] = value
+    return value
+
+
+def _pct(numerator: float, denominator: float) -> str:
+    from decimal import Decimal, ROUND_HALF_UP
+    if not denominator:
+        return "?"
+    value = (Decimal(str(numerator)) * 100 / Decimal(str(denominator))).quantize(
+        Decimal("0.1"), rounding=ROUND_HALF_UP)
+    return "%s%%" % value
+
+
+def arithmetic_problems(repo: str, ref: str, text: str, cache: dict) -> list:
+    """Rows whose numbers are computed, recomputed from the record they name.
+
+    A row with no source cell is not necessarily unsourced: the detection table prints
+    percentages of counts that eval/results.json holds. The declaration says which counts, which
+    operation and which rounding, so this recomputes the printed value rather than comparing two
+    numbers it happens to hold - a percentage that moved because a count moved is the case it
+    exists for.
+    """
+    path = os.path.join(repo, "docs", "readme-arithmetic.json")
+    if not os.path.exists(path):
+        return []
+    declared = json.load(open(path, encoding="utf-8")).get("rows") or []
+    out = []
+    for row in declared:
+        label = row.get("label", "")
+        line = next((l for l in text.split("\n") if l.startswith("| %s |" % label)), None)
+        if line is None:
+            out.append("ARITHMETIC %r: the declaration names a row the page does not carry" % label)
+            continue
+        for column in row.get("columns") or []:
+            operation = column.get("operation")
+            if operation == "percent":
+                num = _node(repo, ref, column["numerator"][0], column["numerator"][1], cache)
+                den = _node(repo, ref, column["denominator"][0], column["denominator"][1], cache)
+                if num is None or den is None:
+                    out.append("ARITHMETIC %r: the record does not carry the counts" % label)
+                    continue
+                want = _pct(num, den)
+            elif operation == "gap":
+                ln, ld = column["left"][1], column["left"][2]
+                rn, rd = column["right"][1], column["right"][2]
+                lnum = _node(repo, ref, column["left"][0], ln, cache)
+                lden = _node(repo, ref, column["left"][0], ld, cache)
+                rnum = _node(repo, ref, column["right"][0], rn, cache)
+                rden = _node(repo, ref, column["right"][0], rd, cache)
+                if None in (lnum, lden, rnum, rden):
+                    out.append("ARITHMETIC %r: the record does not carry the counts" % label)
+                    continue
+                from decimal import Decimal, ROUND_HALF_UP
+                left = Decimal(str(lnum)) * 100 / Decimal(str(lden))
+                right = Decimal(str(rnum)) * 100 / Decimal(str(rden))
+                want = "%s points" % (left - right).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+            else:
+                out.append("ARITHMETIC %r: unknown operation %r" % (label, operation))
+                continue
+            if want not in line:
+                printed = column.get("printed", "")
+                out.append("ARITHMETIC %r: the page says %r and the record gives %s"
+                           % (label, printed or "something else", want))
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repo", default=".")
@@ -388,6 +464,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     # A unit note is not a defect: the row states the right number in the unit a reader wants,
     # and the file stores it in another. It is worth printing and not worth failing.
+    problems = list(problems) + arithmetic_problems(repo, args.ref, git(repo, "show", "%s:README.md" % args.ref), {})
     notes = [p for p in problems if p.startswith("NOTE")]
     failures = [p for p in problems if not p.startswith("NOTE")]
     for note in notes:

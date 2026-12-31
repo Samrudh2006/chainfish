@@ -341,8 +341,11 @@ def run(only: str = "", verbose: bool = True) -> int:
         print("FAIL %s" % message, file=sys.stderr)
 
     total = len(guards())
-    want = floor()
-    if proved < want:
+    # --only is a debugging aid: it proves one guard, so the floor does not apply to it. The
+    # floor is about the whole set, and a partial run that failed it would teach a lane to
+    # ignore the line that matters.
+    want = 0 if only else floor()
+    if want and proved < want:
         failures.append("%d guard(s) proved to fail and the floor is %d: a fault has been removed "
                         "or a guard stopped catching its own" % (proved, want))
         print("FAIL %d guard(s) proved to fail and the floor is %d" % (proved, want), file=sys.stderr)

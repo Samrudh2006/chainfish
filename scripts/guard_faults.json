@@ -429,6 +429,13 @@
       "old": "\"widths_that_scroll_sideways\": 0",
       "new": "\"widths_that_scroll_sideways\": 1",
       "why": "a record showing the pack scrolling sideways at a width a reader uses"
+    },
+    "scripts/check_commit_identity_depth.py": {
+      "kind": "edit",
+      "file": "scripts/check_commit_identity.py",
+      "old": "    if result.stdout.strip() != \"true\":",
+      "new": "    if True:",
+      "why": "an identity guard that stops refusing a truncated history, which the depth check exists to notice"
     }
   }
 }

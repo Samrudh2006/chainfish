@@ -109,6 +109,10 @@ This is where each one stands in this repository, so the next person does not ha
    that is not on origin, which is the one state this repository's rules say must never exist.
    A read is not a proof either: this repository is public, so `git ls-remote` succeeds with no
    credential at all and would pass a broken token.
+   And a line that is always red teaches a lane to ignore it: `check_guards_fail.py --only`
+   used to apply the whole-set floor, so every single-guard run came back failing and the one
+   line worth reading was the one nobody would read. `--only` does not apply the floor now;
+   the floor is about the set.
    The same family, from the other end: a backtick inside a double-quoted `-m` is command
    substitution in your own shell, not text. A commit message that quoted a command lost the
    command and ran it instead - `git clone --depth 1` printed its usage into the commit and left

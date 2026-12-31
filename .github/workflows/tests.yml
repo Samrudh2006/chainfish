@@ -24,6 +24,12 @@ jobs:
             python: "3.9"
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The whole history, in every leg of the matrix. Two callers need it: the identity
+          # guard refuses a shallow clone outright, and check_guards_fail proves that guard by
+          # running it, so a one-commit window turns the harness's clean pass red for a reason
+          # that has nothing to do with the commit under test.
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}

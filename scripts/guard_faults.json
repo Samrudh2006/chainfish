@@ -255,6 +255,15 @@
       "kind": "multi",
       "steps": [
         {
+          "cmd": [
+            "{python}",
+            "-c",
+            "import json,sys;d=json.load(open('eval/thresholds.json'));rows=d['rows'] if isinstance(d,dict) and 'rows' in d else None;sys.exit('the source did not resolve: eval/thresholds.json has no rows list') if rows is None else None;nums={str(v) for cell in rows[2] for v in ([cell] if not isinstance(cell,(list,dict)) else list(cell))} if isinstance(rows[2],dict) else {str(v) for v in rows[2].values()};nums={n.replace(',','').rstrip('.0') if isinstance(n,str) else str(n) for n in nums};sys.exit('the source resolved but carries 8, so this mutation would be valid and the case would prove nothing') if '8' in nums else None;print('source resolved, 8 is absent:', sorted(nums)[:12])"
+          ],
+          "kind": "cmd",
+          "proof": "the source resolved and does not carry 8"
+        },
+        {
           "file": "README.md",
           "kind": "edit",
           "new": "8/41 (22.0%)",
@@ -274,7 +283,7 @@
           "kind": "cmd"
         }
       ],
-      "why": "a one-digit figure in a README row drifting from the record at the pin (9 to 8). The fault used to be a decimal, which the guard compared even with its old length filter, so it proved the guard on the one shape the guard could already catch: every single-character number was dropped before the comparison and a row of 9 artefacts and 6 scenarios sat unguarded. This guard reads HEAD, so the fault is committed."
+      "why": "a one-digit figure in a README row drifting from the record at the pin. The first step is the part that keeps this a case rather than a coincidence: it asserts the row's source resolved and that it does not carry 8, so if a future thresholds row ever carries 8 the harness refuses instead of going quietly vacuous. The fault used to be a decimal, which the guard's old length filter still compared - a case that proved the guard on the one shape it could already catch. This guard reads HEAD, so the change is committed."
     },
     "scripts/check_results_consistency.py": {
       "file": "eval/results.json",

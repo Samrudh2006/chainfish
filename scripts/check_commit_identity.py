@@ -181,6 +181,24 @@ def provenance_problems(history: List[Tuple[str, str]]) -> List[str]:
 
 
 
+def shallow_problem() -> str:
+    """A shallow clone cannot answer the question this guard asks.
+
+    `git clone --depth N` and `actions/checkout` without fetch-depth: 0 both hand back a
+    window of history. Read inside that window, "every commit on this repository is his"
+    means "every commit in the part I was given", and it prints exactly like the real
+    answer. A guard that cannot see should say so rather than reporting a smaller truth as
+    the whole one.
+    """
+    result = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=ROOT,
+                            capture_output=True, text=True)
+    if result.stdout.strip() != "true":
+        return ""
+    return ("this clone is shallow: %d commit(s) are visible, so a pass here would say 'every "
+            "commit in a truncated window'. Run `git fetch --unshallow`, or check out with "
+            "fetch-depth: 0" % len(history(0)))
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="fail when a commit is not his")
     parser.add_argument("--limit", type=int, default=0,
@@ -199,6 +217,9 @@ def main(argv=None) -> int:
         # cannot see that until the commit exists.
         problems = check_history(args.limit)
         problems += provenance_problems(bodies(args.limit))
+        shallow = shallow_problem()
+        if shallow:
+            problems.append(shallow)
         if not args.history_only:
             problems += staged_identity()
     if problems:

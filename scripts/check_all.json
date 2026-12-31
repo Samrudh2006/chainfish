@@ -16,6 +16,11 @@
    "guard": "scripts/check_readme_render.py",
    "why": "HEADs every URL the README cites, so it depends on third-party hosts staying up and unchanged",
    "route": "nightly, and whenever the README's cited links change"
+  },
+  {
+   "guard": "scripts/check_commit_identity.py",
+   "why": "reads the whole history, and a checkout without fetch-depth: 0 hands back a window; the guard now refuses to judge a truncated history instead of passing inside one",
+   "route": "the guards job in .github/workflows/tests.yml, which checks out with fetch-depth: 0"
   }
  ],
  "ci_profile_note": "The ci profile runs every guard except the two above, which need the network to a third party. Each exclusion names the guard, why it cannot run in the build, and the route it runs by instead; an exclusion naming a guard that does not exist fails the run, so the table cannot quietly grow past the set it excludes. Guard names in this table are compared with forward slashes on every platform: os.path.relpath hands back a backslash on Windows, and a key written with one would match nothing there, so the excluded guard would quietly run in the build. If a name here ever stops matching, look at the separator before you look at the table."

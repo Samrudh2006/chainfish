@@ -103,6 +103,12 @@ This is where each one stands in this repository, so the next person does not ha
 3. **Never read `$?` after a pipe.** No repository exposure - `check_all.py` reads
    `returncode` directly. It was a habit in shell calls made while working on this repository,
    and every guard run here is read from a redirected file with `rc=$?` after a plain command.
+   `scripts/push.sh` closes the same hole where it matters most: it proves the credential with
+   a dry-run push *before* the commit, pushes, and then reads the sha back from origin instead
+   of trusting an exit status. A push that fails after a commit leaves a real commit on disk
+   that is not on origin, which is the one state this repository's rules say must never exist.
+   A read is not a proof either: this repository is public, so `git ls-remote` succeeds with no
+   credential at all and would pass a broken token.
 4. **A mutation must land inside the subject.** Closed: a fault names its file and its exact
    text, refuses a text that occurs more than once, and proves the sha256 changed. Two guards
    read HEAD rather than the worktree, so their faults are commits.

@@ -200,6 +200,19 @@ The same shape covers two more from the fleet: a guard run in `--write` mode say
 its `--check` mode, and a test that compares a recorded value against one computed now agrees
 only before the commit that writes it.
 
+## A machine-readable answer and a status are the same answer
+
+`analyze` and `fingerprints` took `--json` and `verify` did not, so a script that wanted the
+tool's verdict as JSON had to scrape the human transcript for the one command that answers "is
+this pack still intact". Found on 2026-12-31 by running the three commands the way a script would.
+
+The flag is the small half. The half that matters is that the object and the exit code agree: a
+tampered pack must exit 1 and carry `"ok": false`, an intact one must exit 0 and carry
+`"ok": true`. A version that printed the object and always exited 0 reads as a pass to every
+caller that checks the status, which is most of them. `scripts/check_cli_json.py` runs all three
+commands, parses their stdout, tampers one byte of a pack and requires both answers to change
+together - and its planted fault is exactly that disagreement.
+
 ## A summary laid out for a terminal is laid out for the terminal it is in
 
 The command line printed its summary at fixed column widths and its free text unbounded. On this

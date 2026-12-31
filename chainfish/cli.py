@@ -406,6 +406,14 @@ def cmd_verify(args: argparse.Namespace) -> int:
     # verify.txt keeps the line as the record; the terminal gets it wrapped, because a
     # transcript written for the pack is not a layout and a line past the edge is one the
     # terminal breaks wherever it likes.
+    if args.json:
+        # The exit code stays the answer (0 pass, 1 fail), and the same verdict is in the
+        # object, so a script can read either one and they cannot disagree.
+        path = verify.write_verification(args.case, ok, lines)
+        print(json.dumps({"case": args.case, "ok": ok, "verify_txt": path, "lines": lines},
+                         indent=2, sort_keys=True))
+        return 0 if ok else 1
+
     for line in lines:
         head = line[:6] if line[:6].strip() in ("PASS", "FAIL", "SKIP") else ""
         body = line[6:] if head else line
@@ -479,6 +487,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_v.add_argument("case", help="case directory produced by `chainfish analyze`")
     p_v.add_argument("--anchor", metavar="FILE",
                      help="also check the pack against the anchor file written at capture")
+    p_v.add_argument("--json", action="store_true",
+                     help="print the result as JSON, for a script rather than a reader")
     p_v.set_defaults(func=cmd_verify)
 
     p_f = sub.add_parser("fingerprints", help="list the kit and technique rules")

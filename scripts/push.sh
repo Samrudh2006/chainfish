@@ -36,10 +36,22 @@ cd "$root"
 # credential at all and a broken token would pass a read check. A dry-run push is the
 # smallest thing that has to authenticate for write.
 if ! dry=$(git push --dry-run --quiet origin "HEAD:$BRANCH" 2>&1); then
-  echo "refusing: the credential cannot push to origin" >&2
-  echo "          $dry" >&2
-  echo "          nothing has been committed or pushed; fix the credential first" >&2
-  exit 3
+  case "$dry" in
+    *non-fast-forward*|*rejected*|*"fetch first"*)
+      echo "refusing: origin/$BRANCH has moved ahead of this clone" >&2
+      echo "          nothing has been committed or pushed" >&2
+      echo "          run: git fetch origin $BRANCH && git rebase origin/$BRANCH" >&2
+      echo "          then run scripts/push.sh again" >&2
+      echo "          rebase onto the remote-tracking ref, never FETCH_HEAD: a fetch that" >&2
+      echo "          brings nothing new leaves FETCH_HEAD on an older ref, and rebasing onto" >&2
+      echo "          it replays an already-landed commit onto a stale base" >&2
+      exit 6 ;;
+    *)
+      echo "refusing: the credential cannot push to origin" >&2
+      echo "          $dry" >&2
+      echo "          nothing has been committed or pushed; fix the credential first" >&2
+      exit 3 ;;
+  esac
 fi
 echo "credential ok: a dry-run push to origin/$BRANCH is accepted (origin is at $(git ls-remote origin "refs/heads/$BRANCH" | cut -c1-12))"
 
@@ -49,11 +61,19 @@ fi
 
 # 2. push, and do not trust the exit status of a piped command
 head=$(git rev-parse HEAD)
-git push --quiet origin "HEAD:$BRANCH" 2>&1 || {
+if ! out=$(git push --quiet origin "HEAD:$BRANCH" 2>&1); then
   echo "push failed; HEAD $head is committed on disk and NOT on origin" >&2
-  echo "fix the credential and run scripts/push.sh again - do not make another commit first" >&2
+  echo "  $out" >&2
+  case "$out" in
+    *non-fast-forward*|*rejected*|*"fetch first"*)
+      echo "  origin moved between the preflight and the push: git fetch origin $BRANCH && git rebase origin/$BRANCH" >&2 ;;
+    *)
+      echo "  fix the credential and run scripts/push.sh again - do not make another commit first" >&2 ;;
+  esac
+  echo "  if a rebase stops with 'nothing to commit', do not delete .git/rebase-merge:" >&2
+  echo "  run git rebase --abort, check git log -1 and git ls-remote, then push again" >&2
   exit 4
-}
+fi
 
 # 3. read origin back and compare the shas
 landed=$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)

@@ -34,6 +34,14 @@
     },
     {
       "docOverflow": 0,
+      "page": "index.html",
+      "pastEdge": 0,
+      "preHidden": 758,
+      "tableHidden": 0,
+      "width": 320
+    },
+    {
+      "docOverflow": 0,
       "page": "facts.html",
       "pastEdge": 0,
       "preHidden": 0,
@@ -63,6 +71,14 @@
       "preHidden": 0,
       "tableHidden": 0,
       "width": 360
+    },
+    {
+      "docOverflow": 0,
+      "page": "facts.html",
+      "pastEdge": 0,
+      "preHidden": 0,
+      "tableHidden": 0,
+      "width": 320
     },
     {
       "docOverflow": 0,
@@ -98,6 +114,14 @@
     },
     {
       "docOverflow": 0,
+      "page": "console.html",
+      "pastEdge": 0,
+      "preHidden": 277,
+      "tableHidden": 0,
+      "width": 320
+    },
+    {
+      "docOverflow": 0,
       "page": "sample-report.html",
       "pastEdge": 0,
       "preHidden": 0,
@@ -127,6 +151,14 @@
       "preHidden": 0,
       "tableHidden": 0,
       "width": 360
+    },
+    {
+      "docOverflow": 0,
+      "page": "sample-report.html",
+      "pastEdge": 0,
+      "preHidden": 0,
+      "tableHidden": 0,
+      "width": 320
     },
     {
       "docOverflow": 0,
@@ -162,6 +194,14 @@
     },
     {
       "docOverflow": 0,
+      "page": "privacy.html",
+      "pastEdge": 0,
+      "preHidden": 0,
+      "tableHidden": 0,
+      "width": 320
+    },
+    {
+      "docOverflow": 0,
       "page": "terms.html",
       "pastEdge": 0,
       "preHidden": 0,
@@ -194,6 +234,14 @@
     },
     {
       "docOverflow": 0,
+      "page": "terms.html",
+      "pastEdge": 0,
+      "preHidden": 0,
+      "tableHidden": 0,
+      "width": 320
+    },
+    {
+      "docOverflow": 0,
       "page": "404.html",
       "pastEdge": 0,
       "preHidden": 0,
@@ -223,6 +271,14 @@
       "preHidden": 0,
       "tableHidden": 0,
       "width": 360
+    },
+    {
+      "docOverflow": 0,
+      "page": "404.html",
+      "pastEdge": 0,
+      "preHidden": 0,
+      "tableHidden": 0,
+      "width": 320
     }
   ],
   "source": "https://samrudh2006.github.io/chainfish/",
@@ -230,6 +286,7 @@
     1440,
     1100,
     390,
-    360
+    360,
+    320
   ]
 }

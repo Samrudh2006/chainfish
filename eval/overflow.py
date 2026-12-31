@@ -33,8 +33,20 @@ PROBE = """() => {
     docOverflow: doc.scrollWidth - doc.clientWidth,
     tableHidden: tableBoxes.reduce((n, b) => n + over(b), 0),
     preHidden: pres.reduce((n, b) => n + over(b), 0),
+    // A stacked table hides its header row with clip and a 1px box so a screen reader still
+    // reads the column names. That box has a layout position, and counting it as an element past
+    // the edge reports a defect nobody can see - measured 2026-01-01 on index.html at 320px,
+    // where the only "offending" element was the clipped header of a stacked table.
     pastEdge: [...document.querySelectorAll('body *')]
-      .filter(el => el.getBoundingClientRect().right > doc.clientWidth + 0.5).length
+      .filter(el => el.getBoundingClientRect().right > doc.clientWidth + 0.5
+                    && !el.closest('pre')
+                    && !(function (e) {
+                      for (let node = e; node && node !== document.body; node = node.parentElement) {
+                        const cs = getComputedStyle(node);
+                        if ((cs.clip && cs.clip !== 'auto') || cs.visibility === 'hidden' || cs.display === 'none') return true;
+                      }
+                      return false;
+                    })(el)).length
   };
 }"""
 

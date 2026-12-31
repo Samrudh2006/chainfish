@@ -148,7 +148,15 @@
     },
     "scripts/check_live.py": {
       "kind": "skip",
-      "why": "fetches the live site over the network; check_all.json excludes it from the build for that reason and names its nightly route"
+      "why": "fetches the live site over the network; check_all.json excludes it from the build for that reason and names its nightly route",
+      "verify": {
+        "file": "scripts/check_live.py",
+        "contains": [
+          "urlopen",
+          "requests",
+          "http"
+        ]
+      }
     },
     "scripts/check_overflow.py": {
       "kind": "edit",
@@ -193,7 +201,16 @@
     },
     "scripts/check_readme_render.py": {
       "kind": "skip",
-      "why": "HEADs every URL the README cites, so it needs a third-party network; check_all.json excludes it from the build for that reason and names its nightly route"
+      "why": "HEADs every URL the README cites, so it needs a third-party network; check_all.json excludes it from the build for that reason and names its nightly route",
+      "verify": {
+        "file": "scripts/check_readme_render.py",
+        "contains": [
+          "urlopen",
+          "requests",
+          "HEAD",
+          "http"
+        ]
+      }
     },
     "scripts/check_readme_row_numbers.py": {
       "kind": "multi",
@@ -389,7 +406,8 @@
     },
     "scripts/check_guards_fail.py": {
       "kind": "skip",
-      "why": "this harness does not fault itself: its --self-test proves it reports an unproved guard and refuses a fault that changes nothing"
+      "why": "this harness does not fault itself: its --self-test proves it reports an unproved guard and refuses a fault that changes nothing",
+      "is_self": true
     },
     "scripts/check_console_refusal.py": {
       "kind": "edit",

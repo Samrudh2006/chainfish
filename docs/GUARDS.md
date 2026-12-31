@@ -66,7 +66,8 @@ silently does nothing scores a guard as proved when nothing was planted.
 that are not: this harness does not fault itself, and `check_live` and `check_readme_render` need a
 third-party network, which is the reason the ci profile already excludes them.
 
-**This is why `check_all` takes 65 seconds and not 23.** The cost is deliberate and it is the right
+**This is why `check_all` takes 65 seconds and not 23** (measured 2026-12-30 at 42 guards; it
+grows with the guard count, which is rule 5 below). The cost is deliberate and it is the right
 side of the trade: proving 39 guards on every run is worth more than running them faster. A build
 that gets three times slower should say so where the next reader looks.
 
@@ -86,6 +87,37 @@ Four things the first fault table got wrong, each of them about guards rather th
 * **The harness was caught by two existing guards on its first run** - a plain write with no
   `# write-scope` marker, and an uncommitted tree. The guards did their job on the thing built to
   test them.
+
+## The twelve-lane rules, and which of them are closed here
+
+Eight rules came out of twelve hours of every lane finding the same faults from different ends.
+This is where each one stands in this repository, so the next person does not have to guess.
+
+1. **A declaration is a claim.** Closed: every `skip` in `scripts/guard_faults.json` carries
+   either `is_self` or a `verify` block naming a file and the strings its reason rests on, and
+   `check_guards_fail.py` fails the run when a skip has no verifier or when its strings are not
+   in the file. A reason nobody checks is how a guard stops being proved while the output still
+   reads as honest.
+2. **A crash is not a verdict.** Closed: the harness rejects a non-zero exit that carries a
+   traceback, and requires output in the guard's own words.
+3. **Never read `$?` after a pipe.** No repository exposure - `check_all.py` reads
+   `returncode` directly. It was a habit in shell calls made while working on this repository,
+   and every guard run here is read from a redirected file with `rc=$?` after a plain command.
+4. **A mutation must land inside the subject.** Closed: a fault names its file and its exact
+   text, refuses a text that occurs more than once, and proves the sha256 changed. Two guards
+   read HEAD rather than the worktree, so their faults are commits.
+5. **A structure sized for a growing set stops working.** Open, and named: `check_all` runs
+   every guard twice, and its runtime grows with the guard count. That cost is deliberate while
+   the set is small and will need a different shape - sharding, or a clean pass shared across
+   the run - when a lane starts waiting on it.
+6. **`git status` can lie after a rollback.** Closed: the harness restores by comparing the
+   bytes of every file it touched and copies the lane's own edits back from the real tree, after
+   watching the copy's status call a modified file clean.
+7. **A comment that states a number rots.** Partly: the measurements in these documents are
+   dated where they are stated, and the ones in code are dated as that code is touched.
+8. **A probe that is wrong looks exactly like a product that is broken.** Closed in practice: a
+   probe that had not started served a 404, and the 404 read as "the pack does not scroll".
+   Every browser probe here now checks the HTTP status before it measures anything.
 
 ## What a guard does not do
 

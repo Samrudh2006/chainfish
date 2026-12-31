@@ -83,7 +83,7 @@ def _git(cwd: str, *args: str) -> subprocess.CompletedProcess:
 def scratch_copy() -> tuple:
     """A throwaway copy of the tree, the commit it starts from, and the lane's own edits.
 
-    A copy and not the real tree: a fault is planted 40 times in a run, and one finally
+    A copy and not the real tree: a fault is planted once per guard in a run, and one finally
     block that does not fire would leave the repository with a broken page in it. The copy
     carries .git because several guards read history.
     """
@@ -102,6 +102,32 @@ def scratch_copy() -> tuple:
     dirty = [line[3:].strip() for line in _git(ROOT, "status", "--porcelain").stdout.splitlines()
              if line.strip() and not line.startswith("??")]
     return parent, dst, head, dirty
+
+
+def skip_problem(name: str, spec: dict) -> str:
+    """A skip is a declaration, and a declaration with nothing behind it is the thing this
+    harness exists to remove. Every skip has to say how its reason is checked: `is_self` for
+    the harness itself, or `verify` naming a file that must contain one of the strings the
+    reason rests on. A reason nobody checked is how a guard stops being proved while the
+    output still reads as honest.
+    """
+    if spec.get("is_self"):
+        return "" if name == SELF else "%r is skipped as this harness and is not this harness" % name
+    verify = spec.get("verify") or {}
+    if not verify.get("contains"):
+        return ("%s is skipped with a reason nothing checks: give it a verify block naming a "
+                "file and the strings the reason rests on" % name)
+    target = os.path.join(ROOT, verify.get("file") or name)
+    try:
+        with open(target, encoding="utf-8", errors="replace") as fh:
+            body = fh.read()
+    except OSError:
+        return "%s is skipped because of %r, which does not exist" % (name, verify.get("file"))
+    if not any(text in body for text in verify["contains"]):
+        return ("%s is skipped because %r, and %s contains none of %r: the reason is a claim "
+                "and it is not true" % (name, spec.get("why"), verify.get("file") or name,
+                                        verify["contains"]))
+    return ""
 
 
 def _touched(spec: dict) -> list:
@@ -265,6 +291,12 @@ def run(only: str = "", verbose: bool = True) -> int:
                                 "it can fail" % name)
                 continue
             if spec.get("kind") == "skip":
+                problem = skip_problem(name, spec)
+                if problem:
+                    failures.append(problem)
+                    if verbose:
+                        print("FAIL %-38s %s" % (name, problem))
+                    continue
                 skipped.append((name, spec.get("why", "no reason given")))
                 if verbose:
                     print("skip %-38s %s" % (name, spec.get("why", "no reason given")))

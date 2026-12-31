@@ -317,9 +317,9 @@ def write_html(root: str, payload: Dict[str, object]) -> str:
     path = os.path.join(root, "report.html")
     # Every table goes into a scroll container of its own. A six-column evidence table has a
     # natural width of about 640px, and on a phone the choice was between scrolling the whole
-    # page sideways (which it did: 1273px of content in a 390px viewport) and squeezing the
-    # columns until "Sev" wrapped one letter per line. The pack is read on phones, so the
-    # table scrolls inside its card and the page does not move.
+    # page sideways and squeezing the columns until "Sev" wrapped one letter per line. The pack
+    # is read on phones, so the table scrolls inside its card and the page does not move.
+    # Measured 2026-12-31, before this: 1273px of content in a 390px viewport.
     document = ("\n".join(out).replace("<table>", '<div class="tw"><table>')
                 .replace("</table>", "</table></div>"))
     with open(path, "w", encoding="utf-8") as fh:

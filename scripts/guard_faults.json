@@ -400,10 +400,10 @@
     },
     "scripts/check_pack_paths.py": {
       "kind": "edit",
-      "file": "chainfish/verify.py",
-      "old": "        fh.write(\"case: .\\n\")",
-      "new": "        fh.write(\"case: %s\\n\" % os.path.abspath(root))",
-      "why": "a pack whose transcript names the directory it was built in, which no reader of a downloaded pack can reach"
+      "file": "chainfish/report.py",
+      "old": "    out.append('<p class=\"small\">Re-check the whole pack with <code>chainfish verify .</code> from inside it. It '\n               'recomputes every hash, walks the chain and re-derives every evidence excerpt above.</p></div>')",
+      "new": "    out.append('<p class=\"small\">Re-check the whole pack with <code>chainfish verify %s</code>. It '\n               'recomputes every hash, walks the chain and re-derives every evidence excerpt above.</p></div>' % e(os.path.abspath(root)))",
+      "why": "a pack whose instructions name the directory it was built in, which no reader of a downloaded pack can reach"
     },
     "scripts/check_pack_layout.py": {
       "kind": "edit",

@@ -181,6 +181,21 @@ def provenance_problems(history: List[Tuple[str, str]]) -> List[str]:
 
 
 
+def would_commit_as() -> str:
+    """The identity a commit in this clone would carry, and where it comes from."""
+    ident = subprocess.run(["git", "var", "GIT_AUTHOR_IDENT"], cwd=ROOT,
+                           capture_output=True, text=True).stdout.strip()
+    who = " ".join(ident.split()[:2]) if ident else "nothing this clone can name"
+    origin = ""
+    for key in ("user.name", "user.email"):
+        line = subprocess.run(["git", "config", "--show-origin", "--get", key], cwd=ROOT,
+                              capture_output=True, text=True).stdout.strip()
+        if line:
+            origin = line.split("\t")[0]
+            break
+    return "%s (%s)" % (who, origin or "no configured origin, so git's default")
+
+
 def staged_changes() -> bool:
     """Is a commit being made? Then the configured identity is a failure, not a fact."""
     out = subprocess.run(["git", "diff", "--cached", "--name-only"], cwd=ROOT,
@@ -236,13 +251,21 @@ def main(argv=None) -> int:
         if not args.history_only:
             staged = staged_identity()
             if staged and not staged_changes():
-                # Nothing is being committed, so the configured identity is a fact about the
-                # clone rather than a fault in the tree: the next commit would record it, and
-                # that is worth saying, but it is not this tree failing a check.
+                # Nothing is being committed, so the identity is a fact about the clone rather
+                # than a fault in the tree. Say what that fact is and where it came from: a
+                # clone is not "unconfigured" - it inherits whatever the environment or a
+                # global config supplies, and saying "no identity is configured" would be a
+                # refusal that misdescribes the state, which is the same fault one layer up.
                 for line in staged:
                     print("cannot decide about this tree: %s" % line, file=sys.stderr)
-                print("  nothing is staged, so no commit is being made; configure the identity "
-                      "before committing:\n  git config user.name \"%s\"\n  git config user.email %s"
+                print("  a commit made here would be authored and committed by %s" % would_commit_as(),
+                      file=sys.stderr)
+                print("  nothing is staged, so no commit is being made. To commit, pin it for the "
+                      "command - the environment beats any config a clone inherits:", file=sys.stderr)
+                print("    GIT_AUTHOR_NAME=\"%s\" GIT_AUTHOR_EMAIL=%s \\\n"
+                      "    GIT_COMMITTER_NAME=\"%s\" GIT_COMMITTER_EMAIL=%s scripts/commit.sh -m \"...\""
+                      % (NAME, EMAIL, NAME, EMAIL), file=sys.stderr)
+                print("  or in this clone: git config user.name \"%s\" && git config user.email %s"
                       % (NAME, EMAIL), file=sys.stderr)
                 return 3
             problems += staged

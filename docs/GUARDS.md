@@ -146,13 +146,16 @@ This is where each one stands in this repository, so the next person does not ha
    test it did not carry. Untracked files are asked for separately now (`git ls-files --others
    --exclude-standard`), `--intends-all` names each one and refuses, the repo-wide sweep names
    them without refusing, and `tests/test_staged.py` holds the four cases.
-10. **A rewrite erases commits that other repositories pin.** Not a chainfish defect, a fleet
-   one: two lanes rewrote history, the erased shas were pinned elsewhere, and every downstream
-   clone reported those figures unverifiable - three jobs red from one erased sha, with nothing
-   wrong in the pages. After a rewrite, search every repository for the erased shas and re-read
-   each number at the new commit rather than assuming it survived. This repository's own record,
-   checked 2026-12-31: 265 commits, linear, no merges, and every commit named in this document
-   resolves (`92336cf`, `9113a89`, `baf5eea`).
+10. **A rewrite erases commits that are pinned - another repository's and this one's.** Not a
+   chainfish defect, a fleet one, and it has two halves. Two lanes rewrote history, the erased
+   shas were pinned elsewhere, and every downstream clone reported those figures unverifiable:
+   three jobs red from one erased sha, with nothing wrong in the pages. The other half is a
+   repository pinning its own commits - a figures file, a document, a served page - which breaks
+   the same way and is easier to miss, because the pin and the rewrite live in the same history.
+   After a rewrite, search every repository for the erased shas, including the one you rewrote,
+   and re-read each number at the new commit rather than assuming it survived. This repository's
+   own record, checked 2026-12-31: 265 commits, linear, no merges, and every commit named in this
+   document resolves (`92336cf`, `9113a89`, `baf5eea`).
 11. **On a network volume, `git status` and `git add` can both be wrong about the same file.**
    Not the object store - the index. Files differed from HEAD by blob hash while `git status`
    reported some of them and `git add` staged some of them, and `git fsck` was clean throughout.

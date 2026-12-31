@@ -127,7 +127,7 @@ This is where each one stands in this repository, so the next person does not ha
    shape: the 46 guards that run without the harness cost 24.7s together, and two of them -
    `check_test_count` at 6.6s and `check_test_parity` at 7.4s - were 14.0s of it, both because
    they ran the whole suite to learn how many tests it collects. They collect it now (the
-   loader CI uses, `countTestCases`, no test body run): 0.15s and 0.56s, the same 130, and the
+   loader CI uses, `countTestCases`, no test body run): 0.15s and 0.56s, the same count, and the
    whole gate went 37s to 26s on this machine. The doubling itself stays: a guard run clean and
    then run against its fault is what a proof costs, and the seconds per guard are printed so
    the next slow one is named rather than guessed at.
@@ -139,6 +139,26 @@ This is where each one stands in this repository, so the next person does not ha
 8. **A probe that is wrong looks exactly like a product that is broken.** Closed in practice: a
    probe that had not started served a 404, and the 404 read as "the pack does not scroll".
    Every browser probe here now checks the HTTP status before it measures anything.
+9. **A check that lists what differs from HEAD cannot see a file that is not in HEAD.** Closed:
+   `check_staged.py` asked `git diff HEAD --name-only`, so two brand-new files read as "the tree
+   matches HEAD, so there is nothing to check and nothing to commit" - the strong sentence,
+   printed over a gap, in a repository that then shipped a changelog describing a module and a
+   test it did not carry. Untracked files are asked for separately now (`git ls-files --others
+   --exclude-standard`), `--intends-all` names each one and refuses, the repo-wide sweep names
+   them without refusing, and `tests/test_staged.py` holds the four cases.
+10. **A rewrite erases commits that other repositories pin.** Not a chainfish defect, a fleet
+   one: two lanes rewrote history, the erased shas were pinned elsewhere, and every downstream
+   clone reported those figures unverifiable - three jobs red from one erased sha, with nothing
+   wrong in the pages. After a rewrite, search every repository for the erased shas and re-read
+   each number at the new commit rather than assuming it survived. This repository's own record,
+   checked 2026-12-31: 265 commits, linear, no merges, and every commit named in this document
+   resolves (`92336cf`, `9113a89`, `baf5eea`).
+11. **On a network volume, `git status` and `git add` can both be wrong about the same file.**
+   Not the object store - the index. Files differed from HEAD by blob hash while `git status`
+   reported some of them and `git add` staged some of them, and `git fsck` was clean throughout.
+   `git hash-object` compared against `git ls-tree HEAD` is what sees it. Here: commits are made
+   from a clone on local disk, and `check_staged.py` compares blob hashes rather than reading the
+   status output at all.
 
 ## Run it where it will be read, not where it was written
 

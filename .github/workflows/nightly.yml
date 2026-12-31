@@ -18,6 +18,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The identity guard refuses a shallow clone outright now, and this job runs the
+          # full gate with no profile, so it is one of the callers that would have been
+          # blinded by a one-commit window.
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

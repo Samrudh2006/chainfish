@@ -427,6 +427,12 @@
       "proof": "README.md: the stated test count decremented by one",
       "why": "a stated test count the suite does not collect. Written as a program rather than an edit of today's digits: this fault has been re-pinned three times as the count grew, and a fault pinned to a value that regenerates stops landing while still looking planted"
     },
+    "scripts/check_test_count_delta.py": {
+      "file": "tests/test_planted_delta.py",
+      "kind": "create",
+      "text": "\"\"\"Planted: one more test, with no entry explaining the count moving.\"\"\"\n\nimport unittest\n\n\nclass Planted(unittest.TestCase):\n    def test_planted(self):\n        self.assertTrue(True)\n",
+      "why": "a test added without an entry in scripts/test_count_changes.json, which is exactly the movement a lane makes by accident: the count rises, the suite passes, and nothing says what the number is now or why"
+    },
     "scripts/check_test_parity.py": {
       "file": "tests/test_planted_pytest_only.py",
       "kind": "create",

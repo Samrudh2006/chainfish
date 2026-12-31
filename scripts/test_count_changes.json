@@ -1,0 +1,4 @@
+{
+ "note": "Every movement of the static test count, from the count at the previous commit to the count at this one, with the reason. scripts/check_test_count_delta.py refuses a movement that is not explained here. Adding cases is an entry; losing them is a red build with a number attached. Entries are read as exact (from, to) pairs, so a stale entry does not cover a different movement.",
+ "changes": []
+}

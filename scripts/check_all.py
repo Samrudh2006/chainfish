@@ -326,46 +326,17 @@ def self_test() -> int:
               % ("ok  " if caught >= floor else "FAIL", caught, len(figures), floor))
         return 0 if caught >= floor else 1
 
-    # No --page route: break the real page once, run every guard, restore it.
-    caught = 0
-    try:
-        for figure in figures:
-            with open(page, "w", encoding="utf-8") as fh:  # write-scope: temp - the self-test copies a page into a temp directory to break a number in it
-                fh.write(_break(original, figure))
-            if any(_run(p, *extra).returncode != 0 for p, extra in guards()):
-                caught += 1
-    finally:
-        with open(page, "w", encoding="utf-8") as fh:  # write-scope: temp - the self-test copies a page into a temp directory to break a number in it
-            fh.write(original)
-    if caught:
-        floor = _floor()
-        print("%s %d of %d broken numbers rejected (page restored, floor %d)"
-              % ("ok  " if caught >= floor else "FAIL", caught, len(figures), floor))
-        return 0 if caught >= floor else 1
+    # No --page route. This used to break the real page, run every guard and restore it in a
+    # finally block. A finally covers a normal exit and an exception; it does not cover a kill,
+    # and a harness that can leave a corrupted artefact behind is a harness whose next run reads
+    # a tree the previous one wrote. Measured elsewhere in the fleet: killed at a timeout, the
+    # page carried a number HEAD does not have. So this refuses instead of mutating the tree, and
+    # says what would make it able to prove the guards without touching anything.
+    print("undecided: no guard takes --page, so this self-test has no way to break a number "
+          "without writing to the real page. Give a page guard a --page mode (a copy of the page "
+          "is what it should read) rather than mutating the tree to prove the set.", file=sys.stderr)
+    return 3
 
-    # Some pages are rendered from a committed results file, so the page carries no
-    # literal figure to break. Break the number in the file that owns it instead.
-    candidates = []
-    for pattern in ("bench/results.json", "results/measurement.json", "results/*.json",
-                    "eval/results/*.json", "bench/results/summary.json", "runs/*.json",
-                    "bench/data/*.json", "eval/*.json"):
-        candidates += sorted(glob.glob(os.path.join(ROOT, pattern)))
-    for path in candidates[:4]:
-        with open(path, encoding="utf-8") as fh:
-            data = fh.read()
-        # Scramble every digit at once. A guard that ties the page to this file must
-        # fail; if it does not, the file is not what the guard reads.
-        broken = re.sub(r"\d", "9", data)
-        try:
-            with open(path, "w", encoding="utf-8") as fh:  # write-scope: temp - the self-test copies a page into a temp directory to break a number in it
-                fh.write(broken)
-            if any(_run(p, *extra).returncode != 0 for p, extra in guards()):
-                print("ok   a guard rejected a scrambled figure file %s (restored)"
-                      % os.path.relpath(path, ROOT))
-                return 0
-        finally:
-            with open(path, "w", encoding="utf-8") as fh:  # write-scope: temp - the self-test copies a page into a temp directory to break a number in it
-                fh.write(data)
     print("FAIL nothing failed when a number was broken: no guard can fail here",
           file=sys.stderr)
     return 1

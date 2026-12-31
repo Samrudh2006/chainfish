@@ -19,8 +19,20 @@ from .case import utcnow
 
 
 def _fmt_evidence(ev: Dict[str, object]) -> str:
+    """One evidence pointer, or a plain statement that there is none.
+
+    A finding can carry no evidence - a page with no harvest context has nothing to point at -
+    and the formatter used to print its absence as data: "None · None… · None offset None".
+    A reader cannot tell that from a broken pack, and the ellipsis on a hash that does not
+    exist reads as a value that was cut off. Found 2026-12-31 in a report built from a fetched
+    page, where the one finding was exactly this case.
+    """
+    if not ev or not any(ev.get(k) not in (None, "") for k in ("artefact", "sha256", "layer", "offset")):
+        return "no evidence recorded for this finding"
+    digest = str(ev.get("sha256") or "")
     return "%s · %s · %s offset %s" % (
-        ev.get("artefact"), str(ev.get("sha256"))[:12] + "…", ev.get("layer"), ev.get("offset"))
+        ev.get("artefact") or "-", (digest[:12] + "…") if digest else "-",
+        ev.get("layer") or "-", ev.get("offset") if ev.get("offset") is not None else "-")
 
 
 def write_json(root: str, payload: Dict[str, object]) -> str:

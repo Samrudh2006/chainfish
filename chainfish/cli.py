@@ -154,8 +154,10 @@ def _print_summary(payload: Dict[str, object], case_root: str) -> None:
             # The title column gives way before the line does: 34 characters go to the
             # severity, the artefact id and the offset, and what is left is the title.
             room = max(20, _width() - 34)
-            print("  [%d] %-*s %s @%s" % (f["severity"], room, f["title"][:room],
-                                           ev.get("artefact", "-"), ev.get("offset", "-")))
+            pointer = ("%s @%s" % (ev.get("artefact"), ev.get("offset"))
+                       if ev.get("artefact") and ev.get("offset") is not None
+                       else "no evidence recorded")
+            print("  [%d] %-*s %s" % (f["severity"], room, f["title"][:room], pointer))
             for line in _wrapped(f["why"], 6):
                 print("      " + line)
     else:

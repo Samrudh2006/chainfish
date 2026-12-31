@@ -200,6 +200,21 @@ The same shape covers two more from the fleet: a guard run in `--write` mode say
 its `--check` mode, and a test that compares a recorded value against one computed now agrees
 only before the commit that writes it.
 
+## Absence is not a value
+
+A finding can carry no evidence: a page that asks for nothing has no harvesting context to point
+at. The evidence formatter printed that absence as data - `None · None… · None offset None` - so a
+reader saw four missing values wearing the shape of a pointer, and an ellipsis on a hash that does
+not exist, which reads as a value that was cut off. In a report whose argument is that everything
+can be checked, printing a truncation mark on nothing is the worst thing to print. It now says "no
+evidence recorded for this finding", and the command line says "no evidence recorded" in the place
+where it used to print `- @-`.
+
+`scripts/check_report_dom.py` builds a report from the sample that produces such a finding and
+requires the report to say so and to contain no `None ·`, `offset None` or `>None<` anywhere in its
+visible text. Found 2026-12-31 in a report built from a fetched page, where the one finding was
+exactly this case and the pack had never been read by a person.
+
 ## A machine-readable answer and a status are the same answer
 
 `analyze` and `fingerprints` took `--json` and `verify` did not, so a script that wanted the

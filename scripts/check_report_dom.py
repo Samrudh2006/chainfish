@@ -35,6 +35,9 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAMPLE = os.path.join("docs", "engine", "samples", "office365-demo.html")
+# The legit sample is the one that produces a finding with no evidence, which is the case that
+# used to print "None · None… · None offset None" - absence of a value rendered as data.
+LEGIT = os.path.join("docs", "engine", "samples", "legit-login-demo.html")
 TAG = re.compile(r"<div\b|</div>|<h2\b")
 
 
@@ -84,14 +87,35 @@ def problems(document: str) -> list:
     return out
 
 
-def build(outdir: str) -> str:
+def text_problems(document: str, need_empty_case: bool) -> list:
+    """What a reader must never see in the rendered text.
+
+    A finding can carry no evidence, and the formatter printed that absence as data:
+    "None · None… · None offset None". The ellipsis on a hash that does not exist reads as a
+    value that was cut off, which in a report whose argument is that everything is checkable is
+    the worst possible thing to print.
+    """
+    out = []
+    visible = re.sub(r"(?is)<style\b.*?</style>", "", document)
+    for needle, why in (("None ·", "an evidence pointer printed the absence of a value as data"),
+                        ("offset None", "an evidence pointer printed a missing offset as data"),
+                        (">None<", "a cell rendered the word None")):
+        if needle in visible:
+            out.append("%s (%r appears in the report)" % (why, needle))
+    if need_empty_case and "no evidence recorded for this finding" not in visible:
+        out.append("the report built from the sample with an evidence-less finding does not say "
+                   "that the finding has no evidence")
+    return out
+
+
+def build(outdir: str, sample: str = SAMPLE) -> str:
     """Render a real case pack and return its report.html."""
-    proc = subprocess.run([sys.executable, "-m", "chainfish", "analyze", SAMPLE, "--out", outdir],
+    proc = subprocess.run([sys.executable, "-m", "chainfish", "analyze", sample, "--out", outdir],
                           cwd=ROOT, capture_output=True, text=True)
     path = os.path.join(outdir, "report.html")
     if proc.returncode != 0 or not os.path.exists(path):
         raise SystemExit("could not build a case report from %s (exit %d):\n%s"
-                         % (SAMPLE, proc.returncode, (proc.stderr or proc.stdout).strip()))
+                         % (sample, proc.returncode, (proc.stderr or proc.stdout).strip()))
     with open(path, encoding="utf-8") as fh:
         return fh.read()
 
@@ -103,10 +127,11 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     with tempfile.TemporaryDirectory() as tmp:
-        document = build(tmp)
+        document = build(os.path.join(tmp, "with-forms"))
+        empty_case = build(os.path.join(tmp, "no-evidence"), LEGIT)
 
     if args.self_test:
-        found = problems(document)
+        found = problems(document) + text_problems(document, False)
         if found:
             for problem in found:
                 print("FAIL  the report this guard builds is already broken: %s" % problem,
@@ -120,14 +145,17 @@ def main(argv=None) -> int:
                 document.replace("</table>", "</table></div>", 1),
             "no page container at all":
                 document.replace('<div class="wrap">', ""),
+            "an evidence pointer printing None as data":
+                empty_case.replace("no evidence recorded for this finding",
+                                   "None · None… · None offset None"),
         }
         rejected = 0
         for why, broken in cases.items():
-            if broken == document:
+            if broken in (document, empty_case):
                 print("FAIL  the self-test could not break the report with %s" % why,
                       file=sys.stderr)
                 continue
-            if problems(broken):
+            if problems(broken) or text_problems(broken, False):
                 rejected += 1
             else:
                 print("FAIL  the guard accepted a report with %s" % why, file=sys.stderr)
@@ -136,12 +164,14 @@ def main(argv=None) -> int:
         print("ok   %d of %d broken reports rejected" % (rejected, len(cases)))
         return 0
 
-    found = problems(document)
+    found = problems(document) + text_problems(document, False)
+    found += problems(empty_case) + text_problems(empty_case, True)
     for problem in found:
         print("FAIL  %s" % problem, file=sys.stderr)
     if found:
         return 1
-    print("report dom: every section inside the page container (%s)" % SAMPLE)
+    print("report dom: every section inside the page container, and no finding prints the "
+          "absence of evidence as data (%s, %s)" % (SAMPLE, LEGIT))
     return 0
 
 

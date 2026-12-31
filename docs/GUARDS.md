@@ -165,13 +165,16 @@ This is where each one stands in this repository, so the next person does not ha
 A check that passed in the session it was written has not been checked. It has to run at the
 new HEAD, in a fresh checkout, because that is the only state a reader ever sees.
 
-The build stamp is the worked example. `scripts/build_stamp.py --write` names the newest commit
-that changed a published file, which is correct in the working session and wrong at the new HEAD
-if the page change and the stamp land together - there the newest published change is the commit
-that carried both. Verified: page change plus stamp in one commit passed `--check` before the
-commit and failed it after, naming the commit it should have named. So `--write` now refuses
-while a published file has uncommitted changes, and says to commit the page first: the stamp
-names a commit, and a commit does not exist until it lands.
+The build stamp is the worked example, and the answer to it is a naming problem rather than an
+ordering rule. A file cannot contain the commit that contains it, so a stamp that tried to name
+its own commit could never be true. The field is `generated_from_commit`, and it means the commit
+whose tree these pages were generated from: the commit the record lands on top of, one behind the
+commit that carries it, by construction. With that meaning a page change and its stamp land in
+one commit, the check asserts what it can actually assert - the page hashes to the published hash,
+and the name is exactly the commit before the newest real change to a published file - and the
+intermediate commit that used to fail `build_stamp` does not exist to fail. What is accepted is
+that one position and nothing older; a stamp-only commit, which would name a commit with no page
+change behind it, is refused by the same rule.
 
 The same shape covers two more from the fleet: a guard run in `--write` mode says nothing about
 its `--check` mode, and a test that compares a recorded value against one computed now agrees

@@ -2,18 +2,21 @@
 """The page says which commit it is, and a reader can check it with two curls and a hash.
 
 Publishes two things from one source: a `<meta name="build" content="<sha>">` in
-docs/index.html, and docs/build.json with the commit, its short form, and the sha256 of
-the served HTML bytes. A reader gets the sha out of the tag, the hash out of build.json,
+docs/index.html, and docs/build.json with `generated_from_commit`, its short form, and the
+sha256 of the served HTML bytes. A reader gets the sha out of the tag, the hash out of build.json,
 and `curl -s https://samrudh2006.github.io/chainfish/ | sha256sum` has to equal it. No
 clone, no tool, no trust in this repository's own reporting.
 
 Three rules this file exists to keep:
 
-* The commit it names is the newest commit that changed a file the site publishes - not
-  HEAD, and not the deploy run. If it named HEAD it would name a README edit.
-* The stamp's own writes are not published changes. A commit whose only change to docs/
-  is the build tag is skipped when looking for the newest real change, or the stamp
-  always names the commit that wrote the stamp and can name nothing else.
+* `generated_from_commit` means the commit whose tree these pages were generated from. The
+  page change and this record land in ONE commit, so that commit is the one the record lands
+  on top of: one behind the commit that carries it, by construction, because a file cannot
+  contain the commit that contains it. Naming it correctly is what lets a landing be a single
+  commit instead of a page commit that fails the check and a stamp commit that repairs it.
+* The stamp's own writes are not published changes. A commit whose only change to docs/ is
+  the build tag is skipped when looking for the newest real change, so a later code-only
+  commit does not move what the stamp should name.
 * The hash is of the bytes exactly as served. A normalised hash - CRLF folded, whitespace
   stripped - is worse than no hash: a reader who checks it gets a false negative and
   learns to distrust the stamp rather than the normalisation.
@@ -78,42 +81,27 @@ def html_sha() -> str:
         return hashlib.sha256(fh.read()).hexdigest()
 
 
+MEANS = ("the commit whose tree these pages were generated from: the commit this record lands "
+         "on top of, one behind the commit that carries it, because a file cannot contain the "
+         "commit that contains it")
+
+
 def stamp() -> dict:
-    commit = published_commit()
-    return {"commit": commit, "short": commit[:9], "html_sha256": html_sha(),
-            "page": "docs/index.html"}
+    """The record for the landing that is about to be made.
 
-
-def uncommitted_published() -> list:
-    """Published files changed in the working tree, other than by the stamp's own tag."""
-    out = []
-    for line in git("status", "--porcelain", "--", "docs/").splitlines():
-        path = line[3:].strip()
-        if path == "docs/build.json":
-            continue
-        if line.startswith("??"):
-            out.append(path)
-            continue
-        diff = git("diff", "-U0", "HEAD", "--", path)
-        added = [l for l in diff.splitlines() if l[:1] in "+-" and not l.startswith(("+++", "---"))]
-        if any('name="build"' not in l for l in added):
-            out.append(path)
-    return out
+    HEAD is the commit the pages are generated on top of. It becomes the parent of the commit
+    that carries this record, which is exactly what `generated_from_commit` claims.
+    """
+    commit = git("rev-parse", "HEAD").strip()
+    return {"generated_from_commit": commit, "short": commit[:9], "html_sha256": html_sha(),
+            "page": "docs/index.html", "means": MEANS}
 
 
 def write() -> int:
-    # The stamp names a commit, and a commit does not exist until it lands. Writing the stamp
-    # in the same commit as a page change produces a stamp that is correct in the working
-    # session and wrong at the new HEAD, where the newest published change is the commit that
-    # carried both. That passes locally and fails on every reader, so it is refused here
-    # rather than documented as a thing to remember.
-    pending = uncommitted_published()
-    if pending:
-        print("refusing: these published files have uncommitted changes: %s" % ", ".join(pending),
-              file=sys.stderr)
-        print("          commit them first, then run scripts/build_stamp.py --write: the stamp "
-              "names a commit, and a commit does not exist until it lands", file=sys.stderr)
-        return 1
+    # No refusal on uncommitted pages: the page change and this record are meant to land in one
+    # commit. What makes that safe is the meaning of the field, not an ordering rule - the record
+    # names the commit it lands on top of, so the commit that carries it is one ahead of the name
+    # by construction, and the check accepts exactly that and nothing older.
     record = stamp()
     with atomic_text(STAMP) as fh:
         json.dump(record, fh, indent=1, sort_keys=True)
@@ -135,6 +123,13 @@ def write() -> int:
     return 0
 
 
+def parent_of(sha: str) -> str:
+    """The commit before this one, or "" when there is none (a root commit)."""
+    result = subprocess.run(["git", "rev-parse", "--verify", "--quiet", sha + "^"], cwd=ROOT,
+                            capture_output=True, text=True)
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
 def check() -> int:
     problems = []
     try:
@@ -144,22 +139,28 @@ def check() -> int:
         print("FAIL  docs/build.json is missing or unreadable (%s): run "
               "python3 scripts/build_stamp.py --write" % exc, file=sys.stderr)
         return 1
+    if "commit" in record and "generated_from_commit" not in record:
+        print("FAIL  docs/build.json still carries the old field name \"commit\": the field is "
+              "generated_from_commit now, and it means the commit these pages were generated "
+              "from, one behind the commit that carries this record. Run "
+              "python3 scripts/build_stamp.py --write", file=sys.stderr)
+        return 1
     with open(PAGE, encoding="utf-8") as fh:
         page = fh.read()
     tag = TAG.search(page)
+    named = record.get("generated_from_commit", "")
     if not tag:
         problems.append("docs/index.html carries no build tag")
-    elif not record.get("commit", "").startswith(tag.group(1)):
+    elif not named.startswith(tag.group(1)):
         problems.append("the tag says %s and docs/build.json says %s"
-                        % (tag.group(1), record.get("commit", "")[:9]))
+                        % (tag.group(1), named[:9]))
     if record.get("html_sha256") != html_sha():
         problems.append("docs/build.json says the page hashes to %s and it hashes to %s: the "
                         "stamp is stale, run python3 scripts/build_stamp.py --write"
                         % (str(record.get("html_sha256"))[:12], html_sha()[:12]))
-    if record.get("short") != record.get("commit", "")[:9]:
+    if record.get("short") != named[:9]:
         problems.append("short %r is not the first nine characters of %r"
-                        % (record.get("short"), record.get("commit")))
-    named = record.get("commit", "")
+                        % (record.get("short"), named))
     if named:
         # Three answers, never two: present, absent because this clone is shallow, absent
         # in a full clone. A checker that cannot tell the middle one from the last reports a
@@ -170,18 +171,27 @@ def check() -> int:
             if is_shallow():
                 print("note  commit %s is not in this shallow clone, so the stamp cannot be "
                       "checked here (fetch-depth: 0 answers it)" % named[:9])
-            else:
-                problems.append("the stamp names %s and this clone, which is not shallow, does "
-                                "not have that commit" % named[:9])
-        newest = published_commit()
-        if newest and newest != named:
-            problems.append("the stamp names %s and the newest published change is %s"
-                            % (named[:9], newest[:9]))
+                for problem in problems:
+                    print("FAIL  %s" % problem, file=sys.stderr)
+                return 1 if problems else 0
+            problems.append("the stamp names %s and this clone, which is not shallow, does "
+                            "not have that commit" % named[:9])
+        else:
+            # What the field claims: these pages were generated from the tree of the commit
+            # the record lands on top of. So it names the commit before the newest real change
+            # to a published file - one behind the commit that carries it, by construction.
+            newest = published_commit()
+            expected = parent_of(newest) if newest else ""
+            if expected and named != expected:
+                problems.append(
+                    "the stamp names %s and the pages were generated from %s, one behind the "
+                    "newest published change %s: a page change and its stamp land in one commit, "
+                    "and nothing older is accepted" % (named[:9], expected[:9], newest[:9]))
     for problem in problems:
         print("FAIL  %s" % problem, file=sys.stderr)
     if problems:
         return 1
-    print("build stamp: %s, page sha256 %s, and it names the newest published change"
+    print("build stamp: %s, page sha256 %s, one behind the newest published change by design"
           % (record["short"], record["html_sha256"][:12]))
     return 0
 

@@ -119,11 +119,25 @@
       "why": "a timing the page quotes and the measurement does not"
     },
     "scripts/check_corpus_counts.py": {
-      "file": "README.md",
-      "kind": "edit",
-      "new": "29/29 kits and 40/40 login pages",
-      "old": "29/29 kits and 41/41 login pages",
-      "why": "a corpus count the manifest does not carry"
+      "kind": "multi",
+      "steps": [
+        {
+          "cmd": [
+            "{python}",
+            "-c",
+            "import json,re,sys;d=json.load(open('eval/corpus-manifest.json'));nums=set();walk=lambda x: [walk(v) for v in (x.values() if isinstance(x,dict) else x)] if isinstance(x,(dict,list)) else nums.update({str(x)} if isinstance(x,(int,float)) else ({x} if isinstance(x,str) and re.fullmatch(r'-?\\d+(?:\\.\\d+)?',x) else set()));walk(d);sys.exit('the manifest carries 40 as a value, so this mutation would be valid and the case would prove nothing') if '40' in nums else None;print('the manifest resolved and does not carry 40 as a value:', sorted(nums)[:10])"
+          ],
+          "kind": "cmd",
+          "proof": "the manifest resolved and does not carry 40 as a value"
+        },
+        {
+          "file": "README.md",
+          "kind": "edit",
+          "new": "29/29 kits and 40/40 login pages",
+          "old": "29/29 kits and 41/41 login pages"
+        }
+      ],
+      "why": "a corpus count the manifest does not carry, with the mutated value asserted absent from the manifest itself (which carries 29 and 41 and not 40) before it is planted"
     },
     "scripts/check_demo_reproducible.py": {
       "file": "eval/demo-run.json",
@@ -232,11 +246,25 @@
       "why": "the copy of the demo run embedded in the console drifting from the committed run"
     },
     "scripts/check_readme_numbers.py": {
-      "file": "README.md",
-      "kind": "edit",
-      "new": "| 25 | 21/29 (72.4%) | 30/41 (70.7%) |",
-      "old": "| 25 | 21/29 (72.4%) | 29/41 (70.7%) |",
-      "why": "a threshold row whose count disagrees with the curve the file records"
+      "kind": "multi",
+      "steps": [
+        {
+          "cmd": [
+            "{python}",
+            "-c",
+            "import json,sys;d=json.load(open('eval/thresholds.json'));rows=d.get('rows');sys.exit('eval/thresholds.json has no rows list, so the row this fault edits has no source') if not rows else None;row=rows[1];nums={str(v) for v in row.values()};sys.exit('rows[1] carries 30, so this mutation would be a valid value and the case would prove nothing') if '30' in nums else None;print('rows[1] resolved and does not carry 30:', sorted(nums))"
+          ],
+          "kind": "cmd",
+          "proof": "the row's source resolved and does not carry 30"
+        },
+        {
+          "file": "README.md",
+          "kind": "edit",
+          "new": "| 25 | 21/29 (72.4%) | 30/41 (70.7%) |",
+          "old": "| 25 | 21/29 (72.4%) | 29/41 (70.7%) |"
+        }
+      ],
+      "why": "a threshold row whose count disagrees with the curve the file records, with the mutated value asserted absent from the exact row the README names (eval/thresholds.json rows[1], which carries 21, 25, 29, 41, 70.7 and 72.4 and not 30). A whole-tree grep would not have told anyone this: eval/results.json carries 30, and 26 of this repository's 26 numeric faults name a value that appears somewhere in the tree, so the tree is the wrong scope and the pointer is the right one."
     },
     "scripts/check_readme_render.py": {
       "kind": "skip",

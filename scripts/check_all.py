@@ -8,6 +8,10 @@ tomorrow is picked up without touching this file.
     python3 scripts/check_all.py            # run everything, exit non-zero on drift
     python3 scripts/check_all.py --self-test  # prove each guard fails on a broken number
 
+Exit codes follow the repository's standard: 0 verified, 1 something is wrong, 3 cannot decide.
+A run whose only problem is a guard that could not decide (a shallow clone, a deployment that is
+behind) exits 3, so the distinction survives the aggregate instead of flattening into FAIL.
+
 The self-test matters more than the run: a guard that cannot fail is a script
 that prints OK. It copies the page, breaks a number in the copy, and requires the
 guard to reject it.
@@ -135,6 +139,7 @@ def _last_line(result) -> str:
 
 def run_all(verbose: bool = True, profile: str = "") -> int:
     failures = 0
+    undecided = []
     before = _tree_state()
     excluded = {}
     if profile == "ci":
@@ -161,10 +166,11 @@ def run_all(verbose: bool = True, profile: str = "") -> int:
             continue
         if result.returncode == 3:
             # 3 is "this clone cannot decide", not "this tree is wrong": a guard that needs a
-            # history or a configured identity and has neither. It still fails the gate - what
-            # cannot be checked cannot be shipped - but it is read differently, because the
-            # next thing to fix is the clone rather than the code.
-            failures += 1
+            # history, a configured identity or a deployed page and has none of them. It is
+            # counted apart from a failure and it keeps its own code at the end of this run, so
+            # a reader sees "cannot decide: the deploy is a minute behind" rather than FAIL, and
+            # a caller can retry on 3 instead of learning to ignore red.
+            undecided.append(name)
             print("undecided %s  %s" % (name, _last_line(result)), file=sys.stderr)
             continue
         if result.returncode != 0:
@@ -208,11 +214,24 @@ def run_all(verbose: bool = True, profile: str = "") -> int:
         print("FAIL %d guards were found and this repository is supposed to have at least %d: "
               "a guard has been removed, not just dropped from a list" % (guards_run, floor),
               file=sys.stderr)
+    passed = guards_run - len(undecided) - failures
     if failures:
-        print("\n%d guard(s) failed" % failures, file=sys.stderr)
-        print("RESULT: FAIL  %d of %d guards (floor %d)%s, %s tests"
-              % (failures, guards_run, floor, (", " + profile_note) if profile_note else "", tests_run))
+        # A known fault outranks an unknown one: if something is definitely wrong, that is the
+        # answer, whatever else could not be decided.
+        print("\n%d guard(s) failed, %d undecided, %d passed"
+              % (failures, len(undecided), passed), file=sys.stderr)
+        print("RESULT: FAIL  %d failed, %d undecided, %d passed of %d guards (floor %d)%s, %s tests"
+              % (failures, len(undecided), passed, guards_run, floor,
+                 (", " + profile_note) if profile_note else "", tests_run))
         return 1
+    if undecided:
+        print("\n%d undecided, %d passed, 0 failed: %s"
+              % (len(undecided), passed, ", ".join(undecided)))
+        print("RESULT: UNDECIDED  %d undecided, %d passed, 0 failed of %d guards (floor %d)%s, "
+              "%s tests"
+              % (len(undecided), passed, guards_run, floor,
+                 (", " + profile_note) if profile_note else "", tests_run))
+        return 3
     print("\nall guards pass")
     print("RESULT: PASS  %d guards (floor %d)%s, %s tests"
           % (guards_run, floor, (", " + profile_note) if profile_note else "", tests_run))

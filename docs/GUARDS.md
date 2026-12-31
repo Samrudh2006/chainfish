@@ -173,6 +173,12 @@ This is where each one stands in this repository, so the next person does not ha
    comparison that agreed. It exits 3 now, and `check_all` prints a 3 as "undecided" while
    still failing the gate - so a lagging deploy is visible as a thing to look at, not as a
    pass and not as a page that is wrong.
+   The same distinction has to hold one level up: **an aggregate inherits the codes of what it
+   aggregates, and must not flatten 3 into 1.** `check_all` counts an undecided guard apart from
+   a failure, prints "N undecided, M passed, K failed", and exits 3 when nothing actually failed
+   and something could not be decided - 1 wins when both happen, because a known fault outranks
+   an unknown one. Without that, a full local gate is red for a minute after every push, and a
+   line that is red for a boring reason is how a real failure gets waved through.
 
 ## Run it where it will be read, not where it was written
 

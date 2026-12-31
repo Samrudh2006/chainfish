@@ -185,7 +185,19 @@ code{background:#f0f3f8;padding:1px 5px;border-radius:4px;font-size:13px}
 .kv div:nth-child(odd){color:var(--muted)}
 h2{font-size:18px;margin:26px 0 8px}
 ul{margin:8px 0 8px 18px;padding:0}
-@media (max-width:720px){.kv{grid-template-columns:1fr}.wrap{padding:20px 14px 60px}}
+@media (max-width:720px){
+  .kv{grid-template-columns:1fr}
+  .wrap{padding:20px 14px 60px}
+  /* A finding is a title, a reason and an excerpt. Side by side on a phone, the reason -
+     the column that explains why the finding matters - is the one pushed off the card,
+     so each finding becomes a block and the reason sits under its title where it is read. */
+  table.findings{min-width:0}
+  table.findings thead,table.findings tr:first-child{display:none}
+  table.findings tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}
+  table.findings td{display:block;border:0;padding:2px 0}
+  table.findings td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-size:12px}
+  table.findings td[data-l="#"],table.findings td[data-l="Sev"]{display:inline-block;margin-right:12px}
+}
 </style></head><body><div class="wrap">
 """
 
@@ -226,10 +238,11 @@ def write_html(root: str, payload: Dict[str, object]) -> str:
         out.append('</div></div>')
     out.append('<h2>Findings</h2><div class="card">')
     if res["findings"]:
-        out.append('<table><tr><th>#</th><th>Sev</th><th>Finding</th><th>Why it matters</th><th>Evidence</th></tr>')
+        out.append('<table class="findings"><tr><th>#</th><th>Sev</th><th>Finding</th><th>Why it matters</th><th>Evidence</th></tr>')
         for i, f in enumerate(sorted(res["findings"], key=lambda x: -x["severity"]), 1):
             ev = f["evidence"][0] if f["evidence"] else {}
-            out.append("<tr><td>%d</td><td>%d</td><td>%s</td><td>%s</td><td class=\"mono small\">%s</td></tr>" % (
+            out.append("<tr><td data-l=\"#\">%d</td><td data-l=\"Sev\">%d</td><td data-l=\"Finding\">%s</td>"
+                       "<td data-l=\"Why it matters\">%s</td><td data-l=\"Evidence\" class=\"mono small\">%s</td></tr>" % (
                 i, f["severity"], e(f["title"]), e(f["why"]), e(_fmt_evidence(ev))))
         out.append("</table>")
     else:

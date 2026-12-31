@@ -100,11 +100,12 @@
   <div class="own">
     <h2>Your own page</h2>
     <p class="hint" style="margin:0">Choose a saved <code>.html</code>, <code>.eml</code> or kit file, or paste its source.
-      It is analysed in this tab, and the report you read is computed from those bytes, not from a stored result.</p>
+      It is analysed in this tab, and the report you read is computed from those bytes, not from a stored result.
+      If you know the address the page was served from, put it in the box beside the file: it sharpens the verdict.</p>
     <div class="row">
       <label for="ownfile" class="sr">Your page file</label>
       <input type="file" id="ownfile" aria-label="your page file" accept=".html,.htm,.txt,.eml,.php,.js,.asp,.aspx">
-      <input type="text" id="ownurl" placeholder="the URL it was served from (optional, and it sharpens the verdict)" aria-label="the URL the page was served from">
+      <input type="text" id="ownurl" placeholder="page URL (optional)" aria-label="the URL the page was served from">
     </div>
     <textarea id="ownpaste" rows="4" placeholder="...or paste the page source here" aria-label="page source"></textarea>
     <div class="row">

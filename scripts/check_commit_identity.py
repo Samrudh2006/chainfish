@@ -42,11 +42,13 @@ EMAIL = "samrudhdwivedula12@gmail.com"
 #                because the next variant after a first name is somebody else.
 ALSO_HIS_NAMES = ("Samrudh2006", "Samrudh")
 
-# GitHub's own web-flow identity, which is the committer on every pull-request
-# merge made in the browser. It is the forge recording a merge, not a person or
-# a tool taking credit for the work, and rewriting merge history to remove it
-# would be a worse change than allowing it. Allowed as a committer only: an
-# author line with this identity is still refused.
+# GitHub's own web-flow identity, which is the committer on anything written through
+# the browser: a pull-request merge, and also a file edited or reverted in the web
+# editor, which is the shape of the two commits on 25 Dec here (9113a89, baf5eea -
+# "Remove the one-off identity replay", his author line, GitHub as committer). It is
+# the forge recording the write, not a person or a tool taking credit for the work,
+# and rewriting that history to remove it would be a worse change than allowing it.
+# Allowed as a committer only: an author line with this identity is still refused.
 MERGE_COMMITTER = ("GitHub", "noreply@github.com")
 
 # Names that mean something other than him wrote the commit. A word-boundary

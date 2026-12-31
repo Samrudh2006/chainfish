@@ -526,6 +526,25 @@
       "new": "    document = \"\\n\".join(out).replace(\"<table>\", '<div class=\"tw\"><table>')",
       "old": "    document = re.sub(r\"<table(?=[\\s>])\", '<div class=\"tw\"><table', \"\\n\".join(out))",
       "why": "the table wrapper matching only a bare <table>, so the findings table's close is wrapped and its open is not: the spare </div> ends the page container and every section after the findings table renders outside it"
+    },
+    "scripts/check_commit_hygiene.py": {
+      "cmd": [
+        "git",
+        "-c",
+        "user.name=Venkata Satya Samrudh Dwivedula",
+        "-c",
+        "user.email=samrudhdwivedula12@gmail.com",
+        "commit",
+        "--allow-empty",
+        "-q",
+        "-m",
+        "planted: a commit that credits an agent",
+        "-m",
+        "Co-Authored-By: Claude <noreply@anthropic.com>"
+      ],
+      "kind": "cmd",
+      "proof": "an empty commit carrying his identity on both fields and a Co-Authored-By trailer that names an agent",
+      "why": "the trailer case the identity guard cannot see: the commit itself is his, so nothing but a read of the message catches it"
     }
   },
   "note": "One fault per guard, planted by scripts/check_guards_fail.py in a throwaway copy of the tree. Each entry names the file, the exact text to break, and why that break is the thing the guard exists to catch: a fault nobody can read the purpose of proves only that a guard can crash. The text must occur exactly once, or the harness refuses it, because a mutation that lands in five places cannot say which one the guard caught. kind is edit (text), create (a file that should not exist), truncate (a file left half-written) or cmd (a state git has to be put into, with cleanup saying how to put it back). kind skip carries the reason a guard cannot be faulted here. Every fault is expressed without a shell: cmd steps are argv lists and text changes are edit steps, because check_all --profile ci runs this on windows-latest too, where 'sh -c' is not there to run."

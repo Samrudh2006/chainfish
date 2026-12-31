@@ -200,6 +200,33 @@ The same shape covers two more from the fleet: a guard run in `--write` mode say
 its `--check` mode, and a test that compares a recorded value against one computed now agrees
 only before the commit that writes it.
 
+## A name is not an address, and a tag is not a commit
+
+Two defects from the fleet audit on 2026-12-31, neither of which this repository had, and neither
+of which anything here would have caught.
+
+The first: a lane constructed `samrudh@users.noreply.github.com` from his first name and committed
+under it four times. That address belongs to a different, real person (github.com/samrudh, in
+Pune), so the forge credited the commits to a stranger and the repository's contributor list now
+names two people. An address is never derived from a name, however plausible the pattern looks.
+His is `samrudhdwivedula12@gmail.com`; the noreply form, if it is ever needed, is read from the
+account (`samrudh2006@users.noreply.github.com`) and not typed. This repository requires the exact
+address on every commit, so a derived one fails here, which is the point.
+
+The second: a commit message can credit someone the commit identity does not. Twenty-two commits
+on another repository carry `Co-Authored-By: Claude <noreply@anthropic.com>`. A trailer is not a
+contributor as far as the forge's contributor list is concerned, so nothing on the site shows it;
+`git log` does. And an annotated tag has a tagger identity of its own, separate from the commit it
+points at: one repository's v0.1.0 tag was made by "Instinct Agent <agent@instinct.com>" while the
+commit under it was clean.
+
+`scripts/check_commit_hygiene.py` reads every commit message for a co-author trailer of any kind
+and every tag's tagger, and its `--self-test` builds a throwaway repository, makes both faults and
+requires them refused. Before a push, `git log --format='%an <%ae> | %cn <%ce>'` over the range is
+the one command that shows what the forge will show. The committer field matters as much as the
+author: the forge reads the author for its contributor list and the committer for what it says
+about who wrote the object.
+
 ## Wrap the open and the close with the same rule
 
 The case report wraps every table in its own scroll container after the body is built, because a

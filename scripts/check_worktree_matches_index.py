@@ -58,8 +58,31 @@ def git_calls_modified():
     return paths
 
 
+def is_text(data: bytes) -> bool:
+    """Text means: decodes as UTF-8 and carries no NUL in its first 8 KB.
+
+    A file that is not text is compared as raw bytes. Normalising a binary is the same fault as
+    not normalising a text file, one file type over: a byte pair inside a font or an image would
+    be folded away and a real edit would read as unchanged.
+    """
+    if b"\0" in data[:8192]:
+        return False
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return True
+
+
 def digest(data: bytes) -> str:
-    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+    """Content, not bytes: a CRLF checkout is the same file as an LF blob.
+
+    The comparison is about what the file says. On Windows the tree holds CRLF for a blob that
+    holds LF, and a byte comparison calls every text file an edit that nobody made.
+    """
+    if is_text(data):
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def main() -> int:

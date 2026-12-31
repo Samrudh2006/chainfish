@@ -91,6 +91,10 @@ const puppeteer = require("/tmp/node_modules/puppeteer-core");
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
   const page = await browser.newPage();
+  // 390 is the width this is checked at: the console prints a terminal transcript with
+  // 64-character hashes and long URLs in it, and a page that grows a scrollbar when a run
+  // finishes is a page that moves under the reader's thumb.
+  await page.setViewport({width: 390, height: 844, deviceScaleFactor: 1});
   await page.goto("http://127.0.0.1:" + port + "/console.html", {waitUntil: "domcontentloaded"});
   const input = await page.$("#ownfile");
   await input.uploadFile(file);
@@ -101,13 +105,20 @@ const puppeteer = require("/tmp/node_modules/puppeteer-core");
     const seen = await page.evaluate(() => ({
       status: document.getElementById("status").textContent,
       out: document.getElementById("out").textContent,
+      clientWidth: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
     }));
     status = seen.status;
     out = seen.out;
     if (status.indexOf("nothing was analysed") >= 0 || status.indexOf("analysis finished") >= 0) break;
     await new Promise((r) => setTimeout(r, 500));
   }
-  console.log(JSON.stringify({status: status, out: out}));
+  const layout = await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+  }));
+  console.log(JSON.stringify({status: status, out: out, layout: layout}));
   await browser.close();
 })().catch((err) => { console.error(String(err && err.stack || err)); process.exit(1); });
 """
@@ -137,6 +148,10 @@ def main(argv=None) -> int:
             "verdict": verdict,
             "message": (seen.get("out") or "").strip(),
             "internal_path_shown": "/work/" in text,
+            "clientWidth": (seen.get("layout") or {}).get("clientWidth"),
+            "scrollWidth": (seen.get("layout") or {}).get("scrollWidth"),
+            "overflow_px": max(0, ((seen.get("layout") or {}).get("scrollWidth") or 0)
+                               - ((seen.get("layout") or {}).get("clientWidth") or 0)),
             "names_the_visitor_file": os.path.basename(upload) in text if names_file else None,
         })
     record = {
@@ -144,6 +159,7 @@ def main(argv=None) -> int:
         "page_sha256": sha256(PAGE),
         "cases": cases,
         "internal_paths_shown": sum(1 for case in cases if case["internal_path_shown"]),
+        "widths_that_scroll_sideways": sum(1 for case in cases if case.get("overflow_px")),
         "measured_by": "eval/console_refusal.py, driving Chrome against a local http server",
     }
     with open(RECORD, "w", encoding="utf-8") as fh:  # write-scope: temp - the record this run measures
@@ -153,7 +169,8 @@ def main(argv=None) -> int:
         print("%-24s %-38s %s" % (case["case"], case["status_line"][:38],
                                   "internal path shown" if case["internal_path_shown"]
                                   else "no internal path"))
-    print("internal paths shown across %d case(s): %d" % (len(cases), record["internal_paths_shown"]))
+    print("internal paths shown across %d case(s): %d; widths that scroll sideways: %d"
+          % (len(cases), record["internal_paths_shown"], record["widths_that_scroll_sideways"]))
     if args.check and record["internal_paths_shown"]:
         print("FAIL the console shows the visitor a path under /work/", file=sys.stderr)
         return 1

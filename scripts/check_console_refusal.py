@@ -51,9 +51,16 @@ def problems(record: dict, page_sha: str) -> list:
         if not (case.get("message") or "").strip():
             out.append("%r carries no message, so it does not show what the page drew"
                        % case.get("case"))
+        if case.get("overflow_px"):
+            out.append("%r leaves the page %dpx wider than its viewport at 390"
+                       % (case.get("case"), case["overflow_px"]))
         if case.get("names_the_visitor_file") is False:
             out.append("%r does not name the file the visitor chose: %r"
                        % (case.get("case"), (case.get("message") or "")[:100]))
+    scrolling = sum(1 for case in cases if case.get("overflow_px"))
+    if record.get("widths_that_scroll_sideways") != scrolling:
+        out.append("the record says %r width(s) scroll and its own cases say %d"
+                   % (record.get("widths_that_scroll_sideways"), scrolling))
     counted = sum(1 for case in cases if case.get("internal_path_shown"))
     if record.get("internal_paths_shown") != counted:
         out.append("the record says %r internal path(s) and its own cases say %d"
@@ -87,6 +94,8 @@ def main(argv=None) -> int:
             "the record was taken against another page": dict(record, page_sha256="0" * 64),
             "the record carries only one case": dict(record, cases=[first]),
             "the count disagrees with the cases": dict(record, internal_paths_shown=3),
+            "a case that leaves the page wider than its viewport": dict(
+                record, cases=[dict(first, overflow_px=120)] + list(record.get("cases") or [])[1:]),
         }
         folder = tempfile.mkdtemp(prefix="console-refusal-")
         try:
@@ -112,7 +121,8 @@ def main(argv=None) -> int:
     if found:
         return 1
     print("console refusal: %d case(s) read, measured against docs/console.html %s, no line "
-          "names a path under /work/ and the refusal names the file the visitor chose"
+          "names a path under /work/, the refusal names the file the visitor chose, and neither "
+          "case moves the page sideways at 390"
           % (len(record.get("cases") or []), page_sha[:12]))
     return 0
 

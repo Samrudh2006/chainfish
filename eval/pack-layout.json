@@ -1,23 +1,50 @@
 {
   "measured_by": "eval/pack_layout.py, driving Chrome against a local http server",
-  "page": "report.html, from a case built out of samples/office365-demo.html",
-  "widths": [
+  "pages": [
     {
-      "clientWidth": 390,
-      "elements_past_the_edge": [],
-      "innerWidth": 390,
-      "overflow_px": 0,
-      "scrollWidth": 390,
-      "width": 390
+      "page": "report.html, from a case built out of samples/office365-demo.html",
+      "widths": [
+        {
+          "clientWidth": 390,
+          "elements_past_the_edge": [],
+          "innerWidth": 390,
+          "overflow_px": 0,
+          "scrollWidth": 390,
+          "width": 390
+        },
+        {
+          "clientWidth": 1440,
+          "elements_past_the_edge": [],
+          "innerWidth": 1440,
+          "overflow_px": 0,
+          "scrollWidth": 1440,
+          "width": 1440
+        }
+      ],
+      "widths_that_scroll_sideways": 0
     },
     {
-      "clientWidth": 1440,
-      "elements_past_the_edge": [],
-      "innerWidth": 1440,
-      "overflow_px": 0,
-      "scrollWidth": 1440,
-      "width": 1440
+      "page": "report.html, from a case carrying the server block a fetch records (eval/fetch-capture.json)",
+      "widths": [
+        {
+          "clientWidth": 390,
+          "elements_past_the_edge": [],
+          "innerWidth": 390,
+          "overflow_px": 0,
+          "scrollWidth": 390,
+          "width": 390
+        },
+        {
+          "clientWidth": 1440,
+          "elements_past_the_edge": [],
+          "innerWidth": 1440,
+          "overflow_px": 0,
+          "scrollWidth": 1440,
+          "width": 1440
+        }
+      ],
+      "widths_that_scroll_sideways": 0
     }
   ],
-  "widths_that_scroll_sideways": 0
+  "pages_that_scroll_sideways": 0
 }

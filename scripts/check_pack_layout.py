@@ -28,23 +28,42 @@ def problems(record: dict) -> list:
     if not record:
         return ["eval/pack-layout.json is missing: nothing has opened the case pack at a "
                 "width a reader uses"]
-    rows = record.get("widths") or []
-    seen = {row.get("width") for row in rows}
-    for width in WIDTHS:
-        if width not in seen:
-            out.append("the record has no measurement at %dpx" % width)
-    for row in rows:
-        overflow = row.get("scrollWidth", 0) - row.get("clientWidth", 0)
-        if overflow > 0:
-            out.append("at %dpx the pack carries %dpx of content in a %dpx viewport"
-                       % (row.get("width"), row.get("scrollWidth"), row.get("clientWidth")))
-        if row.get("innerWidth") != row.get("width"):
-            out.append("the %dpx run reported an innerWidth of %r, so it did not measure the "
-                       "width it says it did" % (row.get("width"), row.get("innerWidth")))
-    counted = sum(1 for row in rows if row.get("scrollWidth", 0) > row.get("clientWidth", 0))
-    if record.get("widths_that_scroll_sideways") != counted:
-        out.append("the record says %r width(s) scroll and its own rows say %d"
-                   % (record.get("widths_that_scroll_sideways"), counted))
+    pages = record.get("pages") or []
+    if not pages:
+        return ["eval/pack-layout.json records no page: nothing has opened the pack at all"]
+    # Two shapes, and each has to be there: a pack built from a saved page, and one carrying
+    # the server block a fetch records. The second went unmeasured until 2026-12-31, and a
+    # fetched pack was 156px wider than a 390px viewport the whole time.
+    labels = " ".join(page.get("page") or "" for page in pages)
+    if "server block" not in labels:
+        out.append("the record has no measurement of a pack carrying the server block a fetch "
+                   "records, which is the only shape that renders that card")
+    if len(pages) < 2:
+        out.append("the record measures %d page(s); both pack shapes have to be opened" % len(pages))
+    counted = 0
+    for page in pages:
+        label = (page.get("page") or "(unnamed page)")[:60]
+        rows = page.get("widths") or []
+        seen = {row.get("width") for row in rows}
+        for width in WIDTHS:
+            if width not in seen:
+                out.append("%s: the record has no measurement at %dpx" % (label, width))
+        for row in rows:
+            overflow = row.get("scrollWidth", 0) - row.get("clientWidth", 0)
+            if overflow > 0:
+                out.append("%s: at %dpx the pack carries %dpx of content in a %dpx viewport"
+                           % (label, row.get("width"), row.get("scrollWidth"), row.get("clientWidth")))
+            if row.get("innerWidth") != row.get("width"):
+                out.append("%s: the %dpx run reported an innerWidth of %r, so it did not measure "
+                           "the width it says it did" % (label, row.get("width"), row.get("innerWidth")))
+        here = sum(1 for row in rows if row.get("scrollWidth", 0) > row.get("clientWidth", 0))
+        counted += here
+        if page.get("widths_that_scroll_sideways") != here:
+            out.append("%s: the record says %r width(s) scroll and its own rows say %d"
+                       % (label, page.get("widths_that_scroll_sideways"), here))
+    if record.get("pages_that_scroll_sideways") != counted:
+        out.append("the record says %r page-width(s) scroll and its own rows say %d"
+                   % (record.get("pages_that_scroll_sideways"), counted))
     return out
 
 
@@ -55,16 +74,21 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     with open(RECORD, encoding="utf-8") as fh:
         record = json.load(fh)
-    rows = list(record.get("widths") or [])
+    pages = list(record.get("pages") or [])
+    rows = [row for page in pages for row in (page.get("widths") or [])]
 
     if args.self_test:
         broken = 0
+        first = json.loads(json.dumps(pages[0]))
         cases = {
-            "a width that scrolls sideways": dict(
-                record, widths=[dict(rows[0], scrollWidth=rows[0]["clientWidth"] + 40)] + rows[1:]),
-            "a width missing from the record": dict(record, widths=rows[:1]),
-            "a run that measured a different width": dict(record, widths=[dict(rows[0], innerWidth=1)] + rows[1:]),
-            "a count that disagrees with the rows": dict(record, widths_that_scroll_sideways=2),
+            "a width that scrolls sideways": dict(record, pages=[
+                dict(first, widths=[dict(first["widths"][0], scrollWidth=first["widths"][0]["clientWidth"] + 40)]
+                     + first["widths"][1:], widths_that_scroll_sideways=1)] + pages[1:]),
+            "a width missing from the record": dict(record, pages=[dict(first, widths=first["widths"][:1])] + pages[1:]),
+            "a run that measured a different width": dict(record, pages=[
+                dict(first, widths=[dict(first["widths"][0], innerWidth=1)] + first["widths"][1:])] + pages[1:]),
+            "a count that disagrees with the rows": dict(record, pages_that_scroll_sideways=2),
+            "a record with only the saved-page shape": dict(record, pages=[dict(first, page="report.html")]),
         }
         for why, case in cases.items():
             if problems(case):
@@ -81,8 +105,8 @@ def main(argv=None) -> int:
         print("FAIL  %s" % problem, file=sys.stderr)
     if found:
         return 1
-    print("pack layout: %d widths measured, none scrolls sideways (%s)"
-          % (len(rows), ", ".join("%dpx" % row["width"] for row in rows)))
+    print("pack layout: %d page(s) and %d widths measured, none scrolls sideways (%s)"
+          % (len(pages), len(rows), ", ".join("%dpx" % row["width"] for row in rows)))
     return 0
 
 

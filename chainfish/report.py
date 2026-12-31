@@ -183,6 +183,12 @@ th{background:#f0f3f8;font-weight:600;white-space:nowrap}
 code{background:#f0f3f8;padding:1px 5px;border-radius:4px;font-size:13px}
 .small{color:var(--muted);font-size:13px}
 .kv{display:grid;grid-template-columns:220px 1fr;gap:6px 16px;font-size:14px}
+/* A grid item's min-width is auto, so one unbreakable token - a certificate digest, an
+   IPv6 address - widens the column past the card and drags the whole page sideways.
+   Measured 2026-12-31 on a report built from a fetched page: 156px of overflow at 390px,
+   nothing at 1440. The findings tables already carried this rule; the key/value grid,
+   which only appears on a fetched case, did not. */
+.kv div{min-width:0;overflow-wrap:anywhere}
 .kv div:nth-child(odd){color:var(--muted)}
 h2{font-size:18px;margin:26px 0 8px}
 ul{margin:8px 0 8px 18px;padding:0}

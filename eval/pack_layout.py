@@ -7,6 +7,13 @@ viewport, so the whole page scrolled sideways, and at 1440 the evidence table ra
 33px past the edge. Nobody had ever opened the pack the way a reader does, because
 the pack is generated and every check read it as data.
 
+Two pages, because a pack has two shapes: one built from a saved page, and one built from a
+fetch, which carries the "server, at capture time" card that nothing else renders. The
+second shape went unmeasured until 2026-12-31, when a fetched case was 156px wider than a
+390px viewport because a grid cell held an unbreakable certificate digest. The card is
+rendered from eval/fetch-capture.json, a server block recorded from a real fetch; it is a
+layout fixture and is not evidence for any case.
+
     python3 eval/pack_layout.py            # measure and write eval/pack-layout.json
     python3 eval/pack_layout.py --check    # measure and fail if any width scrolls
 """
@@ -59,19 +66,32 @@ const puppeteer = require("/tmp/node_modules/puppeteer-core");
 """
 
 
-def measure() -> dict:
-    node = _which("node")
-    if not node:
-        raise SystemExit("node is not installed, and the browser driver needs it")
-    holder = tempfile.mkdtemp(prefix="pack-layout-")
-    pack = os.path.join(holder, "case")
+CAPTURE = os.path.join(ROOT, "eval", "fetch-capture.json")
+
+
+def _build(holder: str, name: str) -> str:
+    pack = os.path.join(holder, name)
     build = subprocess.run([sys.executable, "-m", "chainfish", "analyze", SAMPLE,
                             "--out", pack, "--quiet"], cwd=ROOT, capture_output=True, text=True)
     if build.returncode != 0:
         raise SystemExit("the tool could not build a case: %s" % build.stderr.strip()[-300:])
-    driver = os.path.join(holder, "drive.js")
-    with open(driver, "w", encoding="utf-8") as fh:  # write-scope: temp - the browser driver this measurement runs
-        fh.write(DRIVER)
+    return pack
+
+
+def _with_server_block(pack: str) -> str:
+    """Re-render this pack's report with the recorded server block, the way a fetched case does."""
+    sys.path.insert(0, ROOT)
+    from chainfish import report as render  # the same renderer the tool uses
+    with open(os.path.join(pack, "report.json"), encoding="utf-8") as fh:
+        payload = json.load(fh)
+    with open(CAPTURE, encoding="utf-8") as fh:
+        capture = json.load(fh)
+    payload["server"] = capture["server"]
+    render.write_html(pack, payload)
+    return pack
+
+
+def _measure_pack(node: str, driver: str, pack: str, label: str) -> dict:
     server = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                               cwd=pack, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
@@ -94,10 +114,27 @@ def measure() -> dict:
             server.wait(timeout=10)
         except subprocess.TimeoutExpired:
             server.kill()
+    return {"page": label, "widths": rows,
+            "widths_that_scroll_sideways": sum(1 for row in rows if row["overflow_px"] > 0)}
+
+
+def measure() -> dict:
+    node = _which("node")
+    if not node:
+        raise SystemExit("node is not installed, and the browser driver needs it")
+    holder = tempfile.mkdtemp(prefix="pack-layout-")
+    pack = _build(holder, "case")
+    driver = os.path.join(holder, "drive.js")
+    with open(driver, "w", encoding="utf-8") as fh:  # write-scope: temp - the browser driver this measurement runs
+        fh.write(DRIVER)
+    pages = [_measure_pack(node, driver, pack,
+                           "report.html, from a case built out of samples/office365-demo.html"),
+             _measure_pack(node, driver, _with_server_block(_build(holder, "fetched")),
+                           "report.html, from a case carrying the server block a fetch records "
+                           "(eval/fetch-capture.json)")]
     return {
-        "page": "report.html, from a case built out of samples/office365-demo.html",
-        "widths": rows,
-        "widths_that_scroll_sideways": sum(1 for row in rows if row["overflow_px"] > 0),
+        "pages": pages,
+        "pages_that_scroll_sideways": sum(1 for page in pages if page["widths_that_scroll_sideways"]),
         "measured_by": "eval/pack_layout.py, driving Chrome against a local http server",
     }
 
@@ -111,13 +148,14 @@ def main(argv=None) -> int:
     with open(RECORD, "w", encoding="utf-8") as fh:  # write-scope: temp - the record this run measures
         json.dump(record, fh, indent=2, sort_keys=True)
         fh.write("\n")
-    for row in record["widths"]:
-        print("%5dpx  innerWidth %d  clientWidth %d  scrollWidth %d  overflow %dpx"
-              % (row["width"], row["innerWidth"], row["clientWidth"], row["scrollWidth"],
-                 row["overflow_px"]))
-    print("widths that scroll sideways: %d of %d"
-          % (record["widths_that_scroll_sideways"], len(record["widths"])))
-    if args.check and record["widths_that_scroll_sideways"]:
+    for page in record["pages"]:
+        for row in page["widths"]:
+            print("%5dpx  innerWidth %d  clientWidth %d  scrollWidth %d  overflow %dpx  %s"
+                  % (row["width"], row["innerWidth"], row["clientWidth"], row["scrollWidth"],
+                     row["overflow_px"], page["page"][:60]))
+        print("  %s: %d of %d widths scroll sideways"
+              % (page["page"][:60], page["widths_that_scroll_sideways"], len(page["widths"])))
+    if args.check and any(page["widths_that_scroll_sideways"] for page in record["pages"]):
         print("FAIL the pack scrolls sideways", file=sys.stderr)
         return 1
     return 0

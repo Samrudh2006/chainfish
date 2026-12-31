@@ -232,9 +232,9 @@
     "scripts/check_pack_layout.py": {
       "file": "eval/pack-layout.json",
       "kind": "edit",
-      "new": "\"widths_that_scroll_sideways\": 1",
-      "old": "\"widths_that_scroll_sideways\": 0",
-      "why": "a record showing the pack scrolling sideways at a width a reader uses"
+      "new": "\"pages_that_scroll_sideways\": 1",
+      "old": "\"pages_that_scroll_sideways\": 0",
+      "why": "a record showing a pack that scrolls sideways at a width a reader uses"
     },
     "scripts/check_pack_paths.py": {
       "file": "chainfish/report.py",

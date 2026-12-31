@@ -545,6 +545,13 @@
       "kind": "cmd",
       "proof": "an empty commit carrying his identity on both fields and a Co-Authored-By trailer that names an agent",
       "why": "the trailer case the identity guard cannot see: the commit itself is his, so nothing but a read of the message catches it"
+    },
+    "scripts/check_cli_width.py": {
+      "file": "chainfish/cli.py",
+      "kind": "edit",
+      "new": "    return 200",
+      "old": "    return max(40, min(120, shutil.get_terminal_size((80, 24)).columns))",
+      "why": "the summary laid out at a fixed 200 columns whatever terminal it is printed in, which is the fault the guard exists to catch: the finding line came out 185 characters wide at COLUMNS=80"
     }
   },
   "note": "One fault per guard, planted by scripts/check_guards_fail.py in a throwaway copy of the tree. Each entry names the file, the exact text to break, and why that break is the thing the guard exists to catch: a fault nobody can read the purpose of proves only that a guard can crash. The text must occur exactly once, or the harness refuses it, because a mutation that lands in five places cannot say which one the guard caught. kind is edit (text), create (a file that should not exist), truncate (a file left half-written) or cmd (a state git has to be put into, with cleanup saying how to put it back). kind skip carries the reason a guard cannot be faulted here. Every fault is expressed without a shell: cmd steps are argv lists and text changes are edit steps, because check_all --profile ci runs this on windows-latest too, where 'sh -c' is not there to run."

@@ -200,6 +200,22 @@ The same shape covers two more from the fleet: a guard run in `--write` mode say
 its `--check` mode, and a test that compares a recorded value against one computed now agrees
 only before the commit that writes it.
 
+## A summary laid out for a terminal is laid out for the terminal it is in
+
+The command line printed its summary at fixed column widths and its free text unbounded. On this
+repository's own sample page the worst line was 116 characters: the collector line, and the
+sentence explaining why a finding matters. An 80-column terminal then breaks those lines wherever
+it likes, usually inside the aligned columns, so a stranger's first run looks like a tool that
+cannot lay out its own output.
+
+`_width()` reads COLUMNS first and the terminal's own answer second, then holds the result to
+40..120, and every value printed beside a label wraps under itself rather than under the label. A
+value whose first word cannot start beside its label goes on a line of its own instead of being
+broken mid-word: `/tmp/case/report.html` split across two lines reads as a typo.
+`scripts/check_cli_width.py` runs analyze, verify and fingerprints at 80, 60 and 40 columns and
+fails on any line wider than the width it was given - 477 lines examined today, widest 80. The
+fault it exists for is the clamp returning a fixed width, which is what the code did before.
+
 ## A name is not an address, and a tag is not a commit
 
 Two defects from the fleet audit on 2026-12-31, neither of which this repository had, and neither

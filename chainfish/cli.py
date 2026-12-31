@@ -15,7 +15,9 @@ import argparse
 import json
 import os
 import re
+import shutil
 import sys
+import textwrap
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
 from urllib.parse import urlsplit
@@ -49,36 +51,97 @@ def _new_case_root(base: Optional[str]) -> str:
     raise SystemExit("cannot create a case directory under %s: 999 names for this second are taken" % os.getcwd())
 
 
+def _width() -> int:
+    """The width the summary is laid out for.
+
+    The summary laid its columns out at fixed widths and printed free text unbounded, so a
+    finding's sentence and a collector's URL ran to 116 characters in an 80-column terminal,
+    and the terminal then wrapped them wherever it liked - which broke the alignment of the
+    columns they sat in. shutil reads COLUMNS first and falls back to the terminal's own
+    answer, then to 80, so a captured run and a real one lay out the same.
+    """
+    return max(40, min(120, shutil.get_terminal_size((80, 24)).columns))
+
+
+def _wrapped(text: object, indent: int) -> List[str]:
+    """One value, broken to the summary's width with its continuation lines aligned."""
+    return textwrap.wrap(str(text), width=max(8, _width() - indent)) or [""]
+
+
+def _row(label: str, value: object, label_width: int = 20, indent: int = 2) -> None:
+    """A label and a value, with a long value wrapped under itself and not under the label.
+
+    When the value's first word cannot start beside the label without being broken - a path
+    in a narrow terminal - the label goes on a line of its own and the value is indented
+    under it. Breaking "/tmp/case/report.html" across two lines reads as a typo.
+    """
+    text = str(value)
+    words = text.split()
+    if words and len(words[0]) > _width() - (indent + label_width + 1):
+        print((" " * indent) + label)
+        for line in _wrapped(text, indent + 2):
+            print(" " * (indent + 2) + line)
+        return
+    lines = _wrapped(text, indent + label_width + 1)
+    print((" " * indent) + ("%-*s %s" % (label_width, label, lines[0])))
+    for line in lines[1:]:
+        print(" " * (indent + label_width + 1) + line)
+
+
 def _print_summary(payload: Dict[str, object], case_root: str) -> None:
     res = payload["analysis"]  # type: ignore[index]
-    print(BANNER)
-    print("=" * 74)
-    print("%-11s %s" % ("verdict", "%s  (%d/100)" % (str(res["verdict"]).upper(), res["score"])))
-    print("%-11s %s" % ("input", payload["case"]["input_source"]))  # type: ignore[index]
-    print("%-11s %s" % ("case", case_root))
-    print("%-11s %d artefacts, all hashed at capture" % ("evidence", len(payload["artefacts"])))  # type: ignore[index]
+    # The banner is 64 characters and the tagline cannot be broken sensibly, so in a
+    # narrower terminal it goes on a line of its own rather than wrapping at the terminal's
+    # choosing. A summary that starts with a wrapped banner looks like a broken tool.
+    if len(BANNER) <= _width():
+        print(BANNER)
+    else:
+        print("chainfish %s" % __version__)
+        for line in _wrapped("phishing kit analysis with chain of custody", 0):
+            print(line)
+    print("=" * min(74, _width()))
+    _row("verdict", "%s  (%d/100)" % (str(res["verdict"]).upper(), res["score"]), 11)
+    _row("input", payload["case"]["input_source"], 11)  # type: ignore[index]
+    _row("case", case_root, 11)
+    _row("evidence", "%d artefacts, all hashed at capture" % len(payload["artefacts"]), 11)  # type: ignore[index]
     print("")
     if res["findings"]:
         print("Findings")
         for f in sorted(res["findings"], key=lambda x: -x["severity"]):
             ev = f["evidence"][0] if f["evidence"] else {}
-            print("  [%d] %-52s %s @%s" % (f["severity"], f["title"][:52], ev.get("artefact", "-"), ev.get("offset", "-")))
-            print("      %s" % f["why"])
+            # The title column gives way before the line does: 34 characters go to the
+            # severity, the artefact id and the offset, and what is left is the title.
+            room = max(20, _width() - 34)
+            print("  [%d] %-*s %s @%s" % (f["severity"], room, f["title"][:room],
+                                           ev.get("artefact", "-"), ev.get("offset", "-")))
+            for line in _wrapped(f["why"], 6):
+                print("      " + line)
     else:
         print("Findings: none")
     if res["harvest_targets"]:
         print("")
         print("Where the credentials go")
         for t in res["harvest_targets"]:
-            print("  form %d  %-6s -> %-58s %s" % (
-                t["form_index"], t["method"].upper(), (t["action_resolved"] or "(same page)")[:58],
-                "cross-domain" if t["cross_origin"] else ("to a named host, page address unknown" if t.get("origin_unknown") else t["transport"])))
+            tail = ("cross-domain" if t["cross_origin"]
+                    else ("to a named host, page address unknown" if t.get("origin_unknown") else str(t["transport"])))
+            head = "  form %d  %-6s -> " % (t["form_index"], t["method"].upper())
+            endpoint = str(t["action_resolved"] or "(same page)")
+            room = max(20, _width() - len(head) - len(tail) - 1)
+            if len(endpoint) > room:
+                endpoint = endpoint[:room - 1] + "…"
+            line = head + endpoint
+            if len(line) + 1 + len(tail) <= _width():
+                print(line + " " + tail)
+            else:
+                print(line)
+                for piece in _wrapped(tail, 6):
+                    print("      " + piece)
     if res["indicators"] and any(res["indicators"].get(k) for k in res["indicators"]):
         print("")
         print("Indicators")
         for key, values in res["indicators"].items():
             if values:
-                print("  %-20s %s" % (key, ", ".join(str(v) for v in values[:6]) + ("…" if len(values) > 6 else "")))
+                _row(key, ", ".join(str(v) for v in values[:6]) + ("…" if len(values) > 6 else ""))
     sender = res.get("sender") if isinstance(res, dict) else None
     if sender:
         print("")
@@ -92,23 +155,24 @@ def _print_summary(payload: Dict[str, object], case_root: str) -> None:
             ("subject", (sender.get("subject") or "")[:58]),
             ("received", "%d hops, originating IP %s" % (len(hops), sender.get("originating_ip") or "(none)")),
         ):
-            print("  %-20s %s" % (label, value))
+            _row(label, value)
         # Quoted, not recomputed: the receiving server's own verdicts are the claim.
         auth = str(sender.get("authentication_results") or "")
         verdicts = []
         for mech in ("spf", "dkim", "dmarc"):
             found = re.search(r"\b%s\s*=\s*([a-z]+)" % mech, auth, re.I)
             verdicts.append("%s=%s" % (mech, found.group(1).lower() if found else "-"))
-        print("  %-20s %s" % ("authentication", " ".join(verdicts) + " - as the receiving server recorded it"))
+        _row("authentication", " ".join(verdicts) + " - as the receiving server recorded it")
 
     print("")
     print("Files")
     for name in ("report.html", "report.md", "report.json", "manifest.json", "ledger.jsonl", "verify.txt"):
         path = os.path.join(case_root, name)
         if os.path.exists(path):
-            print("  %-14s %s" % (name, path))
+            _row(name, path, 14)
     print("")
-    print("Check it yourself: chainfish verify %s" % case_root)
+    for line in _wrapped("Check it yourself: chainfish verify %s" % case_root, 0):
+        print(line)
 
 
 def cmd_analyze(args: argparse.Namespace) -> int:
@@ -273,7 +337,7 @@ def cmd_analyze(args: argparse.Namespace) -> int:
         print(json.dumps(payload, indent=2, sort_keys=True))
     elif not args.quiet:
         _print_summary(payload, root)
-        print("verify       %s  (%s)" % ("PASS" if ok else "FAIL", verify_path))
+        _row("verify", "%s  (%s)" % ("PASS" if ok else "FAIL", verify_path), 11)
         if anchored:
             print("anchor       %s  root %s…" % (os.path.abspath(args.anchor), str(anchored["root"])[:16]))
         if not ok:
@@ -291,8 +355,13 @@ def cmd_verify(args: argparse.Namespace) -> int:
             return 2
         lines = lines + alines
         ok = ok and aok
+    # verify.txt keeps the line as the record; the terminal gets it wrapped, because a
+    # transcript written for the pack is not a layout and a line past the edge is one the
+    # terminal breaks wherever it likes.
     for line in lines:
-        print(line)
+        head = line[:6] if line[:6].strip() in ("PASS", "FAIL", "SKIP") else ""
+        for i, piece in enumerate(_wrapped(line, 6 if head else 0)):
+            print((head + piece) if (head and i == 0) else ((" " * 6) + piece if head else piece))
     path = verify.write_verification(args.case, ok, lines)
     print("")
     print("%s  %s" % ("PASS" if ok else "FAIL", path))
@@ -304,9 +373,18 @@ def cmd_fingerprints(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps(rules, indent=2, sort_keys=True))
         return 0
-    print("%d rules in %s" % (len(rules), analyze.RULES_PATH))
+    for line in _wrapped("%d rules in %s" % (len(rules), analyze.RULES_PATH), 0):
+        print(line)
     for rule in rules:
-        print("  %-24s %-10s sev %d  %s" % (rule["id"], rule["kind"], rule["severity"], rule["name"]))
+        # The id column gives way in a narrow terminal rather than pushing the line past the
+        # edge: "tech-localstorage-capture" alone is 24 characters.
+        id_width = max(8, min(24, _width() - 30))
+        rid = str(rule["id"])
+        if len(rid) > id_width:
+            rid = rid[:id_width - 1] + "…"
+        head = "  %-*s %-10s sev %d  " % (id_width, rid, rule["kind"], rule["severity"])
+        for i, line in enumerate(_wrapped(rule["name"], len(head))):
+            print(head + line if i == 0 else " " * len(head) + line)
     return 0
 
 

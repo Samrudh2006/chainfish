@@ -70,6 +70,19 @@ def staged(path: str) -> bool:
     return path in listed.splitlines()
 
 
+def untracked() -> list:
+    """Paths in the working tree that no commit and no index entry knows about.
+
+    `git diff HEAD --name-only` cannot see these: a path HEAD has never had is not a
+    difference from HEAD, so two brand-new files read as "the tree matches HEAD" and a
+    commit ships without them. That happened in another repository tonight - a changelog
+    describing a new module and its test, neither file in the commit - and the sentence it
+    printed was the reassuring kind. --exclude-standard keeps .gitignore's answer, because a
+    build output is not a file a commit should carry.
+    """
+    return [p for p in git("ls-files", "--others", "--exclude-standard").splitlines() if p]
+
+
 def in_index(path: str) -> bool:
     """Does the index hold an entry for this path at all?
 
@@ -123,6 +136,16 @@ def main(argv: list[str] | None = None) -> int:
         # nothing and passes. That bug was in the shipped version of this file.
         changed = git("diff", "HEAD", "--name-only").splitlines()
         intended.extend(p for p in changed if p not in intended)
+        # A file HEAD has never held is invisible to the diff above, so it is asked for
+        # separately rather than derived from a comparison against HEAD.
+        new_files = untracked()
+        if new_files:
+            for path in new_files[:20]:
+                print("STAGING: %s is in the working tree and in no commit; a commit now would "
+                      "leave it out" % path, file=sys.stderr)
+            print("STAGING: %d untracked file(s) the commit does not carry: stage them, remove "
+                  "them, or ignore them" % len(new_files), file=sys.stderr)
+            return 1
     if not intended and not args.intends_all:
         # Bare invocation happens in the repo-wide check sweep, where there is no commit to
         # check. Rather than reporting nothing to do (the "0 checks, ok" failure mode), compare
@@ -168,6 +191,13 @@ def main(argv: list[str] | None = None) -> int:
             print("STAGING: %d of %d tracked file(s) differ from the index"
                   % (len(skipped), len(tracked)), file=sys.stderr)
             return 1
+        # Named, not failed: the sweep has no commit to judge, and a lane's scratch file is
+        # its own business. Silence is not: a new file that nobody mentions is how one ships
+        # in a changelog and not in a commit.
+        new_files = untracked()
+        if new_files:
+            print("note  %d untracked file(s) in the tree, in no commit: %s"
+                  % (len(new_files), ", ".join(new_files[:10])))
         print("%d tracked file(s) examined, each identical to its index blob" % len(tracked))
         return 0
     if not intended:

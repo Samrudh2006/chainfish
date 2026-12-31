@@ -337,8 +337,8 @@
     "scripts/check_test_count.py": {
       "kind": "edit",
       "file": "README.md",
-      "old": "# 130 tests",
-      "new": "# 129 tests",
+      "old": "# 134 tests",
+      "new": "# 133 tests",
       "why": "a stated test count that the suite does not collect"
     },
     "scripts/check_test_parity.py": {

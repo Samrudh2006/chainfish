@@ -227,11 +227,15 @@ def plant(cwd: str, spec: dict) -> str:
             raise FaultError("%s has the same sha256 after truncation" % spec["file"])
         return "%s truncated %d -> %d bytes" % (spec["file"], len(data), keep)
     if kind == "cmd":
-        result = subprocess.run(spec["cmd"], cwd=cwd, capture_output=True, text=True)
+        # {python} is this interpreter, so a fault that has to edit a value that regenerates
+        # is written as a program rather than pinned to the text of the day. A pinned value
+        # stops landing the moment the number changes, which has happened three times here.
+        argv = [sys.executable if arg == "{python}" else arg for arg in spec["cmd"]]
+        result = subprocess.run(argv, cwd=cwd, capture_output=True, text=True)
         if result.returncode != 0:
             raise FaultError("the fault command failed: %s"
                              % ((result.stderr or result.stdout).strip().splitlines() or ["?"])[-1])
-        return spec.get("proof") or " ".join(spec["cmd"])[:70]
+        return spec.get("proof") or " ".join(argv)[:70]
     raise FaultError("unknown fault kind %r" % kind)
 
 

@@ -41,6 +41,19 @@ from atomic_io import atomic_text  # noqa: E402  (a published page is written at
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "docs", "index.html")
 STAMP = os.path.join(ROOT, "docs", "build.json")
+
+
+def use_root(root: str) -> None:
+    """Point this checker at another checkout, the way a test points it at a temp repository.
+
+    Three globals move together: the repository git runs in, the page, and the record. A test
+    that had to be a clone of this repository could not exercise the refusal branches without
+    editing a published page.
+    """
+    global ROOT, PAGE, STAMP
+    ROOT = root
+    PAGE = os.path.join(root, "docs", "index.html")
+    STAMP = os.path.join(root, "docs", "build.json")
 TAG = re.compile(r'<meta name="build" content="([0-9a-f]{7,40})">')
 
 
@@ -200,7 +213,9 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--write", action="store_true", help="rewrite the tag and docs/build.json")
     parser.add_argument("--check", action="store_true", help="fail when the stamp is stale")
+    parser.add_argument("--root", default=ROOT, help="the repository to check (a test uses a temp one)")
     args = parser.parse_args(argv)
+    use_root(args.root)
     if args.write:
         return write()
     return check()

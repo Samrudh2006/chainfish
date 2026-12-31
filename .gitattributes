@@ -1,6 +1,11 @@
-# Checkouts are the same bytes on every platform.
+# Checkouts are the same bytes on every platform, because git is told not to touch them.
 #
-# Without this, a Windows checkout converts line endings, the working tree no longer matches
-# the blobs in the index, and scripts/check_staged.py reports files that nobody changed - which
-# is exactly what failed the windows legs of the first CI run of the guard profile.
-* text=auto eol=lf
+# `* -text` disables line-ending conversion for every path, so the working tree holds exactly
+# the bytes in the blob on Linux, macOS and Windows alike. That is one decision in one file
+# instead of a normalising function called from every comparison: the served-vs-tree check, the
+# file-vs-index-blob check and the build stamp's hash all compare content because there is
+# nothing to normalise.
+#
+# scripts/check_checkout_bytes.py keeps the decision true: it requires this line and refuses any
+# tracked text file that carries a CRLF, naming what would then compare the wrong bytes.
+* -text

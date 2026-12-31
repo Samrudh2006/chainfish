@@ -21,6 +21,13 @@
       "old": "| bare file | 10 | 9 | 19 | 32 |",
       "why": "a matrix cell that the committed run does not produce"
     },
+    "scripts/check_checkout_bytes.py": {
+      "file": ".gitattributes",
+      "kind": "edit",
+      "new": "\n* text\n",
+      "old": "\n* -text\n",
+      "why": "the line that pins the checkout bytes changed to the setting that lets git convert line endings on checkout, which is the fault every byte comparison in this repository would then inherit from whichever platform made the tree"
+    },
     "scripts/check_ci_parity.py": {
       "kind": "multi",
       "steps": [

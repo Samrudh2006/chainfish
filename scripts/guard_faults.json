@@ -245,6 +245,12 @@
       "old": "<h1>Facts page</h1>",
       "why": "a second :root block that silently overrides the palette"
     },
+    "scripts/check_pipe_status.py": {
+      "file": "scripts/planted-pipe.sh",
+      "kind": "create",
+      "text": "#!/bin/sh\n# Planted: the shape this guard exists for - $? read after a pipe.\npython3 scripts/check_page.py 2>&1 | tail -3; echo \"exit=$?\"\n",
+      "why": "a shell line that pipes a guard's output through tail and then reads $?, which is tail's status and almost always 0: the failure reads as a pass, in the direction that hides a fault"
+    },
     "scripts/check_published_embed.py": {
       "file": "docs/console.html",
       "kind": "edit",

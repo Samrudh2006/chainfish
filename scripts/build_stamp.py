@@ -84,7 +84,36 @@ def stamp() -> dict:
             "page": "docs/index.html"}
 
 
+def uncommitted_published() -> list:
+    """Published files changed in the working tree, other than by the stamp's own tag."""
+    out = []
+    for line in git("status", "--porcelain", "--", "docs/").splitlines():
+        path = line[3:].strip()
+        if path == "docs/build.json":
+            continue
+        if line.startswith("??"):
+            out.append(path)
+            continue
+        diff = git("diff", "-U0", "HEAD", "--", path)
+        added = [l for l in diff.splitlines() if l[:1] in "+-" and not l.startswith(("+++", "---"))]
+        if any('name="build"' not in l for l in added):
+            out.append(path)
+    return out
+
+
 def write() -> int:
+    # The stamp names a commit, and a commit does not exist until it lands. Writing the stamp
+    # in the same commit as a page change produces a stamp that is correct in the working
+    # session and wrong at the new HEAD, where the newest published change is the commit that
+    # carried both. That passes locally and fails on every reader, so it is refused here
+    # rather than documented as a thing to remember.
+    pending = uncommitted_published()
+    if pending:
+        print("refusing: these published files have uncommitted changes: %s" % ", ".join(pending),
+              file=sys.stderr)
+        print("          commit them first, then run scripts/build_stamp.py --write: the stamp "
+              "names a commit, and a commit does not exist until it lands", file=sys.stderr)
+        return 1
     record = stamp()
     with atomic_text(STAMP) as fh:
         json.dump(record, fh, indent=1, sort_keys=True)

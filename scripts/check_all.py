@@ -128,6 +128,11 @@ def ci_exclusions() -> dict:
     return out
 
 
+def _last_line(result) -> str:
+    lines = (result.stdout + result.stderr).strip().splitlines()
+    return lines[-1] if lines else "no output"
+
+
 def run_all(verbose: bool = True, profile: str = "") -> int:
     failures = 0
     before = _tree_state()
@@ -153,6 +158,14 @@ def run_all(verbose: bool = True, profile: str = "") -> int:
             # a guard that needs a fixture or a run directory cannot be called
             # blind; say so instead of pretending it passed or failed
             print("skip %s  needs arguments of its own" % name)
+            continue
+        if result.returncode == 3:
+            # 3 is "this clone cannot decide", not "this tree is wrong": a guard that needs a
+            # history or a configured identity and has neither. It still fails the gate - what
+            # cannot be checked cannot be shipped - but it is read differently, because the
+            # next thing to fix is the clone rather than the code.
+            failures += 1
+            print("undecided %s  %s" % (name, _last_line(result)), file=sys.stderr)
             continue
         if result.returncode != 0:
             failures += 1

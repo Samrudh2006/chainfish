@@ -27,7 +27,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GUARD = os.path.join(ROOT, "scripts", "check_commit_identity.py")
 NAME = "Venkata Satya Samrudh Dwivedula"
 EMAIL = "samrudhdwivedula12@gmail.com"
-DEPTHS = ((1, 1), (40, 1))  # (depth, expected exit code)
+# (depth, expected exit code): a shallow clone is "cannot decide" - exit 3 - not a failure of
+# the tree, and the check requires that answer at both depths.
+DEPTHS = ((1, 3), (40, 3))
 
 
 def build(holder: str, depth: int) -> str:

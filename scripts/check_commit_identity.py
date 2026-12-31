@@ -181,6 +181,13 @@ def provenance_problems(history: List[Tuple[str, str]]) -> List[str]:
 
 
 
+def staged_changes() -> bool:
+    """Is a commit being made? Then the configured identity is a failure, not a fact."""
+    out = subprocess.run(["git", "diff", "--cached", "--name-only"], cwd=ROOT,
+                         capture_output=True, text=True)
+    return bool(out.stdout.strip())
+
+
 def shallow_problem() -> str:
     """A shallow clone cannot answer the question this guard asks.
 
@@ -208,6 +215,15 @@ def main(argv=None) -> int:
     parser.add_argument("--staged-identity", action="store_true")
     args = parser.parse_args(argv)
 
+    # Three answers, never two. "This clone cannot decide" is not the same as "this tree is
+    # wrong": a fresh clone has no configured identity and a shallow clone has no history, and
+    # both used to exit 1 with a message about an agent name on a tree where no commit was
+    # being made. Whoever reads the exit code downstream reads 1 as "the code is broken".
+    if not args.staged_identity:
+        shallow = shallow_problem()
+        if shallow:
+            print("cannot decide: %s" % shallow, file=sys.stderr)
+            return 3
     if args.staged_identity:
         problems = staged_identity()
     else:
@@ -217,11 +233,19 @@ def main(argv=None) -> int:
         # cannot see that until the commit exists.
         problems = check_history(args.limit)
         problems += provenance_problems(bodies(args.limit))
-        shallow = shallow_problem()
-        if shallow:
-            problems.append(shallow)
         if not args.history_only:
-            problems += staged_identity()
+            staged = staged_identity()
+            if staged and not staged_changes():
+                # Nothing is being committed, so the configured identity is a fact about the
+                # clone rather than a fault in the tree: the next commit would record it, and
+                # that is worth saying, but it is not this tree failing a check.
+                for line in staged:
+                    print("cannot decide about this tree: %s" % line, file=sys.stderr)
+                print("  nothing is staged, so no commit is being made; configure the identity "
+                      "before committing:\n  git config user.name \"%s\"\n  git config user.email %s"
+                      % (NAME, EMAIL), file=sys.stderr)
+                return 3
+            problems += staged
     if problems:
         for problem in problems:
             print("FAIL: %s" % problem, file=sys.stderr)

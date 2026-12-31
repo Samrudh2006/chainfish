@@ -281,8 +281,12 @@ def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int, int]:
         # "per 1,000 events" is a scale, not a measurement: 1,000 appears in every row that
         # states a rate, so it says nothing about where a number belongs.
         body = [re.sub(r"per\s+1,?000", "per thousand", cell) for cell in body]
+        # Single digits are kept: 9 artefacts and 6 scenarios are figures this table exists to
+        # check, and a length filter dropped every one of them before the comparison - the guard
+        # was green over exactly the numbers a reader would see drift first. Only 0 and 1 are
+        # skipped, because they are prose noise ("0 problems", "1 of 300") rather than values.
         stated = {norm(n) for cell in body for n in NUMBER.findall(cell)
-                  if len(norm(n)) > 1}
+                  if norm(n) not in ("0", "1")}
         found = SOURCE.findall(cells[column])
         matches = []
         for name, path, pointer in found:

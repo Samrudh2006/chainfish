@@ -257,8 +257,8 @@
         {
           "file": "README.md",
           "kind": "edit",
-          "new": "| +12.4 points |",
-          "old": "| +12.5 points |"
+          "new": "8/41 (22.0%)",
+          "old": "9/41 (22.0%)"
         },
         {
           "cmd": [
@@ -274,7 +274,7 @@
           "kind": "cmd"
         }
       ],
-      "why": "a derived row whose printed value no longer recomputes from the record at the pin (this guard reads HEAD, so the fault has to be committed)"
+      "why": "a one-digit figure in a README row drifting from the record at the pin (9 to 8). The fault used to be a decimal, which the guard compared even with its old length filter, so it proved the guard on the one shape the guard could already catch: every single-character number was dropped before the comparison and a row of 9 artefacts and 6 scenarios sat unguarded. This guard reads HEAD, so the fault is committed."
     },
     "scripts/check_results_consistency.py": {
       "file": "eval/results.json",

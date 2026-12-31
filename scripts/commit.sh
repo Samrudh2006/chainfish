@@ -43,7 +43,21 @@ python3 scripts/check_staged.py --intends-all
 # and the commit is marked, so a commit made by hand is visibly different from one made here and
 # scripts/check_commit_identity.py can fail on it.
 export CHAINFISH_COMMIT_SCRIPT=1
-git -c core.hooksPath=.githooks commit --trailer "Committed-by: scripts/commit.sh" "$@"
+before=$(git rev-parse HEAD 2>/dev/null || echo "")
+# A refusal that is not true is worse than a pass: the next run treats the work as not done and
+# does it twice. So a failed commit is read back before anything is said about it - if HEAD moved,
+# the commit exists and the error was in the command's report, not in the repository.
+if ! git -c core.hooksPath=.githooks commit --trailer "Committed-by: scripts/commit.sh" "$@"; then
+  after=$(git rev-parse HEAD 2>/dev/null || echo "")
+  if [ -n "$after" ] && [ "$after" != "$before" ]; then
+    echo "the commit exists despite the error above: $after" >&2
+    echo "          the failure was in that command's report, not in the commit; do not re-run it" >&2
+    git log -1 --format='          %h %an <%ae> / %cn <%ce>' >&2
+    exit 0
+  fi
+  echo "no commit was created: HEAD is still $before" >&2
+  exit 1
+fi
 read_back=$(git log -1 --format='%an <%ae> / %cn <%ce>')
 echo "$read_back"
 case "$read_back" in

@@ -200,6 +200,26 @@ The same shape covers two more from the fleet: a guard run in `--write` mode say
 its `--check` mode, and a test that compares a recorded value against one computed now agrees
 only before the commit that writes it.
 
+## Wrap the open and the close with the same rule
+
+The case report wraps every table in its own scroll container after the body is built, because a
+six-column evidence table is about 640px wide and the pack is read on a phone. The wrapping was a
+string replace on the bare open tag, `<table>`, paired with a replace on every close, `</table>`.
+The findings table is written as `<table class="findings">`, so its close was wrapped and its open
+was not. One spare `</div>` closed `.wrap` a section early, and everything after the findings
+table - the credential table, the indicators, the evidence table, the limits - rendered outside the
+page container: at 1440px the container starts at x=200 and those headings sat at x=0. It was in
+every case pack, including the ones built in the browser, and nothing went red, because the page
+still had content and the pack still opened.
+
+Found 2026-12-31 by opening a downloaded pack as a page instead of reading its text. The rule is
+that a transform pairing an open with a close has to match both by the same pattern: if the open
+matches only the bare tag, the first element that carries an attribute takes the close without the
+open. `scripts/check_report_dom.py` builds a real report and walks its div tags, requiring that the
+container is never closed before the document ends and that no heading sits outside it. A count of
+opens against closes is not enough on its own: a page can stay balanced and still put a heading in
+the wrong box.
+
 ## What a guard does not do
 
 A guard proves the named check exists and runs. It does not prove the check asserts the right

@@ -519,6 +519,13 @@
       "new": "\"value\": \"28 of 29\"",
       "old": "\"value\": \"29 of 29\"",
       "why": "a published figure whose value its own source file no longer produces"
+    },
+    "scripts/check_report_dom.py": {
+      "file": "chainfish/report.py",
+      "kind": "edit",
+      "new": "    document = \"\\n\".join(out).replace(\"<table>\", '<div class=\"tw\"><table>')",
+      "old": "    document = re.sub(r\"<table(?=[\\s>])\", '<div class=\"tw\"><table', \"\\n\".join(out))",
+      "why": "the table wrapper matching only a bare <table>, so the findings table's close is wrapped and its open is not: the spare </div> ends the page container and every section after the findings table renders outside it"
     }
   },
   "note": "One fault per guard, planted by scripts/check_guards_fail.py in a throwaway copy of the tree. Each entry names the file, the exact text to break, and why that break is the thing the guard exists to catch: a fault nobody can read the purpose of proves only that a guard can crash. The text must occur exactly once, or the harness refuses it, because a mutation that lands in five places cannot say which one the guard caught. kind is edit (text), create (a file that should not exist), truncate (a file left half-written) or cmd (a state git has to be put into, with cleanup saying how to put it back). kind skip carries the reason a guard cannot be faulted here. Every fault is expressed without a shell: cmd steps are argv lists and text changes are edit steps, because check_all --profile ci runs this on windows-latest too, where 'sh -c' is not there to run."

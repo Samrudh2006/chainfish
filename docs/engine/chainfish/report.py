@@ -11,6 +11,7 @@ from __future__ import annotations
 import html
 import json
 import os
+import re
 from typing import Dict, List
 
 from .analyze import Result
@@ -320,8 +321,14 @@ def write_html(root: str, payload: Dict[str, object]) -> str:
     # page sideways and squeezing the columns until "Sev" wrapped one letter per line. The pack
     # is read on phones, so the table scrolls inside its card and the page does not move.
     # Measured 2026-12-31, before this: 1273px of content in a 390px viewport.
-    document = ("\n".join(out).replace("<table>", '<div class="tw"><table>')
-                .replace("</table>", "</table></div>"))
+    # Match the open tag whether or not it carries attributes. The findings table is
+    # <table class="findings">, so a bare "<table>" replace wrapped its close and not
+    # its open: the spare </div> ended .wrap, and every section after the findings table
+    # - the credential table, the indicators, the limits - rendered outside the page
+    # container, flush left. Found 2026-12-31 on a pack built in the browser and
+    # reproduced from the CLI: 21 <div> against 22 </div>.
+    document = re.sub(r"<table(?=[\s>])", '<div class="tw"><table', "\n".join(out))
+    document = document.replace("</table>", "</table></div>")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(document)
     return path

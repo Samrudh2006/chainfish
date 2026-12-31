@@ -34,6 +34,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -303,6 +304,7 @@ def run(only: str = "", verbose: bool = True) -> int:
                 continue
             if only and name != only:
                 continue
+            started = time.time()
             try:
                 ok, message = prove(cwd, base, pristine, name, extra, spec)
             except FaultError as exc:
@@ -317,14 +319,18 @@ def run(only: str = "", verbose: bool = True) -> int:
                 failures.append("%s did not finish inside %ds with its fault planted"
                                 % (name, TIMEOUT))
                 continue
+            # The seconds are printed because the same guards take 20s on linux and 333s on
+            # macOS in the build, and a number per guard is what says which ones - guessing at
+            # it from the total is how an optimisation gets aimed at the wrong thing.
+            took = time.time() - started
             if ok:
                 proved += 1
                 if verbose:
-                    print("ok   %-38s %s" % (name, message))
+                    print("ok   %-38s %5.1fs  %s" % (name, took, message))
             else:
                 unproved.append((name, message))
                 if verbose:
-                    print("FAIL %-38s %s" % (name, message))
+                    print("FAIL %-38s %5.1fs  %s" % (name, took, message))
     finally:
         shutil.rmtree(parent, ignore_errors=True)
 

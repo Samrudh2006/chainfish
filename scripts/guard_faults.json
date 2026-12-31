@@ -436,6 +436,13 @@
       "old": "    if result.stdout.strip() != \"true\":",
       "new": "    if True:",
       "why": "an identity guard that stops refusing a truncated history, which the depth check exists to notice"
+    },
+    "scripts/build_stamp.py": {
+      "kind": "edit",
+      "file": "docs/build.json",
+      "old": "\"html_sha256\": \"5a0e39ed67d4f5d7a11967011949cd05ec0bf820b2505cb289a45b03f77d9e24\"",
+      "new": "\"html_sha256\": \"0a0e39ed67d4f5d7a11967011949cd05ec0bf820b2505cb289a45b03f77d9e24\"",
+      "why": "a published stamp whose hash is not the hash of the page a reader is served"
     }
   }
 }

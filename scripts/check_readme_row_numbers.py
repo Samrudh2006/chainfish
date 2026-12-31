@@ -271,7 +271,11 @@ def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int, int]:
         if column >= len(cells):
             continue
         label = cells[0].replace("*", "").strip()
-        body = [c for i, c in enumerate(cells) if i != column and i != 0]
+        # The first cell is IN the comparison. It is where a README row states the figure the row
+        # is about - "| 40 (default "suspicious") | 10/29 (34.5%) |" - and dropping it meant this
+        # guard compared the detail cells and never the claim. Found in the fleet on a README that
+        # went from 38 numbers checked to 69 once its first cell was included.
+        body = [c for i, c in enumerate(cells) if i != column]
         # A one-digit number ("1 of 300", "0 false positives") appears in every file on the
         # page; it cannot be evidence that a row is stale or in the wrong column.
         if label.lower() in not_figures:

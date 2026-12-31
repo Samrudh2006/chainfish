@@ -171,6 +171,15 @@ def check() -> int:
         problems.append("docs/build.json says the page hashes to %s and it hashes to %s: the "
                         "stamp is stale, run python3 scripts/build_stamp.py --write"
                         % (str(record.get("html_sha256"))[:12], html_sha()[:12]))
+    # Two fields nothing read: the record named its page and carried the sentence explaining the
+    # field, and no check looked at either, which makes them documentation wearing the shape of a
+    # check. A field that nothing fails on is a comment, so both are read here.
+    if record.get("page") != "docs/index.html":
+        problems.append("the record names page %r and the page this checks is docs/index.html"
+                        % record.get("page"))
+    if not str(record.get("means", "")).strip():
+        problems.append("the record carries no \"means\" sentence saying what "
+                        "generated_from_commit is")
     if record.get("short") != named[:9]:
         problems.append("short %r is not the first nine characters of %r"
                         % (record.get("short"), named))

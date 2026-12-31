@@ -56,6 +56,12 @@ class UntrackedFiles(unittest.TestCase):
         self.assertNotIn("the tree matches HEAD", done.stderr,
                          "the refusal still claims the tree matches HEAD while a new file sits in it")
 
+    def test_a_clean_tree_says_nothing_to_check_and_passes(self) -> None:
+        """A clean tree is not a fault: red on a clean tree is red people learn to ignore."""
+        done = self.guard("--intends-all")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("nothing staged, nothing to check", done.stdout)
+
     def test_a_staged_new_file_passes(self) -> None:
         self.write("brand_new.txt", "two\n")
         self.git("add", "-A")

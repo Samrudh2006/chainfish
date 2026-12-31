@@ -69,6 +69,7 @@ class BuildStamp(unittest.TestCase):
 
     def write_record(self, commit: str, page_bytes: str = "", field: str = "generated_from_commit") -> None:
         record = {field: commit, "short": commit[:9], "page": "docs/index.html",
+                  "means": "the commit whose tree these pages were generated from",
                   "html_sha256": page_bytes or hashlib.sha256((PAGE % ("0", "page two")).encode()).hexdigest()}
         with open(os.path.join(self.repo, "docs", "build.json"), "w", encoding="utf-8") as fh:
             json.dump(record, fh, indent=1, sort_keys=True)
@@ -108,6 +109,25 @@ class BuildStamp(unittest.TestCase):
         self.assertNotEqual(done.returncode, 0)
         self.assertIn("generated_from_commit", done.stderr)
         self.assertIn("one behind the commit that carries this record", done.stderr)
+
+    def test_a_record_without_its_sentence_or_naming_another_page_is_refused(self) -> None:
+        """A field nothing reads is a comment: both of these are read now."""
+        with open(os.path.join(self.repo, "docs", "build.json"), encoding="utf-8") as fh:
+            record = json.load(fh)
+        record.pop("means", None)
+        with open(os.path.join(self.repo, "docs", "build.json"), "w", encoding="utf-8") as fh:
+            json.dump(record, fh, indent=1, sort_keys=True)
+        done = self.check()
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("means", done.stderr)
+
+        record["means"] = "the commit whose tree these pages were generated from"
+        record["page"] = "docs/facts.html"
+        with open(os.path.join(self.repo, "docs", "build.json"), "w", encoding="utf-8") as fh:
+            json.dump(record, fh, indent=1, sort_keys=True)
+        done = self.check()
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("names page", done.stderr)
 
     def test_write_names_head_and_the_tag_follows(self) -> None:
         done = subprocess.run([sys.executable, SCRIPT, "--write", "--root", self.repo],

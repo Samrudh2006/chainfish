@@ -194,10 +194,18 @@ def run_all(verbose: bool = True, profile: str = "") -> int:
               % (ran.group(1) if ran else "?"))
     after = _tree_state()
     if after != before:
+        # A check that writes to the tree it is checking is not idempotent: two runs at the same
+        # commit can disagree, and the second run's green says nothing about the first run's red.
+        # It also makes check_staged and check_worktree_matches_index fail for a reason that is
+        # not the tree's - the run itself. A renderer invoked from a check computes and compares
+        # without writing; only an explicit --write may write.
         changed = sorted({line[3:] for line in after.splitlines()} -
                          {line[3:] for line in before.splitlines()})
-        print("\nnote: running the guards rewrote %d file(s): %s"
-              % (len(changed), ", ".join(changed[:5])), file=sys.stderr)
+        failures += 1
+        print("\nFAIL running the guards wrote to the tree: %s" % ", ".join(changed[:5]),
+              file=sys.stderr)
+        print("     a check that mutates what it checks is not idempotent, and the next run "
+              "cannot confirm this one", file=sys.stderr)
     # A verdict on stdout, in one line, on purpose. The ok lines go to stdout and the
     # failure lines to stderr, so a reader who pipes the output into tail can lose the
     # failure and keep the calm; and `| tail` takes its exit status from tail, which is

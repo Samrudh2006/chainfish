@@ -63,6 +63,42 @@ def _width() -> int:
     return max(40, min(120, shutil.get_terminal_size((80, 24)).columns))
 
 
+ELIDE_FLOOR = 16
+
+
+def _elide_path(path: str, room: int) -> str:
+    """A path that does not fit its room, cut from the left so its end stays readable.
+
+    The last components name the file; the first ones name a directory the reader already
+    knows. macOS hands a project a /var/folders/... temp path 69 characters long before the
+    project names anything, so a verdict and a path together run past an 80-column terminal
+    on that platform alone. Cutting the right-hand end would hide the part that identifies
+    the file, and breaking mid-component reads as a typo. Below ELIDE_FLOOR there is nothing
+    worth showing, so this returns nothing and the caller gives the path a line of its own.
+    """
+    if len(path) <= room:
+        return path
+    if room < ELIDE_FLOOR:
+        return ""
+    keep = room - 1  # the ellipsis takes one character
+    tail = path[-keep:]
+    cut = tail.find(os.sep)
+    if cut < 0:
+        cut = tail.find("/")
+    if 0 <= cut < keep // 2:
+        tail = tail[cut:]  # start at a component boundary, never mid-name
+    return "…" + tail
+
+
+def _line_with_path(prefix: str, path: str) -> str:
+    """A prefix and a path on one line, the path elided when it does not fit."""
+    room = _width() - len(prefix)
+    if len(path) <= room:
+        return prefix + path
+    elided = _elide_path(path, room)
+    return (prefix + elided) if elided else ""
+
+
 def _wrapped(text: object, indent: int) -> List[str]:
     """One value, broken to the summary's width with its continuation lines aligned."""
     return textwrap.wrap(str(text), width=max(8, _width() - indent)) or [""]
@@ -77,7 +113,13 @@ def _row(label: str, value: object, label_width: int = 20, indent: int = 2) -> N
     """
     text = str(value)
     words = text.split()
-    if words and len(words[0]) > _width() - (indent + label_width + 1):
+    room = _width() - (indent + label_width + 1)
+    if len(words) == 1 and len(words[0]) > room:
+        elided = _elide_path(text, room)
+        if elided:
+            print((" " * indent) + ("%-*s %s" % (label_width, label, elided)))
+            return
+    if words and len(words[0]) > room:
         print((" " * indent) + label)
         for line in _wrapped(text, indent + 2):
             print(" " * (indent + 2) + line)
@@ -171,8 +213,14 @@ def _print_summary(payload: Dict[str, object], case_root: str) -> None:
         if os.path.exists(path):
             _row(name, path, 14)
     print("")
-    for line in _wrapped("Check it yourself: chainfish verify %s" % case_root, 0):
-        print(line)
+    prefix = "Check it yourself: chainfish verify "
+    fitted = _line_with_path(prefix, case_root)
+    if fitted:
+        print(fitted)
+    else:
+        print(prefix.rstrip())
+        for piece in _wrapped(case_root, 2):
+            print("  " + piece)
 
 
 def cmd_analyze(args: argparse.Namespace) -> int:
@@ -360,11 +408,30 @@ def cmd_verify(args: argparse.Namespace) -> int:
     # terminal breaks wherever it likes.
     for line in lines:
         head = line[:6] if line[:6].strip() in ("PASS", "FAIL", "SKIP") else ""
-        for i, piece in enumerate(_wrapped(line, 6 if head else 0)):
+        body = line[6:] if head else line
+        if head and body.strip() and " " not in body.strip():
+            # A verdict and a path, with nothing else on the line: the path is cut from the
+            # left rather than broken, and given a line of its own when it cannot be cut.
+            fitted = _line_with_path(head, body)
+            if fitted:
+                print(fitted)
+                continue
+            print(head.rstrip())
+            for piece in _wrapped(body, 2):
+                print("  " + piece)
+            continue
+        for i, piece in enumerate(_wrapped(body, 6 if head else 0)):
             print((head + piece) if (head and i == 0) else ((" " * 6) + piece if head else piece))
     path = verify.write_verification(args.case, ok, lines)
     print("")
-    print("%s  %s" % ("PASS" if ok else "FAIL", path))
+    verdict = "%s  " % ("PASS" if ok else "FAIL")
+    fitted = _line_with_path(verdict, path)
+    if fitted:
+        print(fitted)
+    else:
+        print(verdict.rstrip())
+        for piece in _wrapped(path, 2):
+            print("  " + piece)
     return 0 if ok else 1
 
 

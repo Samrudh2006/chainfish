@@ -210,11 +210,25 @@ cannot lay out its own output.
 
 `_width()` reads COLUMNS first and the terminal's own answer second, then holds the result to
 40..120, and every value printed beside a label wraps under itself rather than under the label. A
-value whose first word cannot start beside its label goes on a line of its own instead of being
-broken mid-word: `/tmp/case/report.html` split across two lines reads as a typo.
+path that does not fit its room is elided from the left, `…/case/verify.txt`, because the last
+components name the file and the first ones name a directory the reader already knows; cutting the
+right-hand end would hide the part that identifies it, and breaking mid-component reads as a typo.
+Below sixteen characters of room there is nothing worth showing, so the path gets a line of its own
+instead.
+
 `scripts/check_cli_width.py` runs analyze, verify and fingerprints at 80, 60 and 40 columns and
-fails on any line wider than the width it was given - 477 lines examined today, widest 80. The
+fails on any line wider than the width it was given - 476 lines examined today, widest 80. The
 fault it exists for is the clamp returning a fixed width, which is what the code did before.
+
+The guard's fixture is part of what it measures, and the first version got that wrong: it built its
+case under the platform's temp directory, macOS handed it a 69-character `/var/folders/...` path
+before the fixture named anything, and the guard went red on macOS and Windows for a reason that had
+nothing to do with the layout. The fixture now lives under `/tmp` where that exists, the guard fails
+outright if its own fixture path is longer than 60 characters, and it builds one path over 80
+characters on every platform and requires the verdict line to keep its tail and be elided - so the
+elision is proved on Linux rather than only where the platform happens to produce a long path. A
+guard that fails for the wrong reason is one people learn to ignore, and the fix for a red like that
+is both: correct the fixture, and answer the complaint it made.
 
 ## A name is not an address, and a tag is not a commit
 

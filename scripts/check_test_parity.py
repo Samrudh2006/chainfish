@@ -52,8 +52,9 @@ def pytest_count() -> int:
     except ImportError:
         print("test parity: pytest is not installed, so the two runners cannot be compared.\n"
               "  pip install pytest\n"
-              "A suite missing tests must not read green, so this is a failure rather than a skip.",
-              file=sys.stderr)
+              "A suite missing tests must not read green, so this is not a pass: it is a "
+              "comparison that could not be made, which is exit 3 and not exit 1 - the runners "
+              "have not disagreed, one of them is absent.", file=sys.stderr)
         return -1
     run = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q"],
                          cwd=ROOT, capture_output=True, text=True)
@@ -68,7 +69,8 @@ def main() -> int:
     unit = unittest_count()
     py = pytest_count()
     if py < 0:
-        return 1
+        # 3, not 1: cannot decide. check_all prints it as undecided and still fails the gate.
+        return 3
     print("unittest %d tests | pytest %d tests" % (unit, py))
     if unit != py:
         print("test parity: the runners collect different suites (%d against %d); CI runs unittest, "

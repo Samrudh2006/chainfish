@@ -1,7 +1,7 @@
 {
- "generated_from_commit": "c34150a36b757591137876fb2ff0811f518be502",
- "html_sha256": "52e969cb125567d360595ed21f4a99f4799643015770e3ff3d7123f44ef0a7da",
+ "generated_from_commit": "b784dabf410d5895f1d384713f2b99ff12d3d8d6",
+ "html_sha256": "efab0284655d01e7473cc2d8ebaf476fb6564adde01a2abc113a2253286ac4ed",
  "means": "the commit whose tree these pages were generated from: the commit this record lands on top of, one behind the commit that carries it, because a file cannot contain the commit that contains it",
  "page": "docs/index.html",
- "short": "c34150a36"
+ "short": "b784dabf4"
 }

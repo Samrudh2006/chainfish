@@ -5,14 +5,18 @@ self-consistent and says nothing about what a visitor actually receives. A deplo
 that did not happen, or happened from an older commit, leaves stale numbers on the
 live page while every guard stays green.
 
-Two rules keep this usable rather than noisy:
+Two rules keep this usable rather than noisy, and neither of them is "say ok":
 
   * It asks the deployment which commit it was built from. When that is not this
-    checkout it prints "unverified: ..." and exits 0 - otherwise the guard is red
-    for the minutes between a page-changing push and the deploy that follows it,
-    and everyone learns to ignore it.
-  * A fetch that fails prints "unverified: could not fetch" and exits 0, because no
+    checkout it prints "unverified: ..." and exits 3, because a comparison that could not
+    be made is not a comparison that agreed.
+  * A fetch that fails prints "unverified: could not fetch" and exits 3, because no
     network is not a matching page.
+
+Exit 3 is "cannot decide" across this repository: 0 is verified, 1 is wrong and named, 2 is
+argparse's usage error and belongs to nothing else, 3 is the question that could not be asked.
+`check_all` prints a 3 as "undecided" and still fails the gate, so the deploy lag stays visible
+as a thing to look at rather than reading as a pass.
 
 What it compares is the same checker the repository runs locally, pointed at the
 downloaded bytes, so a number cannot be checked one way here and another way there.
@@ -80,7 +84,7 @@ def main(argv=None):
 
     if args.offline:
         print("unverified: offline, nothing fetched")
-        return 0
+        return 3
 
     work = tempfile.mkdtemp(prefix="cf-live-")
     if args.page_dir:
@@ -89,14 +93,14 @@ def main(argv=None):
         for path in (page, facts):
             if not os.path.exists(path):
                 print("unverified: could not read %s" % path)
-                return 0
+                return 3
     else:
         page = fetch("index.html", work)
         if page is None:
-            return 0
+            return 3
         facts = fetch("facts.html", work)
         if facts is None:
-            return 0
+            return 3
 
     dirty = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "--", "docs"],
                            capture_output=True, text=True)
@@ -104,14 +108,14 @@ def main(argv=None):
         # The live page can only ever match a commit, so uncommitted page edits are not
         # a mismatch to report; they are a comparison that cannot be made yet.
         print("unverified: docs/ has uncommitted changes, so there is no committed page to compare against")
-        return 0
+        return 3
 
     local = head_sha()
     deployed = args.deployed_sha if args.deployed_sha is not None else deployed_sha()
     if deployed and local and deployed != local:
         print("unverified: GitHub Pages last deployed %s and this checkout is %s"
               % (deployed[:7], local[:7]))
-        return 0
+        return 3
     if not deployed and not args.page_dir:
         print("unverified: could not ask GitHub which commit is deployed; comparing the bytes anyway")
 

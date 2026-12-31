@@ -163,6 +163,17 @@ This is where each one stands in this repository, so the next person does not ha
    from a clone on local disk, and `check_staged.py` compares blob hashes rather than reading the
    status output at all.
 
+12. **Four exit codes, and 2 belongs to argparse.** 0 verified, 1 wrong and named, 2 usage
+   error from argparse and from nothing else, 3 cannot decide - no network, no credential, an
+   absent object, a page that would not fetch, a fixture that is not there. A script that
+   invents 2 for "could not fetch" collides with the one code every caller already reads as "I
+   invoked this wrong", and a caller that retries on "anything not 0 or 1" breaks the first
+   time a usage error appears. `check_live.py` printed "unverified: ..." and exited 0, which is
+   the same fault in the other direction: a comparison that could not be made read as a
+   comparison that agreed. It exits 3 now, and `check_all` prints a 3 as "undecided" while
+   still failing the gate - so a lagging deploy is visible as a thing to look at, not as a
+   pass and not as a page that is wrong.
+
 ## Run it where it will be read, not where it was written
 
 A check that passed in the session it was written has not been checked. It has to run at the

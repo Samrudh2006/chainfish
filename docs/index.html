@@ -155,6 +155,10 @@ section{padding:32px 0;border-bottom:1px solid var(--rule)}
 table{width:100%;border-collapse:collapse;font-size:var(--t-base)}
 th{font-family:var(--mono);font-size:var(--t-xs);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
  text-align:left;padding:12px 14px;border-bottom:1px solid var(--rule2);background:var(--bg2);white-space:nowrap}
+/* A column header is uppercased and letter-spaced, and nowrap pushed the last one 20px past a
+   320px viewport - measured 2026-01-01, the narrowest phone width, which nothing measured before.
+   Below the width where the stacked table takes over, a header wraps like any other text. */
+@media(max-width:640px){th{white-space:normal}}
 td{padding:13px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
 tr:last-child td{border-bottom:none}
 td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
@@ -369,7 +373,7 @@ h3{font-size:var(--t-lg)}
 .proof,.stage,.wide,.narrow,small{font-size:var(--t-xs)}
 .mech p.big,.mech .big{font-size:var(--t-xl)}
 </style>
-<meta name="build" content="504629dbb">
+<meta name="build" content="bf00a701a">
 </head>
 <body>
 <a class="sys-skip" href="#top">Skip to content</a>

@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "overflow.json")
 SERVED = "https://samrudh2006.github.io/chainfish/"
 PAGES = ("", "facts.html", "console.html", "sample-report.html", "privacy.html", "terms.html", "404.html")
-WIDTHS = (1440, 1100, 390, 360)
+WIDTHS = (1440, 1100, 390, 360, 320)
 
 # A table is data: if its box scrolls horizontally, a column is off-screen and the reader
 # never sees the value. A <pre> is code: a line that does not fit is scrolled on purpose and

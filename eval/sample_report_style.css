@@ -16,7 +16,12 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
 th{background:#f0f3f8;font-weight:600}
 code{background:#f0f3f8;padding:1px 5px;border-radius:4px;font-size:13px}
 .small{color:var(--muted);font-size:13px}
-.kv{display:grid;grid-template-columns:220px 1fr;gap:6px 16px;font-size:14px}.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}
+.kv{display:grid;grid-template-columns:220px 1fr;gap:6px 16px;font-size:14px}
+/* A grid item's min-width is auto, so one unbreakable token - a URL, a digest - widens
+   the column past the page and drags the whole document sideways. Measured 2026-01-01:
+   sample-report.html scrolled 35px sideways in a 320px viewport, at the narrowest phone
+   width, which no measurement had opened. */
+.kv div{min-width:0;overflow-wrap:anywhere}.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}
 .tscroll table{margin:0;min-width:0}
 td{overflow-wrap:anywhere}th{white-space:nowrap}
 /* At phone width the fixed 220px label column plus its value pushed the document 827px past

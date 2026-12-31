@@ -2,7 +2,7 @@
   "artefact_sha256": "5d07d0d93f79c6c304d8331cfe2d5cf6f4fda7f1888de516768465e3b0b660b8",
   "artefacts": [
     {
-      "captured_at": "2026-12-29T20:02:51.664Z",
+      "captured_at": "2026-12-31T20:55:02.625Z",
       "id": "art-001",
       "label": "input document",
       "method": "read from disk",
@@ -10,7 +10,7 @@
       "size": 7783
     }
   ],
-  "case_id": "case-20261229T200251Z",
+  "case_id": "case-20261231T205502Z",
   "findings": [
     {
       "artefact": "art-001",
@@ -48,7 +48,7 @@
       "why": "the page collects a password or a second factor and sends it to https://account-verify.example/ (http-get)"
     }
   ],
-  "generated": "2026-12-29T20:02:51.776Z",
+  "generated": "2026-12-31T20:55:02.666Z",
   "harvest_targets": [
     {
       "action": "https://account-verify.example/",

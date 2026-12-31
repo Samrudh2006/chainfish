@@ -442,6 +442,13 @@
       '<div><span class="lab">score</span><b>' + m[2] + "/100</b></div>" +
       '<div><span class="lab">findings</span><b>' + findings + "</b></div>" +
       '<div><span class="lab">runtime</span><b>' + (timing.textContent || "-") + "</b></div>";
+    // A result that arrives off-screen reads as nothing happening. Measured on the live page at
+    // 1280x800: after "Analyse this page" the verdict sat at y=862 with the page still at scroll
+    // 0, so the click looked like it did nothing. Only when it is actually out of view.
+    var box = verdictEl.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > window.innerHeight) {
+      verdictEl.scrollIntoView({block: "center", behavior: "smooth"});
+    }
   }
   runBtn.addEventListener("click", function () {
     if (!pyodide) { withEngine(function () { runBtn.click(); }); return; }

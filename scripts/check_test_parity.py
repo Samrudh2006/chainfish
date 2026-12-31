@@ -22,13 +22,28 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+# Counted by loading, not by running: pytest answers --collect-only, so the comparison is
+# collection against collection rather than a whole suite against a list. The loader is the
+# one CI uses, and an import error is refused rather than read as a smaller suite.
+LOADER = """
+import sys, unittest
+loader = unittest.TestLoader()
+suite = loader.discover('tests')
+for error in loader.errors:
+    sys.stderr.write(error + chr(10))
+if loader.errors:
+    raise SystemExit(1)
+print(suite.countTestCases())
+"""
+
+
 def unittest_count() -> int:
-    run = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"],
-                         cwd=ROOT, capture_output=True, text=True)
-    found = re.search(r"Ran (\d+) tests?", run.stderr or "") or re.search(r"Ran (\d+) tests?", run.stdout or "")
-    if not found:
-        raise SystemExit("could not read a test count from unittest discover")
-    return int(found.group(1))
+    run = subprocess.run([sys.executable, "-c", LOADER], cwd=ROOT,
+                         capture_output=True, text=True)
+    if run.returncode != 0 or not run.stdout.strip().isdigit():
+        sys.stderr.write((run.stdout or "")[-1500:] + (run.stderr or "")[-1500:])
+        raise SystemExit("could not count what unittest collects")
+    return int(run.stdout.strip())
 
 
 def pytest_count() -> int:

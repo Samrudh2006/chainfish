@@ -123,7 +123,14 @@ This is where each one stands in this repository, so the next person does not ha
 5. **A structure sized for a growing set stops working.** Open, and named: `check_all` runs
    every guard twice, and its runtime grows with the guard count. That cost is deliberate while
    the set is small and will need a different shape - sharding, or a clean pass shared across
-   the run - when a lane starts waiting on it.
+   the run - when a lane starts waiting on it. Measured 2026-12-31, before guessing at the
+   shape: the 46 guards that run without the harness cost 24.7s together, and two of them -
+   `check_test_count` at 6.6s and `check_test_parity` at 7.4s - were 14.0s of it, both because
+   they ran the whole suite to learn how many tests it collects. They collect it now (the
+   loader CI uses, `countTestCases`, no test body run): 0.15s and 0.56s, the same 130, and the
+   whole gate went 37s to 26s on this machine. The doubling itself stays: a guard run clean and
+   then run against its fault is what a proof costs, and the seconds per guard are printed so
+   the next slow one is named rather than guessed at.
 6. **`git status` can lie after a rollback.** Closed: the harness restores by comparing the
    bytes of every file it touched and copies the lane's own edits back from the real tree, after
    watching the copy's status call a modified file clean.

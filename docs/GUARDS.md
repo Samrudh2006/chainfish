@@ -109,6 +109,10 @@ This is where each one stands in this repository, so the next person does not ha
    that is not on origin, which is the one state this repository's rules say must never exist.
    A read is not a proof either: this repository is public, so `git ls-remote` succeeds with no
    credential at all and would pass a broken token.
+   The same family, from the other end: a backtick inside a double-quoted `-m` is command
+   substitution in your own shell, not text. A commit message that quoted a command lost the
+   command and ran it instead - `git clone --depth 1` printed its usage into the commit and left
+   the sentence with a hole in it (92336cf). Write messages with single quotes or a heredoc.
 4. **A mutation must land inside the subject.** Closed: a fault names its file and its exact
    text, refuses a text that occurs more than once, and proves the sha256 changed. Two guards
    read HEAD rather than the worktree, so their faults are commits.

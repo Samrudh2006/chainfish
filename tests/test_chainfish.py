@@ -878,7 +878,12 @@ class EncodingRecordTests(unittest.TestCase):
 
 
 class LivePageTests(unittest.TestCase):
-    """The served page is compared with this checkout, and an unverified fetch passes."""
+    """The served page is compared with this checkout, and an unverified fetch is undecided.
+
+    Exit 3, not 0: a comparison that could not be made is not a comparison that agreed. The
+    difference matters to a caller - a 0 here would let a wrapper that retries on "anything not
+    0 or 1" skip the one state it most needs to look at.
+    """
 
     GUARD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                          "scripts", "check_live.py")
@@ -889,9 +894,9 @@ class LivePageTests(unittest.TestCase):
         return subprocess.run([sys.executable, self.GUARD] + list(args),
                               cwd=self.ROOT, capture_output=True, text=True)
 
-    def test_offline_is_unverified_and_not_a_failure(self):
+    def test_offline_is_unverified_and_undecided_not_a_pass(self):
         result = self._run("--offline")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
         self.assertIn("unverified", result.stdout)
 
     def test_a_served_copy_that_differs_from_the_eval_fails(self):
@@ -913,9 +918,9 @@ class LivePageTests(unittest.TestCase):
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
-    def test_a_deployment_behind_this_checkout_is_unverified_not_red(self):
+    def test_a_deployment_behind_this_checkout_is_undecided_not_red(self):
         result = self._run("--deployed-sha", "0" * 40)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
         self.assertIn("unverified", result.stdout)
 
 

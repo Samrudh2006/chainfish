@@ -1,8 +1,10 @@
 /* system.js - shared motion for the twelve pages. No library.
    The served HTML is the source of truth: every figure is in the DOM at its real
    value, and every section is visible, before this file does anything.
-   Hiding is opt-in: this script arms the page, and a 1.2 s safety timer reveals
-   everything whether or not an observer ever fires. */
+   Hiding is opt-in: this script arms the page, and a safety timer reveals what is on
+   screen whether or not an observer ever fires. Everything below stays with its own
+   observer, so the stagger plays where a reader can see it, and the header states no
+   delay: the timer's one constant is the only place the number appears. */
 (function () {
   document.documentElement.classList.add('js');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,14 +20,30 @@
   var rules = [];        /* rules that draw themselves */
 
   function reveal(el) { if (el) el.classList.add('in'); }
-  function finishAll() {
-    /* once the net fires, nothing below is mid-transition: a capture or a
-       stalled frame shows the finished page, never a half-faded block. */
-    root.classList.add('mo-done');
-    for (var i = 0; i < armed.length; i++) reveal(armed[i]);
-    for (var b = 0; b < bars.length; b++) { bars[b].el.style.transition = 'none'; bars[b].el.style.width = bars[b].width; }
-    for (var t = 0; t < terminals.length; t++) terminals[t].el.textContent = terminals[t].full;
-    for (var g = 0; g < rules.length; g++) rules[g].classList.add('in');
+  /* The net's one number, declared once and used once. */
+  var NET_MS = 1200;
+
+  function onScreen(el) {
+    var box = el.getBoundingClientRect();
+    var vh = window.innerHeight || 0;
+    return box.top < vh && box.bottom > 0;
+  }
+
+  function netReveal() {
+    /* What is on screen when the net fires is finished, so a stalled frame or a capture
+       shows a finished block rather than a half-faded one. What is below the fold is left
+       to its observer: revealing it here would end the stagger before a reader ever
+       scrolled to it, which is a stagger the code claims and no reader sees. */
+    for (var i = 0; i < armed.length; i++) if (onScreen(armed[i])) reveal(armed[i]);
+    for (var b = 0; b < bars.length; b++) {
+      if (!onScreen(bars[b].el)) continue;
+      bars[b].el.style.transition = 'none';
+      bars[b].el.style.width = bars[b].width;
+    }
+    for (var t = 0; t < terminals.length; t++) {
+      if (onScreen(terminals[t].el)) terminals[t].el.textContent = terminals[t].full;
+    }
+    for (var g = 0; g < rules.length; g++) if (onScreen(rules[g])) rules[g].classList.add('in');
   }
   function watch(el, fn) {
     var io = new IntersectionObserver(function (es) {
@@ -209,9 +227,8 @@
   }
 
 
-  /* the safety net: whatever has not been revealed, is */
-  setTimeout(finishAll, 450);
-  window.addEventListener('load', function () { setTimeout(finishAll, 450); });
+  /* the safety net: one schedule, from the constant, on what is on screen */
+  setTimeout(netReveal, NET_MS);
 })();
 
 /* ---------------------------------------------------------------------------

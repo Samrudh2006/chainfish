@@ -1,4 +1,10 @@
 {
- "note": "Every movement of the static test count, from the count at the previous commit to the count at this one, with the reason. scripts/check_test_count_delta.py refuses a movement that is not explained here. Adding cases is an entry; losing them is a red build with a number attached. Entries are read as exact (from, to) pairs, so a stale entry does not cover a different movement.",
- "changes": []
+  "changes": [
+    {
+      "from": 148,
+      "to": 154,
+      "why": "six cases for the motion net's contract: a second schedule, a delay in the header, a net that ignores the screen, a page with its own net, a finishAll schedule, and the copy as it stands"
+    }
+  ],
+  "note": "Every movement of the static test count, from the count at the previous commit to the count at this one, with the reason. scripts/check_test_count_delta.py refuses a movement that is not explained here. Adding cases is an entry; losing them is a red build with a number attached. Entries are read as exact (from, to) pairs, so a stale entry does not cover a different movement."
 }

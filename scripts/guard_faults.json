@@ -204,6 +204,24 @@
       },
       "why": "fetches the live site over the network; check_all.json excludes it from the build for that reason and names its nightly route"
     },
+    "scripts/check_motion_net.py": {
+      "kind": "multi",
+      "steps": [
+        {
+          "file": "docs/system.js",
+          "kind": "edit",
+          "new": "   A 1.2 s safety timer reveals everything. Hiding is opt-in:",
+          "old": "   Hiding is opt-in:"
+        },
+        {
+          "file": "docs/system.js",
+          "kind": "edit",
+          "new": "  setTimeout(netReveal, NET_MS);\n  setTimeout(finishAll, 450);",
+          "old": "  setTimeout(netReveal, NET_MS);"
+        }
+      ],
+      "why": "the two faults the net had before today, together: the header stating a delay the code does not use, and a second timer that finishes the whole page - a stagger the code claims and no reader below the fold ever sees"
+    },
     "scripts/check_overflow.py": {
       "file": "eval/overflow.json",
       "kind": "edit",

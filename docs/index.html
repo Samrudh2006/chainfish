@@ -321,7 +321,6 @@ section.hero:before,section.hero:after{display:none}
 .limits li:before{content:"!";position:absolute;left:0;color:var(--amber);font-weight:700}
 .casefile{font-family:var(--mono);font-size:var(--t-xs);letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
 .casefile b{color:var(--accent);font-weight:500}
-html.mo-done .mo{opacity:1 !important;transform:none !important;transition:none !important}
 /* Motion that never hides content: the charts and figures rise a few pixels as they come
    into view, and nothing starts at opacity 0. Under reduced motion they do not move at all. */
 @media (prefers-reduced-motion: no-preference){
@@ -370,7 +369,7 @@ h3{font-size:var(--t-lg)}
 .proof,.stage,.wide,.narrow,small{font-size:var(--t-xs)}
 .mech p.big,.mech .big{font-size:var(--t-xl)}
 </style>
-<meta name="build" content="c48ad0456">
+<meta name="build" content="9ea8f0256">
 </head>
 <body>
 <a class="sys-skip" href="#top">Skip to content</a>
@@ -622,10 +621,6 @@ make custody     # python3 eval/custody.py -> eval/custody.json</pre>
 </script>
 
 <script src="system.js" defer></script>
-<script>/* The safety net, not the animation: after the longest delay (240ms) plus the
-    transition itself, everything is forced to its final state so no content can stay hidden.
-    At 600ms it cut the tail off the stagger it was meant to protect. */
-setTimeout(function(){document.documentElement.classList.add("mo-done")},1400)</script>
 <script src="mech.js" defer></script>
 <script>
 /* the palette is reachable: a stored choice wins, the system preference is the default,

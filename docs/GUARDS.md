@@ -200,6 +200,22 @@ The same shape covers two more from the fleet: a guard run in `--write` mode say
 its `--check` mode, and a test that compares a recorded value against one computed now agrees
 only before the commit that writes it.
 
+## Measure the smallest phone, and know what you are counting
+
+The overflow measurement ran at 1440, 1100, 390 and 360 - never at 320, the width of the smallest
+phone still in use. At 320 two pages were wrong: the sample report carried 35px of content past the
+viewport because its key/value grid let one unbreakable URL widen the column, and the landing page
+pushed a column header 20px past the edge. Both were fixed, and 320 is now a measured width in the
+record the guard reads.
+
+The same run taught the other half. On the landing page the only remaining "element past the edge"
+was a table's last column header - invisible, because below 640px a stacked table hides its header
+row with clip and a 1px box so a screen reader still reads the column names. That box has a layout
+position, so the probe counted it. It now skips an element that is clipped, hidden or display:none,
+or whose ancestor is, and anything inside a `<pre>` that is counted separately. Correcting a
+measurement and fixing a page are different acts, and a red that names something a reader cannot
+see is the measurement's fault.
+
 ## Contained is not readable
 
 The evidence table has six columns. At 390px they shared the width down to about five characters

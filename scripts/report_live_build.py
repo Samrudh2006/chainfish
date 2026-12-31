@@ -114,9 +114,15 @@ def main() -> int:
     if not matched:
         print("\nserved build: no page matches a commit in the last %d" % args.depth)
         return 1
-    newest = matched[0]
-    print("\nserved page is commit %s (%s, local HEAD %s)" % (newest[1], newest[2], head))
-    print("served sha256 %s" % newest[3])
+    # The summary line is about the front page. It used to be about the first page that
+    # matched, which is 404.html - so "served page is commit X" and "served sha256 Y" were
+    # both about the error page, and the hash stayed the same while index.html changed. Found
+    # when the build stamp published a different hash for the same URL.
+    newest = next((r for r in matched if os.path.basename(r[0]) == "index.html"), matched[0])
+    print("\nserved front page is commit %s (%s, local HEAD %s)"
+          % (newest[1], newest[2], head))
+    print("served sha256 %s (of %s, the page a visitor lands on)"
+          % (newest[3], os.path.basename(newest[0])))
     stale = [r for r in results if not r[1]]
     if stale:
         print("NOT CURRENT: %s" % ", ".join(os.path.basename(r[0]) for r in stale))

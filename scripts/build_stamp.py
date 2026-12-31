@@ -32,6 +32,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from atomic_io import atomic_text  # noqa: E402  (a published page is written atomically or not at all)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "docs", "index.html")
 STAMP = os.path.join(ROOT, "docs", "build.json")
@@ -83,7 +86,7 @@ def stamp() -> dict:
 
 def write() -> int:
     record = stamp()
-    with open(STAMP, "w", encoding="utf-8") as fh:  # write-scope: published - the stamp is the artefact readers check
+    with atomic_text(STAMP) as fh:
         json.dump(record, fh, indent=1, sort_keys=True)
         fh.write("\n")
     with open(PAGE, encoding="utf-8") as fh:
@@ -92,11 +95,11 @@ def write() -> int:
         page = TAG.sub('<meta name="build" content="%s">' % record["short"], page, count=1)
     else:
         page = page.replace("</head>", '<meta name="build" content="%s">\n</head>' % record["short"], 1)
-    with open(PAGE, "w", encoding="utf-8") as fh:  # write-scope: published - the tag is what a reader reads
+    with atomic_text(PAGE) as fh:
         fh.write(page)
     # The tag is inside the page the hash covers, so the hash is taken again after the write.
     record["html_sha256"] = html_sha()
-    with open(STAMP, "w", encoding="utf-8") as fh:  # write-scope: published - the stamp is the artefact readers check
+    with atomic_text(STAMP) as fh:
         json.dump(record, fh, indent=1, sort_keys=True)
         fh.write("\n")
     print("stamped %s, page sha256 %s" % (record["short"], record["html_sha256"][:12]))

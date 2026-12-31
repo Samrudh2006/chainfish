@@ -38,6 +38,13 @@ def main() -> int:
         print("FAIL  the console carries no published-run block", file=sys.stderr)
         return 1
     expected = embed.payload()
+    cases = expected["cases"]
+    if not cases:
+        # Zero is a failure, not a pass: a comparison over nothing prints exactly like a
+        # comparison that agreed, and the difference is the whole value of the check.
+        print("FAIL  eval/demo-run.json carries no cases, so nothing was compared and this is "
+              "not a pass", file=sys.stderr)
+        return 1
     problems = []
     if block.get("cases", {}).keys() != expected["cases"].keys():
         problems.append("the embedded cases are %s and the demo run has %s"
@@ -56,8 +63,8 @@ def main() -> int:
             print("FAIL  %s" % problem, file=sys.stderr)
         print("\nRun scripts/embed_published_run.py after re-running eval/demo_run.py.", file=sys.stderr)
         return 1
-    print("published result: the console's copy matches eval/demo-run.json for %s"
-          % ", ".join(sorted(expected["cases"])))
+    print("published result: %d case(s) compared, the console's copy matches "
+          "eval/demo-run.json for %s" % (len(cases), ", ".join(sorted(cases))))
     return 0
 
 

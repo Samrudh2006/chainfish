@@ -96,17 +96,29 @@ class PageNumberTests(unittest.TestCase):
         self.assert_fails(broken, "no browser analyser")
 
     def test_the_guard_fails_when_the_readme_points_at_a_sample_that_is_not_there(self):
+        # Bytes, not text. This case has to edit the repository's own README because the guard
+        # reads it from there, and on Windows a text-mode write turns every LF into a CRLF: the
+        # tree was left carrying CRLF after the suite ran, the checkout-bytes guard rejected it on
+        # the next run, and check_staged reported a file nobody had changed. newline="" reads and
+        # writes the bytes as they are, so the restore is exact.
         readme = os.path.join(self.root, "README.md")
-        original = open(readme, encoding="utf-8").read()
+        with open(readme, "rb") as fh:
+            before = fh.read()
+        original = before.decode("utf-8")
         try:
-            with open(readme, "w", encoding="utf-8") as fh:
+            with open(readme, "w", encoding="utf-8", newline="") as fh:
                 fh.write(original.replace("samples/office365-demo.html", "samples/office365-kit.html", 1))
             result = self.guard()
         finally:
-            with open(readme, "w", encoding="utf-8") as fh:
+            with open(readme, "w", encoding="utf-8", newline="") as fh:
                 fh.write(original)
         self.assertNotEqual(result.returncode, 0, "a README pointing at a missing file passed")
         self.assertIn("the repo does not carry", result.stdout + result.stderr)
+        # The restore is byte-exact, so the case cannot leave the tree different from the commit
+        # it started on - which is what it did on Windows, in text mode, until the checkout-bytes
+        # guard found the CRLF it had written.
+        with open(readme, "rb") as fh:
+            self.assertEqual(before, fh.read(), "the case changed the README it was meant to restore")
 
 
     # -- the facts page -------------------------------------------------------

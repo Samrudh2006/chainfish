@@ -82,11 +82,13 @@ def main() -> int:
         # Zero examined is a failure, not a pass: it reads exactly like a clean sweep.
         print("FAIL  no text file was examined at all, so this is not a pass", file=sys.stderr)
         return 1
-    for path in crlf[:20]:
-        print("FAIL  %s carries a CRLF, and `* -text` means it should carry the bytes it was "
-              "committed with" % path, file=sys.stderr)
     if crlf:
+        # The count first and the names last, because a harness or a reader that keeps only the
+        # last line should get the file to open rather than the size of the problem.
         print("FAIL  %d of %d text file(s) carry a CRLF" % (len(crlf), examined), file=sys.stderr)
+        for path in crlf[:20]:
+            print("FAIL  %s carries a CRLF, and `* -text` means it should carry the bytes it was "
+                  "committed with" % path, file=sys.stderr)
         return 1
     print("checkout bytes: %d text file(s) examined, none carries a CRLF, and .gitattributes "
           "pins `* -text`" % examined)

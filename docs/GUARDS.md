@@ -200,6 +200,22 @@ The same shape covers two more from the fleet: a guard run in `--write` mode say
 its `--check` mode, and a test that compares a recorded value against one computed now agrees
 only before the commit that writes it.
 
+## Contained is not readable
+
+The evidence table has six columns. At 390px they shared the width down to about five characters
+each: "requests/re sponse record for https://exa mple.co m". Nothing overflowed, so every rule this
+repository had was satisfied, and the cell was still unreadable. The findings table had already
+answered that shape below 720px - each finding becomes a block with its fields labelled - and the
+evidence table, the credential table and the sender hops table had not.
+
+All three now carry `class="evidence"` and a `data-l` label on every cell, and the same block
+layout applies to them at that width: one artefact per block, "SHA-256: ...", "Bytes: ...", "Where
+from: ...". `scripts/check_report_dom.py` refuses a table that has a header row and a cell without a
+`data-l` label, because that cell would stack as an unlabelled value; its self-test includes that
+break. Named by the user reading a phone render on 2026-12-31, which is the check no guard could
+have made: the measurement said the page did not overflow, and the page was right and the reading
+was wrong.
+
 ## Absence is not a value
 
 A finding can carry no evidence: a page that asks for nothing has no harvesting context to point

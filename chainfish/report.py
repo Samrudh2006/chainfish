@@ -216,6 +216,14 @@ ul{margin:8px 0 8px 18px;padding:0}
   table.findings td{display:block;border:0;padding:2px 0}
   table.findings td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-size:12px}
   table.findings td[data-l="#"],table.findings td[data-l="Sev"]{display:inline-block;margin-right:12px}
+  /* The evidence table has six columns. Sharing 390px between six leaves about five characters
+     a line - contained, and unreadable. Below this width one artefact is one block with its
+     fields labelled, which is the shape the findings table already takes. */
+  table.evidence{min-width:0}
+  table.evidence thead,table.evidence tr:first-child{display:none}
+  table.evidence tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}
+  table.evidence td{display:block;border:0;padding:2px 0}
+  table.evidence td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-size:12px}
 }
 </style></head><body><div class="wrap">
 """
@@ -269,10 +277,13 @@ def write_html(root: str, payload: Dict[str, object]) -> str:
     out.append("</div>")
 
     if res["harvest_targets"]:
-        out.append('<h2>Where the credentials go</h2><div class="card"><table>')
-        out.append("<tr><th>Form</th><th>Method</th><th>Fields</th><th>Endpoint</th><th>Cross-domain</th><th>Transport</th></tr>")
+        out.append('<h2>Where the credentials go</h2><div class="card"><table class="evidence">')
+        out.append('<tr><th>Form</th><th>Method</th><th>Fields</th><th>Endpoint</th>'
+                   '<th>Cross-domain</th><th>Transport</th></tr>')
         for t in res["harvest_targets"]:
-            out.append("<tr><td>%d</td><td>%s</td><td>%s</td><td class=\"mono small\">%s</td><td>%s</td><td>%s</td></tr>" % (
+            out.append('<tr><td data-l="Form">%d</td><td data-l="Method">%s</td>'
+                       '<td data-l="Fields">%s</td><td data-l="Endpoint" class="mono small">%s</td>'
+                       '<td data-l="Cross-domain">%s</td><td data-l="Transport">%s</td></tr>' % (
                 t["form_index"], e(t["method"]), e(", ".join(t["fields"]) or "(none)"),
                 e(t["action_resolved"] or "(same page)"),
                 "yes" if t["cross_origin"] else ("unknown" if t.get("origin_unknown") else "no"),
@@ -294,10 +305,12 @@ def write_html(root: str, payload: Dict[str, object]) -> str:
         if s.get("authentication_results"):
             out.append('<p class="small mono">%s</p>' % e(str(s["authentication_results"])))
         if s.get("hops"):
-            out.append("<table><tr><th>Hop</th><th>From</th><th>By</th><th>IPs</th></tr>")
+            out.append('<table class="evidence"><tr><th>Hop</th><th>From</th><th>By</th><th>IPs</th></tr>')
             for i, hop in enumerate(s["hops"], 1):
-                out.append("<tr><td>%d</td><td>%s</td><td>%s</td><td class=\"mono\">%s</td></tr>" % (
-                    i, e(str(hop.get("from", ""))), e(str(hop.get("by", ""))), e(", ".join(hop.get("ips", [])))))
+                out.append('<tr><td data-l="Hop">%d</td><td data-l="From">%s</td>'
+                           '<td data-l="By">%s</td><td data-l="IPs" class="mono">%s</td></tr>' % (
+                               i, e(str(hop.get("from", ""))), e(str(hop.get("by", ""))),
+                               e(", ".join(hop.get("ips", [])))))
             out.append("</table>")
         out.append("</div>")
 
@@ -313,11 +326,19 @@ def write_html(root: str, payload: Dict[str, object]) -> str:
     out.append('<h2>Evidence and custody</h2><div class="card">')
     out.append('<p class="small">Each artefact is stored byte for byte under <code>objects/&lt;sha256&gt;</code>. '
                'The ledger is an append-only hash chain and the manifest was sealed into it when the case closed.</p>')
-    out.append("<table><tr><th>Artefact</th><th>SHA-256</th><th>Bytes</th><th>What</th><th>Where from</th><th>Captured (UTC)</th></tr>")
+    # Every cell carries its column name. Six columns sharing a 390px phone leave about five
+    # characters a line, which is contained but unreadable; below 720px the table stops being a
+    # table and each artefact becomes a block with its fields labelled, the way the findings
+    # table already behaves. The label lives in the markup so the stacking can use it.
+    out.append('<table class="evidence"><tr><th>Artefact</th><th>SHA-256</th><th>Bytes</th>'
+               '<th>What</th><th>Where from</th><th>Captured (UTC)</th></tr>')
     for art in payload["artefacts"]:  # type: ignore[index]
-        out.append("<tr><td>%s</td><td class=\"mono small\">%s</td><td>%d</td><td>%s</td><td class=\"mono small\">%s</td><td class=\"small\">%s</td></tr>" % (
-            e(art["id"]), e(art["sha256"]), art["size"], e(art["label"]),
-            e(os.path.basename(str(art["source"]))), e(art["captured_at"])))
+        out.append('<tr><td data-l="Artefact">%s</td><td data-l="SHA-256" class="mono small">%s</td>'
+                   '<td data-l="Bytes">%d</td><td data-l="What">%s</td>'
+                   '<td data-l="Where from" class="mono small">%s</td>'
+                   '<td data-l="Captured (UTC)" class="small">%s</td></tr>' % (
+                       e(art["id"]), e(art["sha256"]), art["size"], e(art["label"]),
+                       e(os.path.basename(str(art["source"]))), e(art["captured_at"])))
     out.append("</table>")
     # The pack travels: it is downloaded from the console, mailed on, opened on another
     # machine. An absolute path in it names a directory that exists on the machine that

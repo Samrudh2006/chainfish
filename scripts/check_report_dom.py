@@ -108,6 +108,26 @@ def text_problems(document: str, need_empty_case: bool) -> list:
     return out
 
 
+def table_problems(document: str) -> list:
+    """Every cell in a table with a header row must carry the column name it belongs to.
+
+    Below 720px a table of more than two columns stops being a table: each row becomes a block
+    and every value is labelled with its column. The label comes from data-l in the markup, so a
+    table written without it stacks into unlabelled values - which is how the evidence table read
+    before 2026-12-31, five characters a column and no way to tell the digest from the byte count.
+    """
+    out = []
+    for table in re.findall(r"(?is)<table\b.*?</table>", document):
+        if "<th" not in table:
+            continue  # no header row, so there are no column names to carry
+        cells = re.findall(r"(?is)<td\b([^>]*)>", table)
+        missing = [cell for cell in cells if "data-l" not in cell]
+        if missing:
+            out.append("%d cell(s) in a table with a header row carry no data-l label, so at a "
+                       "phone width they stack as unlabelled values" % len(missing))
+    return out
+
+
 def build(outdir: str, sample: str = SAMPLE) -> str:
     """Render a real case pack and return its report.html."""
     proc = subprocess.run([sys.executable, "-m", "chainfish", "analyze", sample, "--out", outdir],
@@ -131,7 +151,7 @@ def main(argv=None) -> int:
         empty_case = build(os.path.join(tmp, "no-evidence"), LEGIT)
 
     if args.self_test:
-        found = problems(document) + text_problems(document, False)
+        found = problems(document) + text_problems(document, False) + table_problems(document)
         if found:
             for problem in found:
                 print("FAIL  the report this guard builds is already broken: %s" % problem,
@@ -148,6 +168,8 @@ def main(argv=None) -> int:
             "an evidence pointer printing None as data":
                 empty_case.replace("no evidence recorded for this finding",
                                    "None · None… · None offset None"),
+            "a table cell with no column label":
+                document.replace('data-l="Bytes"', "", 1),
         }
         rejected = 0
         for why, broken in cases.items():
@@ -155,7 +177,7 @@ def main(argv=None) -> int:
                 print("FAIL  the self-test could not break the report with %s" % why,
                       file=sys.stderr)
                 continue
-            if problems(broken) or text_problems(broken, False):
+            if problems(broken) or text_problems(broken, False) or table_problems(broken):
                 rejected += 1
             else:
                 print("FAIL  the guard accepted a report with %s" % why, file=sys.stderr)
@@ -164,8 +186,8 @@ def main(argv=None) -> int:
         print("ok   %d of %d broken reports rejected" % (rejected, len(cases)))
         return 0
 
-    found = problems(document) + text_problems(document, False)
-    found += problems(empty_case) + text_problems(empty_case, True)
+    found = problems(document) + text_problems(document, False) + table_problems(document)
+    found += problems(empty_case) + text_problems(empty_case, True) + table_problems(empty_case)
     for problem in found:
         print("FAIL  %s" % problem, file=sys.stderr)
     if found:

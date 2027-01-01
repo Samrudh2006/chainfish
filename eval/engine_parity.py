@@ -27,6 +27,24 @@ import run as harness  # noqa: E402
 from kits_remeasure import restore  # noqa: E402
 
 OUT = os.path.join(HERE, "engine-parity.json")
+
+
+def engine_fingerprint() -> str:
+    """One hash over the engine the page actually loads: docs/engine/chainfish/*.py, by name."""
+    import hashlib
+    folder = os.path.join(ROOT, "docs", "engine", "chainfish")
+    digest = hashlib.sha256()
+    for name in sorted(os.listdir(folder)):
+        if not name.endswith(".py"):
+            continue
+        digest.update(name.encode("utf-8"))
+        digest.update(open(os.path.join(folder, name), "rb").read())
+    return digest.hexdigest()
+
+
+def console_fingerprint() -> str:
+    import hashlib
+    return hashlib.sha256(open(os.path.join(ROOT, "docs", "console.html"), "rb").read()).hexdigest()
 CONSOLE = "https://samrudh2006.github.io/chainfish/console.html"
 
 
@@ -74,6 +92,11 @@ def main(argv=None):
         shutil.rmtree(work, ignore_errors=True)
     summary = {
         "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        # Keyed to the engine and the page it measured. Without this the record is a claim about
+        # whatever engine existed when it was written: this file was five days old and the engine
+        # had changed many times since, and nothing could tell.
+        "engine_sha256": engine_fingerprint(),
+        "console_sha256": console_fingerprint(),
         "url": args.url,
         "method": ("eval/run.py's run_chainfish against the console's own path: paste the source, click "
                    "Analyse this page, read the verdict line out of the rendered report"),

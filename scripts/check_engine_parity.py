@@ -23,6 +23,24 @@ RECORD = os.path.join(ROOT, "eval", "engine-parity.json")
 CONSOLE = os.path.join(ROOT, "docs", "console.html")
 
 
+def engine_fingerprint() -> str:
+    """The engine the page loads, hashed the way eval/engine_parity.py hashes it."""
+    import hashlib
+    folder = os.path.join(ROOT, "docs", "engine", "chainfish")
+    digest = hashlib.sha256()
+    for name in sorted(os.listdir(folder)):
+        if not name.endswith(".py"):
+            continue
+        digest.update(name.encode("utf-8"))
+        digest.update(open(os.path.join(folder, name), "rb").read())
+    return digest.hexdigest()
+
+
+def console_fingerprint() -> str:
+    import hashlib
+    return hashlib.sha256(open(CONSOLE, "rb").read()).hexdigest()
+
+
 def problems(path: str) -> list:
     try:
         data = json.load(open(path, encoding="utf-8"))
@@ -30,6 +48,26 @@ def problems(path: str) -> list:
         return ["eval/engine-parity.json is missing or unreadable: %s" % exc]
     rows = data.get("rows") or []
     out = []
+    # A record is a claim about the engine that was measured. This one was five days old while
+    # the engine and the page changed many times underneath it, and nothing could tell: the rows
+    # still said 5 of 5 and the numbers were from a different tool. The record now carries the
+    # fingerprint of what it measured, and a record that no longer matches is refused rather
+    # than believed.
+    recorded = data.get("engine_sha256")
+    if not recorded:
+        out.append("eval/engine-parity.json carries no engine fingerprint, so it cannot say which "
+                   "engine it measured: re-run eval/engine_parity.py")
+    elif recorded != engine_fingerprint():
+        out.append("eval/engine-parity.json measured engine %s and this checkout's engine is %s: "
+                   "the record describes a different tool, so re-run eval/engine_parity.py"
+                   % (recorded[:12], engine_fingerprint()[:12]))
+    recorded_page = data.get("console_sha256")
+    if not recorded_page:
+        out.append("eval/engine-parity.json carries no console fingerprint, so it cannot say which "
+                   "page it measured")
+    elif recorded_page != console_fingerprint():
+        out.append("eval/engine-parity.json measured console %s and this checkout's console is %s: "
+                   "re-run eval/engine_parity.py" % (recorded_page[:12], console_fingerprint()[:12]))
     if not rows:
         return ["eval/engine-parity.json records no pages, so it proves nothing"]
     for row in rows:

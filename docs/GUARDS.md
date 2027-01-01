@@ -200,6 +200,20 @@ The same shape covers two more from the fleet: a guard run in `--write` mode say
 its `--check` mode, and a test that compares a recorded value against one computed now agrees
 only before the commit that writes it.
 
+## A record has to say what it measured
+
+eval/engine-parity.json is the evidence behind the console's claim that its verdict is one this
+repository measured. Its rows said 5 of 5 and nothing else: no engine, no page, no date that
+anything compared. It was five days old, the engine had changed many times underneath it, and the
+guard could not tell - so the page was quoting a measurement of a tool that no longer existed.
+
+The record now carries a fingerprint of the engine the page loads (docs/engine/chainfish/*.py, by
+name) and of docs/console.html, and the guard refuses a record whose fingerprint is not the current
+one, naming both. The planted fault edits one byte of the engine copy, which is exactly what
+happens every time the package is synced. The same shape as the build stamp: a record is a claim
+about a specific artefact, and an artefact that changes invalidates the claim rather than
+inheriting it.
+
 ## A page that reads the tool's text is coupled to it
 
 The console promotes a visitor's own verdict by matching the tool's printed summary with a

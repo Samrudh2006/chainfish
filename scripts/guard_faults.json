@@ -154,11 +154,11 @@
       "why": "a committed demo run whose verdict the current engine does not produce"
     },
     "scripts/check_engine_parity.py": {
-      "file": "eval/engine-parity.json",
+      "file": "docs/engine/chainfish/cli.py",
       "kind": "edit",
-      "new": "\"agree\": 4",
-      "old": "\"agree\": 5",
-      "why": "a parity record whose summary disagrees with its own rows"
+      "new": "BANNER = \"chainfish %s  -  phishing kit analysis with chain of custody\" % __version__",
+      "old": "BANNER = \"chainfish %s  ·  phishing kit analysis with chain of custody\" % __version__",
+      "why": "the engine the page loads changed by a byte while the parity record still names the engine it measured five days ago - the fault that made the record a claim about a tool that no longer exists"
     },
     "scripts/check_engine_sync.py": {
       "file": "docs/engine/chainfish/_planted.py",

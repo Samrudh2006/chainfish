@@ -1,5 +1,7 @@
 {
-  "generated": "2026-12-29T18:56:30Z",
+  "generated": "2027-01-01T02:55:32Z",
+  "engine_sha256": "a17123d7331e606d7e31730dd804e6db77ec9f56c0ca5c61f7bfe96fd1328258",
+  "console_sha256": "4200a3fdc90fc94b6f7d4238da8e70789b1d747a317354c385424644167151a7",
   "url": "https://samrudh2006.github.io/chainfish/console.html",
   "method": "eval/run.py's run_chainfish against the console's own path: paste the source, click Analyse this page, read the verdict line out of the rendered report",
   "pages": 5,

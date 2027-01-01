@@ -91,10 +91,8 @@ def tamper_tests(root):
     return caught
 
 
-def main():
-    kits = sorted(glob.glob("/workspace/corpus/kitx/*/**/*.html", recursive=True))[:10]
-    legit = sorted(glob.glob("/workspace/corpus/legit/*.html"))[:10]
-    samples = kits + legit
+def measure(samples):
+    """One pass over the sample set: build, verify, re-derive, tamper."""
     rows = []
     for path in samples:
         root, res, case = build_case(path)
@@ -110,8 +108,35 @@ def main():
             "tamper": tamper,
         })
         shutil.rmtree(root, ignore_errors=True)
+    return rows
+
+
+def main():
+    kits = sorted(glob.glob("/workspace/corpus/kitx/*/**/*.html", recursive=True))[:10]
+    legit = sorted(glob.glob("/workspace/corpus/legit/*.html"))[:10]
+    samples = kits + legit
+    # Twice, because a number that moved once has to be shown to have stopped moving. These
+    # totals were 87 excerpts on the drifting corpus and 93 on the pinned one, and a single
+    # figure cannot say which of those a reader is looking at. The record carries the spread,
+    # so a run-to-run difference is a fact in the record rather than something to assume away.
+    passes = [measure(samples), measure(samples)]
+    rows = passes[0]
     n = len(rows)
+
+    def totals(r):
+        return {"findings": sum(x["findings"] for x in r),
+                "evidence_items": sum(x["evidence_items"] for x in r),
+                "artefacts": sum(x["artefacts"] for x in r)}
+
+    spread = [totals(r) for r in passes]
     summary = {
+        "stability": {
+            "runs": len(passes),
+            "identical": spread[0] == spread[1],
+            "totals": spread,
+            "note": ("the same command twice over the pinned snapshot; identical means the totals "
+                     "below are a measurement and not a sample of one run"),
+        },
         "samples": n,
         "artefacts_total": sum(r["artefacts"] for r in rows),
         "artefacts_per_case_mean": round(sum(r["artefacts"] for r in rows) / n, 2),
@@ -130,6 +155,10 @@ def main():
         },
         "rows": rows,
     }
+    if not summary["stability"]["identical"]:
+        summary["stability"]["warning"] = (
+            "the two passes disagree, so these totals are not stable run to run: the rows below "
+            "are the first pass, and the difference is a finding, not noise to be averaged")
     json.dump(fingerprint.stamp(summary, "eval/custody.py"),
               open(os.path.join(OUT, "custody.json"), "w", encoding="utf-8"), indent=2)
     print(json.dumps({k: v for k, v in summary.items() if k != "rows"}, indent=2))

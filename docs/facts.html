@@ -45,6 +45,7 @@ code{background:#ececea;padding:1px 5px;border-radius:4px;font-size:13px;overflo
   alt="Bar chart of artefacts kept per case after the verdict: chainfish 1.0 per case, and phishkit-analyzer, password-grep, the IOK ruleset and urlscan workflows 0, from eval/custody.json.">
   <figcaption>What each tool keeps of the page it judged, from <code>eval/custody.json</code>. The comparison with the
     baselines is about evidence handling, not detection quality.</figcaption></figure>
+<p class="small">The sample is the first ten kit pages and the first ten login pages by name from the pinned snapshot, not whatever the corpus happened to sort first. That distinction is a bug this table carried: while the login half was drifting, a different ten were picked between runs and the excerpt total moved from 87 to 93 with the tool unchanged. The corpus is pinned now, and <code>eval/custody.py</code> measures the same set twice and records both passes in <code>eval/custody.json</code> under <code>stability</code> - identical totals, so the figures here are a measurement rather than a sample of one run.</p>
 <p class="small">The anchor is written at capture to a file outside the pack, one line per case, and that file is itself a hash chain. Method: <code>eval/anchor.py</code>, over the pages committed in <code>samples/</code>. What it cannot do: an attacker who controls the anchor file too is out of scope, and the README says so.</p>
 
 <h2>4. Detection numbers</h2>

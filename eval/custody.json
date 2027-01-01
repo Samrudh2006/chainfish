@@ -1,4 +1,21 @@
 {
+  "stability": {
+    "runs": 2,
+    "identical": true,
+    "totals": [
+      {
+        "findings": 104,
+        "evidence_items": 93,
+        "artefacts": 20
+      },
+      {
+        "findings": 104,
+        "evidence_items": 93,
+        "artefacts": 20
+      }
+    ],
+    "note": "the same command twice over the pinned snapshot; identical means the totals below are a measurement and not a sample of one run"
+  },
   "samples": 20,
   "artefacts_total": 20,
   "artefacts_per_case_mean": 1.0,

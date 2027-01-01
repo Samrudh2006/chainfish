@@ -111,6 +111,7 @@ ALLOWED_FACTS = {
     "5": "section heading",
     "6": "section heading",
     "2026": "the year in the capture dates",
+    "87": "the excerpt total this table carried before the corpus was pinned, named as history in the sample note beside it",
     "256": "SHA-256, the algorithm named in prose",
     "2022": "the APWG eCrime 2022 release the kit corpus comes from",
     "800": "the Tranco top 800 the login pages were fetched from",

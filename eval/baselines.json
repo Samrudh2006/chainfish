@@ -1,19 +1,758 @@
 {
-  "note": "The two baselines the detection table compares against, kept as their own record because the current eval/results.json cannot carry them: in that run phishkit-analyzer was not installed (phishkit_errors 29 and 41), so it recorded 0 flagged rather than a number. The figures below are the ones the first full run produced, at commit 65f969a, generated 2026-12-24T07:27:28Z.",
+  "note": "Both baselines the detection table compares against, measured on the pinned snapshot: every page named and hashed in eval/corpus-manifest.json, both halves. This record replaces the 2026-12-24 figures, which described a corpus that is no longer reachable - its login half was fetched once and had drifted, and its kit half was the upstream release before it was pinned. The decay is the finding: on the 41 login pages of the old fetch, phishkit-analyzer flagged 9; on the 36 that could be restored and pinned it flags 13, and password-grep flags all 36 either way.",
+  "generated": "2027-01-01T19:28:58Z",
+  "source": "the pinned snapshot corpus-2027-01-01, pages named and hashed in eval/corpus-manifest.json",
+  "method": "eval/run.py's run_password_grep and run_phishkit on every page of both halves; password-grep flags on the PASSWORD regex, phishkit-analyzer on score >= 30, installed from github.com/B0bTheSkull/phishkit-analyzer at 0.1.0",
   "password_grep": {
     "kits_flagged": 29,
     "kits_n": 29,
-    "legit_flagged": 41,
-    "legit_n": 41,
+    "legit_flagged": 36,
+    "legit_n": 36,
     "method": "grep for a password input over the same bytes; a detector with no information in it",
-    "source": "eval/results.json password_grep, current run"
+    "source": "this run, both halves of the pinned snapshot"
   },
   "phishkit_analyzer": {
     "kits_flagged": 12,
     "kits_n": 29,
-    "legit_flagged": 9,
-    "legit_n": 41,
+    "legit_flagged": 13,
+    "legit_n": 36,
     "method": "phishkit-analyzer run over the same files in the same process",
-    "source": "eval/results.json as generated 2026-12-24T07:27:28Z (commit 65f969a)"
+    "source": "this run, both halves of the pinned snapshot"
+  },
+  "kits": {
+    "n": 29,
+    "password_grep_flagged": 29,
+    "phishkit_flagged": 12,
+    "phishkit_errors": 0
+  },
+  "legit": {
+    "n": 36,
+    "password_grep_flagged": 36,
+    "phishkit_flagged": 13,
+    "phishkit_errors": 0
+  },
+  "rows": [
+    {
+      "path": "kitx/01022022164009-TOOFINE/1/2.php",
+      "sha256": "749ba2c7c8197d1ff7fe9ec17169c0dd608911d382a5f5da8abd23fbed6f6fad",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    },
+    {
+      "path": "kitx/01182022234529-CN4E/CN4E/cn4/index.html",
+      "sha256": "5d07d0d93f79c6c304d8331cfe2d5cf6f4fda7f1888de516768465e3b0b660b8",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "kitx/01252022233244-Office365/Office365/Office365/index.html",
+      "sha256": "0b7f63a41c461b413021f3a3d6513ccd99820db708f1cc22259875ad585dd445",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 0
+      }
+    },
+    {
+      "path": "kitx/01312022212301-Linkedin/New folder/Linkedin1/index.html",
+      "sha256": "9c33c13b735ca5d8435e826c5b3b5cc3cb8a656917e494e32a92524b74e8d4fc",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "path": "kitx/02012022175019-OneDrive-SharePoint-Diff/on/error.php",
+      "sha256": "dc072a285e6515b746b9172cc649c1d806ac5bb62fc0c879f17b265adced2ca9",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 55
+      }
+    },
+    {
+      "path": "kitx/02032022200234-Owa/Owa/index.php",
+      "sha256": "7a352c0d2c41a4b5746873800e2a981e01ad8ae09d9230ece7b6ad133372ff1a",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "path": "kitx/02052022091857-onedrive/onedrive/index2.php",
+      "sha256": "ab8a09fa191dae8597518bbdc630a759e74b0cdd4f9dc1f3edcaa1878cd79a53",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 55
+      }
+    },
+    {
+      "path": "kitx/02092022214456-officecom/officecom/pass.php",
+      "sha256": "b213d309b027abe9cbb2c9fd9ef5007112076431836a22412332ed1d05fba746",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "path": "kitx/02172022091958-https/https/1/http.tuya.com.co/Login.html",
+      "sha256": "2a687598ee735df432c1cc93c50a49ca89099d7a511150e02b4f726ea26a407b",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "path": "kitx/03042022090240-allDomainEnglish/english/index.php",
+      "sha256": "a2318eeb5839c51651090c1d2215e4beb9165043bb2bda60ddf6c096550a1b3a",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 0
+      }
+    },
+    {
+      "path": "kitx/03182022091237-78569/78569/index.php",
+      "sha256": "f47925f31ee0c663307ac707831e16faafd33db99c377d8141720840af08b5e9",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    },
+    {
+      "path": "kitx/03242022090859-auth.sso.biglobe.ne.jp3/auth.sso.biglobe.ne.jp3/W/index.php",
+      "sha256": "18e3196a32bf0581d516be76c8e3d8218e1212efa810a78ac09be21df1a8008c",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 50
+      }
+    },
+    {
+      "path": "kitx/03312022091020-OneDrivePage/OneDrivePage/index.php",
+      "sha256": "4bb158f1971f05a1036056c4c196a1a42cb3aa6d016b2f991d940ec59444f53d",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 0
+      }
+    },
+    {
+      "path": "kitx/04022022091935-square-working/lojhjfhg587g85g7hfghifg58g7h5h58g.php",
+      "sha256": "ffd6beeeab3315039b8df64a5f445ebfa500c2f599ab5c8df8297e021840a180",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    },
+    {
+      "path": "kitx/04052022091648-zk.t/zk.t/app/index.php",
+      "sha256": "13f793051ac3fba5ac021989de15784b7341a3b7150bdbc3b1b5199861fbfcfb",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "kitx/04072022091423-Einlog/Einlog/Gennog/Verwalt/Ywxvb/Freuen/EgEPfl/confir.php",
+      "sha256": "96abaa7ddbb39558dc8721b973ce00561c2d8a5f68620e5bba11da38b51a94c0",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "kitx/04092021141358-btele/btele/index.php",
+      "sha256": "c335d680fbb896b66c6c71d30253638b04abdd6175fae31402a6123432151a8a",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "kitx/04102022090408-mtbnemail/mtbnemail/email.htm",
+      "sha256": "1f455a5b80d8b4e559a97e843b5ec3c40261c72a1957cd8b2d8684412e23cb46",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    },
+    {
+      "path": "kitx/04152022175242-IsraelPost/IsraelPost/wp-login.php",
+      "sha256": "c41434e494fa153292af582db86d7fd177070116e020ef1356ebcf4ae8c72ad0",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 20
+      }
+    },
+    {
+      "path": "kitx/04232022144659-MSthOffice/office/pass.php",
+      "sha256": "981b6ef9809538f31895fb3fa64fd1f10c4f82cd0d5e19d6000d29f4e89e36d1",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "path": "kitx/04242022101657-fleek/prowns/pinto/index.html",
+      "sha256": "95b604ecb2b96951ec97223a69fefabc2b7ee5b8a10addcde4a85db51f3e5f1e",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "kitx/04302022090236-PP-EN/PP-EN/login.php",
+      "sha256": "b38a540406d339882a12d2d5294db74ff3c9a64972a6e205527ed0fb8f426fee",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 55
+      }
+    },
+    {
+      "path": "kitx/05122022133435-DHL33/DHL33/DHL33/D2017HL/index2/c5gjogll0idrwpodqjbbfzj3.php",
+      "sha256": "cbd9f7f4559b78b6d0e76135f1eb7efcd9f26b93f96586430e123112bedbec40",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 55
+      }
+    },
+    {
+      "path": "kitx/05172022090102-form-request/form-request/banane.php",
+      "sha256": "6decb6124215d227e79e6f2ae9c1b2d1ed2900cc4e198f36e3f72f75d570003b",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "path": "kitx/05192022140221-53rdbank/53rdbank/login/index.php",
+      "sha256": "7910a81f082a6310762b64ff4701a03098f832c9f2f389cf63e2ba59f25fa28f",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    },
+    {
+      "path": "kitx/05242022090442-absa2022/absa2022/betv/cam.php",
+      "sha256": "31b29ab7247851ca99a68e502411c825c03b04bbdfc03036c74b8603e30225df",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "kitx/06012022115727-OneDrive/newyear/xb/AA1.htm",
+      "sha256": "1df2f6846245cd9b074df46b4f4c17d484e6751b53a9a8c615815a06ed76c42f",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "kitx/06062022094353-0002983310/0002983310/index.php",
+      "sha256": "19c55e9917233e61e75e92ad5739c188f8fb6718d2cd42459791463632686360",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "path": "kitx/06082022092557-11126897531859220.php/11126897531859220.php",
+      "sha256": "c6ac4308e6b02c9431c6de8fe6703aed7a1158939be817a657d9a32001b7c1d6",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    }
+  ],
+  "legit_rows": [
+    {
+      "path": "legit/amazon.co.jp__login.html",
+      "sha256": "ec25c053a7bb706d5a3f067847ab192da708290d552d7c108182bd91725de184",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "legit/amazon.fr__login.html",
+      "sha256": "697256f371ab63d7c4601a6c65045c84ee8f60f42e0ccda36c4384b337cb43c8",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    },
+    {
+      "path": "legit/applovin.com__login.html",
+      "sha256": "19e5e80ed2b5d54bd85cb26f6cb8dabb93e98ecbbe601bd21ae1d193caa6091d",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "legit/arxiv.org__login.html",
+      "sha256": "eb251eb390d48dfd235c43e980112bcbbdc476cc7c42a0cf345b31e46e9a0994",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "legit/branch.io__login.html",
+      "sha256": "19ff91eec277e8ca5d14a2337febe872522b847db60db47187a9af417c85e87e",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "legit/cbsnews.com__login.html",
+      "sha256": "a98f3ca2063939d7a0b07419b2e68e2691daec817fdc525b280a60ee321b6676",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "legit/chess.com__login.html",
+      "sha256": "b65ffc00b1abe978dd500576fac0fa7f8c9d0c655469bd237ac0ea9ad946bab9",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    },
+    {
+      "path": "legit/cnn.com__login.html",
+      "sha256": "948c1379d3a445ccd6ed1f42584cc4cea71f5542cbfe7d788871a6703da578c3",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 55
+      }
+    },
+    {
+      "path": "legit/creativecommons.org__login.html",
+      "sha256": "cc22801fb07debb1256da23c2ed4cb741974c4ee35f227d873f0feae13cc1dd0",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    },
+    {
+      "path": "legit/ddnss.de__login.html",
+      "sha256": "66b2bae3849c9d47a9302d0f0232f64808826d24b62ecf1dd40e776ce5a1499a",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "legit/dyndns.org__login.html",
+      "sha256": "eb78895d30d61de52ac57b9db9189da5a8b4bab568388d5efcc5478d118b16fe",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "legit/facebook.com__login.html",
+      "sha256": "b84ab87db0ee65e20d4bca42c8b74e2bcf134539097056e3aed61c5f3e33c04a",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "path": "legit/fb.com__login.html",
+      "sha256": "9774679b982f9879829259698af4ffec09fe150a5b45a3adef7e3e2dbb205e5d",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "path": "legit/fbcdn.net__login.html",
+      "sha256": "dc46f5f310d9b8f7f62bee43f22853f129cfad07af7d48ea1c44892da787ca61",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "path": "legit/github.com__login.html",
+      "sha256": "bddc7098a36fbd3d4c578183f54a6c7b7a0cebaa4daefc5cab578a6ff412d377",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "path": "legit/grammarly.com__login.html",
+      "sha256": "67e960eb0ce556ab7ed2e44d6b626d179b9b8b59541efb51f0cb75ca817740ab",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 100
+      }
+    },
+    {
+      "path": "legit/harvard.edu__login.html",
+      "sha256": "6e31f7d35335afea66772509329cde3fda22e97c50a6e81bca5db1b2aef94aa6",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    },
+    {
+      "path": "legit/independent.co.uk__login.html",
+      "sha256": "8b3635883b0a621f4a4f689b60282d5f94abb83947230a029695703e40be207a",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 70
+      }
+    },
+    {
+      "path": "legit/instagram.com__login.html",
+      "sha256": "92c6e49dcc823fd2c76aaf62bc1caf97fb99253218163a494ba38b67e1ddfdd0",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "path": "legit/issuu.com__login.html",
+      "sha256": "0de3a2128f76a410b41b39ccc512156d8e90085d87fd555db0854c55c951e015",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "legit/mediafire.com__login.html",
+      "sha256": "778efe136cc7e71ac9e31616ee98eb8a9e5f76d18681b2dbdbb51d0fa95fef80",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 65
+      }
+    },
+    {
+      "path": "legit/name.com__login.html",
+      "sha256": "5bb078c0dd3210efb6addf4a3dd9e0a715e5f5d59ba80a7c8f7d58cb31ef7854",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 55
+      }
+    },
+    {
+      "path": "legit/ok.ru__login.html",
+      "sha256": "092ecf6f992710ef5ef47911336a5eacdc58efde384196426f8afc8d59c14201",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 15
+      }
+    },
+    {
+      "path": "legit/openstreetmap.org__login.html",
+      "sha256": "b7209dc9b48c2025cf90b026aaf6619a715959d2fcfbb2d94b99c455f07d1e7c",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "legit/r2zb9by05ne1mdf3-a.com__login.html",
+      "sha256": "36da616d6e7470f3042cc938fe36da906bd58fdd19b86d07ce2214875b9e9747",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "legit/rubiconproject.com__login.html",
+      "sha256": "a4d947c727a9fe41660564b110de53a6be8c0e5f6bf7405e0442724a306ce1d4",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "legit/selectel.ru__login.html",
+      "sha256": "fd4b0875ac618e6108ef0e3ff65a8c6bdf9cffcc6ce6cc0e6993e0813237bc71",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 20
+      }
+    },
+    {
+      "path": "legit/steamcommunity.com__login.html",
+      "sha256": "c384e36746a6adbdeac21f908e839dcfbe19b3536d189380f1210131d81c3aaf",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "path": "legit/steampowered.com__login.html",
+      "sha256": "e43411de4ee938c6f78beb08e79e2d81189040867a6309cfbd75feefc8a5d8cc",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "legit/stripchat.com__login.html",
+      "sha256": "f95c53c5fa2f718332ac86f61e5299225f76e494455c65dd385c9f5433b9ae92",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "legit/techcrunch.com__login.html",
+      "sha256": "a12876338c47d25829246d3f7f2f17b2e1419aad1552a042b9df403af215bb1d",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    },
+    {
+      "path": "legit/weather.com__login.html",
+      "sha256": "46a050d159b69e56c0b750c07f4585a11aad7728dded3bc3118871ae2faf033e",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 10
+      }
+    },
+    {
+      "path": "legit/wordpress.org__login.html",
+      "sha256": "293f03ebdfc2fe254ba4b1badfd8496b7e8867a1ffe3e02e510e549072e6f546",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 40
+      }
+    },
+    {
+      "path": "legit/wpguardian.com__login.html",
+      "sha256": "2c22ae9b4b3f71ad58e58b8d262d179f817ec4c9e01b84d5101401a73de1f394",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    },
+    {
+      "path": "legit/wpguardian.io__login.html",
+      "sha256": "2c22ae9b4b3f71ad58e58b8d262d179f817ec4c9e01b84d5101401a73de1f394",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": false,
+        "score": 25
+      }
+    },
+    {
+      "path": "legit/youtube.com__login.html",
+      "sha256": "c1d08d5bd9dc95971b90d3e8210df4f505c1c5be337870030c20983fcbdf3dfa",
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "flagged": true,
+        "score": 30
+      }
+    }
+  ],
+  "measured_by": {
+    "script": "eval/baselines_remeasure.py",
+    "chainfish": "1.0.0",
+    "engine_sha256": "a17123d7331e606d7e31730dd804e6db77ec9f56c0ca5c61f7bfe96fd1328258"
   }
 }

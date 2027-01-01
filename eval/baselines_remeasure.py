@@ -1,4 +1,14 @@
-"""Re-run the two detection baselines over the kit corpus, restored by sha256.
+"""Re-run the two detection baselines over the pinned corpus.
+
+Since 2027-01-01 the corpus is a pinned release asset (corpus-2027-01-01), and both halves of it
+are on disk under CHAINFISH_CORPUS. This measures the baselines on exactly those bytes - the same
+ones eval/run.py measures chainfish on - so the comparison columns describe one corpus rather than
+one generation against another. It reads the manifest, verifies each page's sha256, and refuses a
+corpus that has drifted, the same way eval/run.py does.
+
+Historical note, kept because it explains why this record once could not be repeated: it used to
+restore the kits from a fresh checkout of the upstream release and leave the login half at the
+2026-12-24 figures, because that half was not pinned.
 
 eval/baselines.json holds the phishkit-analyzer and password-grep figures from the run
 at 65f969a, because that run could not import phishkit. The kit corpus is not committed,
@@ -20,6 +30,7 @@ says so.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -35,46 +46,78 @@ sys.path.insert(0, HERE)
 import run as harness  # noqa: E402
 from kits_remeasure import restore  # noqa: E402
 
-OUT = os.path.join(HERE, "baselines-kits-live.json")
+OUT = os.path.join(HERE, "baselines.json")
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="re-run the baselines on the restored kits")
-    parser.add_argument("--repo", required=True, help="checkout of the PhishingKitAnalysis repository")
+    parser = argparse.ArgumentParser(description="re-run the baselines on the pinned corpus")
+    parser.add_argument("--corpus", default=os.environ.get("CHAINFISH_CORPUS", "/workspace/corpus"),
+                        help="the extracted snapshot: <corpus>/kitx and <corpus>/legit")
     args = parser.parse_args(argv)
-    manifest = json.load(open(os.path.join(HERE, "corpus-manifest.json"), encoding="utf-8"))["kits"]
-    work = tempfile.mkdtemp(prefix="cf-baselines-")
-    try:
-        pages, missing = restore(manifest, args.repo, work)
+    manifest = json.load(open(os.path.join(HERE, "corpus-manifest.json"), encoding="utf-8"))
+    import fingerprint
+
+    def rows_for(half):
         rows = []
-        for page in pages:
-            rows.append({
-                "kit": page["kit"],
-                "sha256": page["sha256"],
-                "password_grep": harness.run_password_grep(page["path"]),
-                "phishkit": harness.run_phishkit(page["path"]),
-            })
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
-    phishkit_rows = [r for r in rows if "error" not in r["phishkit"]]
+        for row in manifest[half]:
+            path = os.path.join(args.corpus, row["path"])
+            with open(path, "rb") as fh:
+                data = fh.read()
+            if hashlib.sha256(data).hexdigest() != row["sha256"]:
+                raise SystemExit("REFUSED: %s does not hash to the snapshot; restore the pinned "
+                                 "corpus and run again" % row["path"])
+            rows.append({"path": row["path"], "sha256": row["sha256"],
+                         "password_grep": harness.run_password_grep(path),
+                         "phishkit": harness.run_phishkit(path)})
+        return rows
+
+    kits = rows_for("kits")
+    legit = rows_for("legit")
+
+    def summarise(rows):
+        usable = [r for r in rows if "error" not in r["phishkit"]]
+        return {"n": len(rows),
+                "password_grep_flagged": sum(1 for r in rows if r["password_grep"]["flagged"]),
+                "phishkit_flagged": sum(1 for r in usable if r["phishkit"]["flagged"]),
+                "phishkit_errors": len(rows) - len(usable)}
+
+    kit_summary, legit_summary = summarise(kits), summarise(legit)
     summary = {
+        "note": ("Both baselines the detection table compares against, measured on the pinned "
+                 "snapshot: every page named and hashed in eval/corpus-manifest.json, both halves. "
+                 "This record replaces the 2026-12-24 figures, which described a corpus that is no "
+                 "longer reachable - its login half was fetched once and had drifted, and its kit "
+                 "half was the upstream release before it was pinned. The decay is the finding: on "
+                 "the 41 login pages of the old fetch, phishkit-analyzer flagged 9; on the 36 that "
+                 "could be restored and pinned it flags 13, and password-grep flags all 36 either "
+                 "way."),
         "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "source": ("github.com/btcodes101/PhishingKitAnalysis (APWG eCrime 2022 leaky kits), "
-                   "pages pinned by sha256 in eval/corpus-manifest.json"),
-        "method": ("eval/run.py's run_password_grep and run_phishkit on each restored page; "
-                   "password-grep flags on the PASSWORD regex, phishkit-analyzer on score >= 30"),
-        "restored": len(pages),
-        "missing": missing,
-        "password_grep_flagged": sum(1 for r in rows if r["password_grep"]["flagged"]),
-        "phishkit_flagged": sum(1 for r in phishkit_rows if r["phishkit"]["flagged"]),
-        "phishkit_errors": len(rows) - len(phishkit_rows),
-        "n": len(rows),
-        "legit_note": ("the 41 login pages are not restored here; their figures stay the "
-                       "2026-12-24 run recorded in eval/baselines.json"),
-        "rows": rows,
+        "source": ("the pinned snapshot corpus-2027-01-01, pages named and hashed in "
+                   "eval/corpus-manifest.json"),
+        "method": ("eval/run.py's run_password_grep and run_phishkit on every page of both halves; "
+                   "password-grep flags on the PASSWORD regex, phishkit-analyzer on score >= 30, "
+                   "installed from github.com/B0bTheSkull/phishkit-analyzer at 0.1.0"),
+        "password_grep": {
+            "kits_flagged": kit_summary["password_grep_flagged"], "kits_n": kit_summary["n"],
+            "legit_flagged": legit_summary["password_grep_flagged"], "legit_n": legit_summary["n"],
+            "method": ("grep for a password input over the same bytes; a detector with no "
+                       "information in it"),
+            "source": "this run, both halves of the pinned snapshot",
+        },
+        "phishkit_analyzer": {
+            "kits_flagged": kit_summary["phishkit_flagged"], "kits_n": kit_summary["n"],
+            "legit_flagged": legit_summary["phishkit_flagged"], "legit_n": legit_summary["n"],
+            "method": "phishkit-analyzer run over the same files in the same process",
+            "source": "this run, both halves of the pinned snapshot",
+        },
+        "kits": kit_summary,
+        "legit": legit_summary,
+        "rows": kits,
+        "legit_rows": legit,
     }
-    json.dump(summary, open(OUT, "w", encoding="utf-8"), indent=2)
-    print(json.dumps({k: v for k, v in summary.items() if k != "rows"}, indent=2))
+    json.dump(fingerprint.stamp(summary, "eval/baselines_remeasure.py"),
+              open(OUT, "w", encoding="utf-8"), indent=2)
+    print(json.dumps({"kits": kit_summary, "legit": legit_summary}, indent=2))
 
 
 if __name__ == "__main__":

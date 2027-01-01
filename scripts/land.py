@@ -287,8 +287,13 @@ def main(argv=None) -> int:
                   % (", ".join(args.paths), args.message))
             return 0
 
+        # The push command is the lane's own, and it is handed nothing: scripts/push.sh takes an
+        # optional branch and reads nothing else, so appending the message and paths to it turned
+        # the message into a refspec ("invalid refspec 'HEAD:The baselines are measured...'") and
+        # refused every landing that reached the push. The commit is made before this gate runs,
+        # and the push sends HEAD; the message belongs to the commit, not to the push.
         push = [part.replace("{root}", ROOT) for part in conf["push"]]
-        return subprocess.run(push + [args.message] + list(args.paths),
+        return subprocess.run(push,
                               env=dict(os.environ, **(conf.get("push_env") or {}))).returncode
     finally:
         shutil.rmtree(work, ignore_errors=True)

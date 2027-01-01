@@ -133,8 +133,8 @@ def run_phishkit(path, page_url=None):
 
     The comparison is only fair with the same inputs: chainfish is measured bare and with a page
     URL, so the baseline is too. It is a checkout rather than a package on PyPI (pip has no
-    distribution for it), installed from github.com/B0bTheSkull/phishkit-analyzer at the commit
-    named in eval/baselines.json.
+    distribution for it), installed from github.com/B0bTheSkull/phishkit-analyzer at 0.1.0, the
+    version eval/baselines.json names.
     """
     try:
         from phishkit.analyzer import analyze_html

@@ -157,7 +157,9 @@ class PageNumberTests(unittest.TestCase):
                                 "20 of 21")
 
     def test_the_facts_guard_fails_on_a_count_no_result_produces(self):
-        self.assert_facts_fails(self.facts_text().replace("41/41", "40/41", 1), "40/41")
+        # 35/36 is a real pair in eval/results.json (distinct bytes against captures), so the
+        # break has to be a pair no record produces; 36/37 is one.
+        self.assert_facts_fails(self.facts_text().replace("36/36", "36/37", 1), "36/37")
 
     def test_the_facts_guard_fails_on_a_rate_no_result_produces(self):
         self.assert_facts_fails(self.facts_text().replace("69.0%", "69.1%", 1), "69.1%")

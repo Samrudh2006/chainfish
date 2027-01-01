@@ -45,7 +45,6 @@ QUOTED = {
 # Every entry is a debt: the guard fails if one of these gains a fingerprint and stays listed.
 UNRECORDED = {
     "eval/custody.json": "regenerating it writes a new measurement; not re-run since the fingerprint landed",
-    "eval/baselines.json": "phishkit-analyzer is not installed in this environment, so a re-run would record errors rather than the baseline",
     "eval/demo-run.json": "regenerating it writes a new measurement; not re-run since the fingerprint landed",
     "eval/phreshphish.json": "needs the PhreshPhish corpus, which is not in this environment",
     "eval/thresholds-refetch.json": "needs the refetched login corpus, which is not in this environment",

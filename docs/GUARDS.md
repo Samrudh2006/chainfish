@@ -422,6 +422,18 @@ before the landing it names HEAD; after the landing it names the parent of the n
 change. `--check` accepts the first only while the tree carries a page change the record is
 stamping, so a stamp rewritten over a clean tree - the stamp-only commit - is still refused.
 
+One more thing the record's `commit` field means, settled 2027-01-01 when the hub read this lane's
+record as one behind its deploy: the record names the commit whose files it describes, and that is
+the commit before the landing, because the only difference between the two is the record itself. A
+hub comparing the field to the deployed commit should accept an ancestor whose only difference from
+it is the record file, which keeps a stale record detectable - one naming a commit two page changes
+back fails that test - and does not make every landing look wrong.
+
+And the landing is not amended afterwards. An amend after a push puts on main a sha that no gate
+judged, which is the fault the branch-and-CI path exists to prevent; trading a documented
+one-behind position for an unjudged sha is the wrong direction. The position is written down here so
+the next run does not rediscover it and quietly work around it.
+
 ## What a guard does not do
 
 A guard proves the named check exists and runs. It does not prove the check asserts the right

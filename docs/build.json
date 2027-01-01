@@ -1,5 +1,5 @@
 {
- "commit": "f0a40f98888ee9fe8b740a4fe2b407d3bb7c0bf4",
+ "commit": "a32464336c401d6203dc7dc22d513e86cd42ce48",
  "files": {
   "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "docs/404.html": "d5ade0e867e8e6357cb645db315fd29ee2402842b39f5c9cadaafc237777764c",
@@ -9,7 +9,7 @@
   "docs/INCIDENTS.md": "80207ff2bdcaf227d8544755bf5b876619f163e941d34c272a67bd80e793d8e7",
   "docs/SCORES.md": "deb488dd43843a0c29aee4b92b01f2bbf56f1bd0d628c93b631c1fe8a2e2d3a0",
   "docs/build.js": "596202beee053c4378396b616e602fbc65b492dd1c3d9d9ebc686f8d5ccc811f",
-  "docs/console.html": "c81f741953cd35411e5f7aa5362a02f997a68bd6ca8547a561bbee704690d0e7",
+  "docs/console.html": "b0ff5f1272f3264555c6ab57716ab1eee3389156858bc034d0fbd47fe9619f63",
   "docs/engine/chainfish/__init__.py": "11a3e991ce350475910b5045671ac7d709fbbea62aa96471e3245ec2d4eb1a79",
   "docs/engine/chainfish/__main__.py": "307299fda7b77d22c64cb51430ec75e5f59d78e9c948786afb3b2544fe45e4b7",
   "docs/engine/chainfish/analyze.py": "ce8fe57770044836713510d73f856268e711e8c62e0dc2f5e07773b6a5582775",
@@ -55,8 +55,8 @@
   "docs/system.js": "51ebac310035b1dbd56114b5e7733b35d75b1bdf2dec86820d5abae38149e2d8",
   "docs/terms.html": "624c59a444d104e33ad26d76c0e417126c37fcb46318113edadcc3b547a8ded5"
  },
- "generated": "2027-01-01T22:36:42Z",
+ "generated": "2027-01-01T22:42:34Z",
  "means": "the commit whose files this record describes: the record lands in its own commit on top of it, so the diff between this commit and the build is the record file alone, which is what a reader can check without trusting this repository",
  "page": "docs/index.html",
- "short": "f0a40f988"
+ "short": "a32464336"
 }

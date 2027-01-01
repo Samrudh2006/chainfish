@@ -2,14 +2,14 @@
 """The page says which commit it is, and a reader can check it with two curls and a hash.
 
 Publishes two things from one source: a `<meta name="build" content="<sha>">` in
-docs/index.html, and docs/build.json with `generated_from_commit`, its short form, and the
-sha256 of the served HTML bytes. A reader gets the sha out of the tag, the hash out of build.json,
+docs/index.html, and docs/build.json in the shared shape - `commit`, `generated`, `files` -
+with the short form, the page it stamps and the sentence saying what the commit field means. A reader gets the sha out of the tag, the hash out of build.json,
 and `curl -s https://samrudh2006.github.io/chainfish/ | sha256sum` has to equal it. No
 clone, no tool, no trust in this repository's own reporting.
 
 Three rules this file exists to keep:
 
-* `generated_from_commit` means the commit whose tree these pages were generated from. The
+* `commit` means the commit whose tree these pages were generated from. The
   page change and this record land in ONE commit, so that commit is the one the record lands
   on top of: one behind the commit that carries it, by construction, because a file cannot
   contain the commit that contains it. Naming it correctly is what lets a landing be a single
@@ -21,6 +21,13 @@ Three rules this file exists to keep:
   stripped - is worse than no hash: a reader who checks it gets a false negative and
   learns to distrust the stamp rather than the normalisation.
 
+The field is `commit`, not `generated_from_commit`. Every lane's record is read by the same
+hub job, and one lane spelling the same fact differently is not wrong today and becomes wrong
+the moment anything reads them all: the standard is soc-suite docs/land-gate-handoff.md at
+54ba4f7, which measured six key names in use for one fact. `generated` is UTC ISO-8601, the
+moment the record was written, and `files` maps every served path to the sha256 of the bytes
+served, so a reader can check any file rather than only the page.
+
     python3 scripts/build_stamp.py --write    # rewrite the tag and docs/build.json
     python3 scripts/build_stamp.py --check    # fail when either is stale or disagrees
 """
@@ -28,6 +35,7 @@ Three rules this file exists to keep:
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
 import os
@@ -89,6 +97,33 @@ def published_commit() -> str:
     return ""
 
 
+def dirty_pages() -> list:
+    """Published files with uncommitted changes that a reader would see.
+
+    The record is written before the landing commit exists, so at that moment it names HEAD and
+    the check has to accept that position - but only when the tree really carries a page change
+    the record is stamping. A record rewritten over a clean tree is the stamp-only commit, and
+    that is refused: it would name a commit whose pages are already published and leave the next
+    reader checking a hash against the wrong build.
+    """
+    out = []
+    for line in git("status", "--porcelain", "--", "docs/").splitlines():
+        if not line.strip():
+            continue
+        rel = line[3:].strip().strip('"')
+        if rel == "docs/build.json":
+            continue
+        if line.startswith("??"):
+            out.append(rel)
+            continue
+        diff = git("diff", "HEAD", "--unified=0", "--", rel)
+        added = [row for row in diff.splitlines()
+                 if row[:1] in "+-" and not row.startswith(("+++", "---"))]
+        if any('name="build"' not in row for row in added):
+            out.append(rel)
+    return out
+
+
 def html_sha() -> str:
     with open(PAGE, "rb") as fh:
         return hashlib.sha256(fh.read()).hexdigest()
@@ -99,15 +134,35 @@ MEANS = ("the commit whose tree these pages were generated from: the commit this
          "commit that contains it")
 
 
+def served_files() -> dict:
+    """Every served path under docs/, to the sha256 of its bytes, except this record itself.
+
+    The record cannot hash itself. Everything else is in, including the fonts, the images and
+    the engine the console loads, because a reader checking "which build is this" wants the
+    files that actually served, not a chosen few.
+    """
+    out = {}
+    for dirpath, _dirnames, names in os.walk(os.path.join(ROOT, "docs")):
+        for name in sorted(names):
+            full = os.path.join(dirpath, name)
+            rel = os.path.relpath(full, ROOT).replace(os.sep, "/")
+            if rel == "docs/build.json":
+                continue
+            with open(full, "rb") as fh:
+                out[rel] = hashlib.sha256(fh.read()).hexdigest()
+    return out
+
+
 def stamp() -> dict:
     """The record for the landing that is about to be made.
 
     HEAD is the commit the pages are generated on top of. It becomes the parent of the commit
-    that carries this record, which is exactly what `generated_from_commit` claims.
+    that carries this record, which is exactly what `commit` claims.
     """
     commit = git("rev-parse", "HEAD").strip()
-    return {"generated_from_commit": commit, "short": commit[:9], "html_sha256": html_sha(),
-            "page": "docs/index.html", "means": MEANS}
+    return {"commit": commit, "short": commit[:9],
+            "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "files": served_files(), "page": "docs/index.html", "means": MEANS}
 
 
 def write() -> int:
@@ -127,12 +182,14 @@ def write() -> int:
         page = page.replace("</head>", '<meta name="build" content="%s">\n</head>' % record["short"], 1)
     with atomic_text(PAGE) as fh:
         fh.write(page)
-    # The tag is inside the page the hash covers, so the hash is taken again after the write.
-    record["html_sha256"] = html_sha()
+    # The tag is inside a served file, so the record is taken again after the write: the files
+    # map would otherwise describe the page as it was before its own stamp went in.
+    record = stamp()
     with atomic_text(STAMP) as fh:
         json.dump(record, fh, indent=1, sort_keys=True)
         fh.write("\n")
-    print("stamped %s, page sha256 %s" % (record["short"], record["html_sha256"][:12]))
+    print("stamped %s, %d files hashed, page sha256 %s"
+          % (record["short"], len(record["files"]), record["files"]["docs/index.html"][:12]))
     return 0
 
 
@@ -152,25 +209,54 @@ def check() -> int:
         print("FAIL  docs/build.json is missing or unreadable (%s): run "
               "python3 scripts/build_stamp.py --write" % exc, file=sys.stderr)
         return 1
-    if "commit" in record and "generated_from_commit" not in record:
-        print("FAIL  docs/build.json still carries the old field name \"commit\": the field is "
-              "generated_from_commit now, and it means the commit these pages were generated "
-              "from, one behind the commit that carries this record. Run "
-              "python3 scripts/build_stamp.py --write", file=sys.stderr)
+    # The field is `commit` now. This refusal is the reverse of the one that stood here until
+    # 2027-01-01: the shared standard settled on one spelling for every lane, and a record still
+    # carrying the old name is the drift the standard exists to end.
+    if "generated_from_commit" in record:
+        print("FAIL  docs/build.json still carries the old field name \"generated_from_commit\": "
+              "the field is \"commit\" now, the shared spelling every lane's record uses, and it "
+              "means the commit these pages were generated from, one behind the commit that "
+              "carries this record. Run python3 scripts/build_stamp.py --write", file=sys.stderr)
         return 1
     with open(PAGE, encoding="utf-8") as fh:
         page = fh.read()
     tag = TAG.search(page)
-    named = record.get("generated_from_commit", "")
+    named = str(record.get("commit", ""))
     if not tag:
         problems.append("docs/index.html carries no build tag")
     elif not named.startswith(tag.group(1)):
         problems.append("the tag says %s and docs/build.json says %s"
                         % (tag.group(1), named[:9]))
-    if record.get("html_sha256") != html_sha():
-        problems.append("docs/build.json says the page hashes to %s and it hashes to %s: the "
-                        "stamp is stale, run python3 scripts/build_stamp.py --write"
-                        % (str(record.get("html_sha256"))[:12], html_sha()[:12]))
+    if not re.fullmatch(r"[0-9a-f]{40}", named):
+        problems.append("the commit field is %r: it must be the full 40-hex sha of the commit "
+                        "these pages were generated from" % named)
+    generated = str(record.get("generated", ""))
+    try:
+        when = datetime.datetime.fromisoformat(generated.replace("Z", "+00:00"))
+        if when.utcoffset() != datetime.timedelta(0):
+            problems.append("generated %r is not UTC" % generated)
+    except ValueError:
+        problems.append("generated %r is not an ISO-8601 timestamp" % generated)
+    files = record.get("files")
+    if not isinstance(files, dict) or not files:
+        problems.append("the record carries no files map: a reader cannot check any file against "
+                        "the build it claims to be")
+    else:
+        served = served_files()
+        missing = sorted(set(served) - set(files))
+        extra = sorted(set(files) - set(served))
+        wrong = sorted(path for path in set(served) & set(files) if files[path] != served[path])
+        if missing:
+            problems.append("the files map does not list %d served file(s), %s first: a record "
+                            "that names a subset is a claim about the files it chose"
+                            % (len(missing), missing[0]))
+        if extra:
+            problems.append("the files map lists %d file(s) that are not served, %s first"
+                            % (len(extra), extra[0]))
+        if wrong:
+            problems.append("the page hashes to %s and the record says %s (%s): the stamp is "
+                            "stale, run python3 scripts/build_stamp.py --write"
+                            % (served[wrong[0]][:12], str(files[wrong[0]])[:12], wrong[0]))
     # Two fields nothing read: the record named its page and carried the sentence explaining the
     # field, and no check looked at either, which makes them documentation wearing the shape of a
     # check. A field that nothing fails on is a comment, so both are read here.
@@ -178,8 +264,8 @@ def check() -> int:
         problems.append("the record names page %r and the page this checks is docs/index.html"
                         % record.get("page"))
     if not str(record.get("means", "")).strip():
-        problems.append("the record carries no \"means\" sentence saying what "
-                        "generated_from_commit is")
+        problems.append("the record carries no \"means\" sentence saying what the commit "
+                        "field is")
     if record.get("short") != named[:9]:
         problems.append("short %r is not the first nine characters of %r"
                         % (record.get("short"), named))
@@ -204,7 +290,17 @@ def check() -> int:
             # to a published file - one behind the commit that carries it, by construction.
             newest = published_commit()
             expected = parent_of(newest) if newest else ""
-            if expected and named != expected:
+            dirty = dirty_pages()
+            head = git("rev-parse", "HEAD").strip()
+            if dirty:
+                # Before the landing: the record names the commit the pages are generated on
+                # top of, and the uncommitted page change is what it is stamping.
+                if named != head:
+                    problems.append(
+                        "the stamp names %s and this tree carries an uncommitted page change "
+                        "(%s) on top of %s: before a landing the record names HEAD"
+                        % (named[:9], dirty[0], head[:9]))
+            elif expected and named != expected:
                 problems.append(
                     "the stamp names %s and the pages were generated from %s, one behind the "
                     "newest published change %s: a page change and its stamp land in one commit, "
@@ -213,8 +309,10 @@ def check() -> int:
         print("FAIL  %s" % problem, file=sys.stderr)
     if problems:
         return 1
-    print("build stamp: %s, page sha256 %s, one behind the newest published change by design"
-          % (record["short"], record["html_sha256"][:12]))
+    position = ("naming HEAD %s, with a page change still uncommitted" % named[:9]
+                if dirty_pages() else
+                "one behind the newest published change by design")
+    print("build stamp: %s, %d files hashed, %s" % (record["short"], len(files or {}), position))
     return 0
 
 

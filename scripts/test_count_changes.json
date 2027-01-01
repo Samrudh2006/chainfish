@@ -4,6 +4,11 @@
       "from": 148,
       "to": 154,
       "why": "six cases for the motion net's contract: a second schedule, a delay in the header, a net that ignores the screen, a page with its own net, a finishAll schedule, and the copy as it stands"
+    },
+    {
+      "from": 154,
+      "to": 156,
+      "why": "two cases for the build record: a files map that lists a subset of what serves is refused, and the pre-landing position (the record names HEAD while the page change is still uncommitted) is accepted, because without it no landing that carries a stamp could pass the gate"
     }
   ],
   "note": "Every movement of the static test count, from the count at the previous commit to the count at this one, with the reason. scripts/check_test_count_delta.py refuses a movement that is not explained here. Adding cases is an entry; losing them is a red build with a number attached. Entries are read as exact (from, to) pairs, so a stale entry does not cover a different movement."

@@ -77,6 +77,12 @@ jobs:
         run: |
           python scripts/check_commit_identity.py
           python scripts/check_cited_sources.py
+      # The record and the page can disagree while every other check is green: the writer and the
+      # reader agreed on a key name, and nothing read what a person meets. This loads docs/build.js
+      # against a stub DOM with fetch serving this checkout's files and fails on a rendered
+      # undefined, a missing sha, or a line that is not the standard shape.
+      - name: the page meets its build record
+        run: node tools/build_reader_check.js
       - name: the README test count matches the suite
         run: python3 scripts/check_test_count.py
       - name: the README corpus counts match the manifest

@@ -157,6 +157,10 @@ def restore(cwd: str, spec: dict, base: str, touched: list, dirty: list) -> None
     for path in dirty:
         source = os.path.join(ROOT, path)
         if os.path.exists(source):
+            # reset --hard deletes a file that is staged but not committed, and takes its
+            # directory with it when nothing else is in there: a new directory in a landing
+            # (tools/, added 2027-01-01) left this copy without a parent to write into.
+            os.makedirs(os.path.dirname(os.path.join(cwd, path)) or cwd, exist_ok=True)
             shutil.copyfile(source, os.path.join(cwd, path))
     for path, existed in touched:
         full = os.path.join(cwd, path)

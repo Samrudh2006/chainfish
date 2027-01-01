@@ -396,6 +396,32 @@ Every script offering `--write` is declared in `scripts/land.json` under `genera
 scripts offer `--write`, and a sixth added without an entry is a gap a reader can find with
 `grep -ln -- '--write' scripts/*.py`.
 
+## The build record is one spelling, and the page has to meet it
+
+`docs/build.json` carries `commit`, `generated` and `files`: the full sha of the commit whose tree
+these pages were generated from, the UTC moment the record was written, and every served path
+mapped to the sha256 of its bytes. The field was `generated_from_commit` until 2027-01-01. Nine of
+sixteen tools the hub lists named a commit and six different keys were in use for it, which is the
+kind of drift that costs nothing today and costs everything the moment one job reads them all; the
+standard is soc-suite `docs/land-gate-handoff.md` at 54ba4f7, and this lane is one of the two that
+owed the rename. `scripts/build_stamp.py --check` refuses the old name, a `commit` that is not 40
+hex, a `generated` that is not UTC ISO-8601, and a `files` map that lists a subset of what serves -
+a subset is a claim about the files the writer chose.
+
+The record being right is not the page being right. `docs/build.js` renders "build <short>
+generated <when>, <n> files hashed" from that record at load, and `tools/build_reader_check.js`
+loads it against a stub DOM with `fetch` serving this checkout's own files: it fails on a rendered
+`undefined`, `NaN` or `[object Object]`, on a page that never shows the sha, on a line that is not
+the standard shape, and on a script that threw. It runs in CI after the record is written, because
+the writer and the reader agreeing on a key name is not a thing either of them can see - `ganana`
+served `build  generated undefined, undefined files hashed` for its first hour with every other
+check green.
+
+One position had to be made explicit. The record is written before the landing commit exists, so
+before the landing it names HEAD; after the landing it names the parent of the newest published
+change. `--check` accepts the first only while the tree carries a page change the record is
+stamping, so a stamp rewritten over a clean tree - the stamp-only commit - is still refused.
+
 ## What a guard does not do
 
 A guard proves the named check exists and runs. It does not prove the check asserts the right

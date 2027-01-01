@@ -4,7 +4,7 @@
 
 **[Live page: samrudh2006.github.io/chainfish](https://samrudh2006.github.io/chainfish/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
 
-Measured: **87 of 87** excerpts re-derived from the stored bytes across 20 cases, and one flipped byte fails the pack.
+Measured: **93 of 93** excerpts re-derived from the stored bytes across 20 cases, and one flipped byte fails the pack.
 
 
 [![tests](https://github.com/Samrudh2006/chainfish/actions/workflows/tests.yml/badge.svg)](https://github.com/Samrudh2006/chainfish/actions/workflows/tests.yml) [![live](https://img.shields.io/badge/live%20docs-samrudh2006.github.io%2Fchainfish-0b5fff)](https://samrudh2006.github.io/chainfish/) [![license](https://img.shields.io/badge/license-MIT-14243d)](LICENSE) [![python](https://img.shields.io/badge/python-3.8%2B-14243d)](pyproject.toml)
@@ -203,7 +203,7 @@ python3 eval/run.py && python3 eval/thresholds.py                               
 | Check | Result | Source |
 |---|---|---|
 | Cases that verify end to end | **20 of 20** | `eval/custody.json` -> `verify_pass`, `samples` |
-| Evidence excerpts re-derived from stored bytes | **87 of 87** | `eval/custody.json` -> `evidence_items_total` |
+| Evidence excerpts re-derived from stored bytes | **93 of 93** | `eval/custody.json` -> `evidence_items_total` |
 | Artefact byte-flip caught | **20 of 20** | `eval/custody.json` -> `tamper_caught.object-byte-flip` |
 | Ledger entry edited, caught | **20 of 20** | `eval/custody.json` -> `tamper_caught.ledger-edit` |
 | Ledger truncated, caught | **20 of 20** | `eval/custody.json` -> `tamper_caught.ledger-truncate` |

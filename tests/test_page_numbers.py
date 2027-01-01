@@ -57,7 +57,7 @@ class PageNumberTests(unittest.TestCase):
         self.assert_fails(self.page.replace("<b>0/300</b>", "<b>0/301</b>", 1), "ham messages flagged")
 
     def test_the_guard_fails_on_a_number_no_committed_file_produces(self):
-        self.assert_fails(self.page.replace("87 excerpts", "87 excerpts 412", 1), "412")
+        self.assert_fails(self.page.replace("93 excerpts", "93 excerpts 412", 1), "412")
 
     # --- the browser console, the run card and the sample behind them ----------------
 

@@ -384,7 +384,7 @@ h3{font-size:var(--t-lg)}
 <section class="hero"><div class="wrap hgrid">
   <div>
     <p class="k"><span>phishing kits</span> &middot; <span>evidence you can hand over</span></p>
-    <p class="casefile">case <b>cf-001</b> &middot; 20 custody checks &middot; 87 excerpts</p>
+    <p class="casefile">case <b>cf-001</b> &middot; 20 custody checks &middot; 93 excerpts</p>
     <h1>Every finding<br>re-derived from<br><span style="color:var(--accent)">the stored bytes.</span></h1>
     <p class="lede">ChainFish analyses a phishing kit or a real <span class="mono">.eml</span>, hashes every artefact
       at capture and re-derives every excerpt from the stored bytes on one command. The sealed ledger is
@@ -399,7 +399,7 @@ h3{font-size:var(--t-lg)}
       it writes comes back as a zip, so the evidence goes with the verdict.</p>
     <div class="vstats">
       <div><b>20/20</b><span>cases verify end to end</span></div>
-      <div><b>87/87</b><span>excerpts re-derived from bytes</span></div>
+      <div><b>93/93</b><span>excerpts re-derived from bytes</span></div>
       <div><b>0/300</b><span>ham messages flagged</span></div>
       <div><b>+34</b><span>points of kit recall from a page URL (34.5% to 69.0%)</span></div>
     </div>
@@ -466,7 +466,7 @@ verify      <span class="g">PASS</span>  5 checks on this case</pre>
   <div class="mech-hud" id="mech-hud">
     <span class="stage">stage <b id="hud-stage">1</b> / 6</span>
     <span class="seg" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span>
-    <span class="live"><span class="wide">20 cases, 87 excerpts</span><span class="narrow">20 cases</span></span>
+    <span class="live"><span class="wide">20 cases, 93 excerpts</span><span class="narrow">20 cases</span></span>
   </div>
   <figure class="shot"><picture>
     <source media="(max-width: 700px)" srcset="./img/chain-diagram-phone.svg" width="360" height="300">
@@ -477,9 +477,9 @@ verify      <span class="g">PASS</span>  5 checks on this case</pre>
   <ol class="mech">
     <li><div><h3>Capture hashing</h3><p>every artefact is named by its own hash, so the bytes are the id.</p></div><div class="proof">objects/&lt;sha256&gt; &middot; manifest.json</div></li>
     <li class="beat"><p>But a hash only proves the bytes are the bytes.</p></li>
-    <li><div><h3>Re-derivation</h3><p>every excerpt is recomputed from the stored bytes, never trusted.</p></div><div class="proof">87 of 87 excerpts</div></li>
+    <li><div><h3>Re-derivation</h3><p>every excerpt is recomputed from the stored bytes, never trusted.</p></div><div class="proof">93 of 93 excerpts</div></li>
     <li><div><h3>Byte-flip detection</h3><p>one flipped byte anywhere in the pack fails it.</p></div><div class="proof">20 of 20 caught &middot; eval/custody.py</div></li>
-    <li><div><h3>Findings counted</h3><p>the case records what it found, not only that it passed.</p></div><div class="proof">103 findings over 20 cases</div></li>
+    <li><div><h3>Findings counted</h3><p>the case records what it found, not only that it passed.</p></div><div class="proof">104 findings over 20 cases</div></li>
     <li><div><h3>Runs in the tab</h3><p>the package runs in the browser, so a kit never leaves it.</p></div><div class="proof">console.html &middot; Pyodide</div></li>
     <li class="beat"><p>Now the part that belongs somewhere else.</p></li>
     <li><div><h3>Sealed elsewhere</h3><p>the append-only ledger that seals a case is dastavej's claim, and this page points at it.</p></div><div class="proof">dastavej &middot; sealed ledger</div></li>
@@ -490,7 +490,7 @@ verify      <span class="g">PASS</span>  5 checks on this case</pre>
     <div class="panel" style="margin-bottom:26px">
     <div class="pbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
       &nbsp;eval/custody.py &middot; 20 cases</div>
-    <div class="tscroll"><table class="stack"><thead><tr><th>custody check</th><th>result</th></tr></thead><tbody><tr><td data-l="custody check">cases that verify end to end</td><td data-l="result"><b>20 of 20</b></td></tr><tr><td data-l="custody check">evidence excerpts re-derived</td><td data-l="result"><b>87 of 87</b></td></tr><tr><td data-l="custody check">artefact byte-flip caught</td><td data-l="result">20 of 20</td></tr><tr><td data-l="custody check">report edited, caught</td><td data-l="result">20 of 20</td></tr><tr><td data-l="custody check">pack re-sealed from scratch, caught by the anchor</td><td data-l="result"><b>2 of 2</b> &middot; eval/anchor.py</td></tr></tbody></table></div>
+    <div class="tscroll"><table class="stack"><thead><tr><th>custody check</th><th>result</th></tr></thead><tbody><tr><td data-l="custody check">cases that verify end to end</td><td data-l="result"><b>20 of 20</b></td></tr><tr><td data-l="custody check">evidence excerpts re-derived</td><td data-l="result"><b>93 of 93</b></td></tr><tr><td data-l="custody check">artefact byte-flip caught</td><td data-l="result">20 of 20</td></tr><tr><td data-l="custody check">report edited, caught</td><td data-l="result">20 of 20</td></tr><tr><td data-l="custody check">pack re-sealed from scratch, caught by the anchor</td><td data-l="result"><b>2 of 2</b> &middot; eval/anchor.py</td></tr></tbody></table></div>
     <div style="padding:12px 14px;border-top:1px solid var(--rule);font-size:var(--t-sm);color:var(--muted)">
       Each case is a directory of bytes, a manifest and a report. One command re-checks all three, and a single
       flipped byte anywhere in them fails the pack. The append-only ledger that seals a case is dastavej's, and the

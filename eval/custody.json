@@ -3,8 +3,8 @@
   "artefacts_total": 20,
   "artefacts_per_case_mean": 1.0,
   "verify_pass": 20,
-  "findings_total": 103,
-  "evidence_items_total": 87,
+  "findings_total": 104,
+  "evidence_items_total": 93,
   "tamper_caught": {
     "object-byte-flip": 20,
     "ledger-edit": 20,
@@ -71,32 +71,6 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/02022022193415-window-security-alert/window-security-alert/index.html",
-      "artefacts": 1,
-      "verify_ok": true,
-      "findings": 1,
-      "evidence_items": 0,
-      "tamper": {
-        "object-byte-flip": true,
-        "ledger-edit": true,
-        "ledger-truncate": true,
-        "report-edit": true
-      }
-    },
-    {
-      "path": "/workspace/corpus/kitx/02022022193415-window-security-alert/window-security-alert/werrx01/index.html",
-      "artefacts": 1,
-      "verify_ok": true,
-      "findings": 1,
-      "evidence_items": 0,
-      "tamper": {
-        "object-byte-flip": true,
-        "ledger-edit": true,
-        "ledger-truncate": true,
-        "report-edit": true
-      }
-    },
-    {
       "path": "/workspace/corpus/kitx/02172022091958-https/https/1/http.tuya.com.co/Login.html",
       "artefacts": 1,
       "verify_ok": true,
@@ -149,6 +123,32 @@
       }
     },
     {
+      "path": "/workspace/corpus/kitx/02172022091958-https/https/1/http.tuya.com.co/Portal Transaccional EXITO_files/saved_resource(1).html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 1,
+      "evidence_items": 0,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/kitx/02172022091958-https/https/1/http.tuya.com.co/Portal Transaccional EXITO_files/saved_resource.html",
+      "artefacts": 1,
+      "verify_ok": true,
+      "findings": 1,
+      "evidence_items": 0,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
       "path": "/workspace/corpus/legit/amazon.co.jp__login.html",
       "artefacts": 1,
       "verify_ok": true,
@@ -166,7 +166,7 @@
       "artefacts": 1,
       "verify_ok": true,
       "findings": 9,
-      "evidence_items": 8,
+      "evidence_items": 9,
       "tamper": {
         "object-byte-flip": true,
         "ledger-edit": true,
@@ -201,23 +201,10 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/bandcamp.com__login.html",
-      "artefacts": 1,
-      "verify_ok": true,
-      "findings": 4,
-      "evidence_items": 3,
-      "tamper": {
-        "object-byte-flip": true,
-        "ledger-edit": true,
-        "ledger-truncate": true,
-        "report-edit": true
-      }
-    },
-    {
       "path": "/workspace/corpus/legit/branch.io__login.html",
       "artefacts": 1,
       "verify_ok": true,
-      "findings": 5,
+      "findings": 4,
       "evidence_items": 4,
       "tamper": {
         "object-byte-flip": true,
@@ -230,8 +217,8 @@
       "path": "/workspace/corpus/legit/cbsnews.com__login.html",
       "artefacts": 1,
       "verify_ok": true,
-      "findings": 6,
-      "evidence_items": 5,
+      "findings": 7,
+      "evidence_items": 6,
       "tamper": {
         "object-byte-flip": true,
         "ledger-edit": true,
@@ -244,7 +231,7 @@
       "artefacts": 1,
       "verify_ok": true,
       "findings": 6,
-      "evidence_items": 5,
+      "evidence_items": 6,
       "tamper": {
         "object-byte-flip": true,
         "ledger-edit": true,
@@ -256,8 +243,8 @@
       "path": "/workspace/corpus/legit/cnn.com__login.html",
       "artefacts": 1,
       "verify_ok": true,
-      "findings": 8,
-      "evidence_items": 7,
+      "findings": 9,
+      "evidence_items": 9,
       "tamper": {
         "object-byte-flip": true,
         "ledger-edit": true,
@@ -269,6 +256,19 @@
       "path": "/workspace/corpus/legit/creativecommons.org__login.html",
       "artefacts": 1,
       "verify_ok": true,
+      "findings": 4,
+      "evidence_items": 4,
+      "tamper": {
+        "object-byte-flip": true,
+        "ledger-edit": true,
+        "ledger-truncate": true,
+        "report-edit": true
+      }
+    },
+    {
+      "path": "/workspace/corpus/legit/ddnss.de__login.html",
+      "artefacts": 1,
+      "verify_ok": true,
       "findings": 5,
       "evidence_items": 4,
       "tamper": {
@@ -278,5 +278,10 @@
         "report-edit": true
       }
     }
-  ]
+  ],
+  "measured_by": {
+    "script": "eval/custody.py",
+    "chainfish": "1.0.0",
+    "engine_sha256": "a17123d7331e606d7e31730dd804e6db77ec9f56c0ca5c61f7bfe96fd1328258"
+  }
 }

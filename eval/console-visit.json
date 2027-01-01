@@ -1,0 +1,34 @@
+{
+  "generated": "2027-01-01T22:47:28Z",
+  "console_sha256": "b0ff5f1272f3264555c6ab57716ab1eee3389156858bc034d0fbd47fe9619f63",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "mobile": true
+  },
+  "input": {
+    "source": "pasted page source, written by eval/console_visit.py",
+    "address": "https://login-microsoft365.example/"
+  },
+  "card": {
+    "your verdict": "MALICIOUS",
+    "score": "97/100",
+    "findings": "6",
+    "input": "pasted-source.html",
+    "address": "https://login-microsoft365.example/",
+    "runtime": "604 ms in this tab"
+  },
+  "card_text": "YOUR VERDICT\nMALICIOUS\nSCORE\n97/100\nFINDINGS\n6\nINPUT\npasted-source.html\nADDRESS\nhttps://login-microsoft365.example/\nRUNTIME\n604 ms in this tab",
+  "status": "analysis finished",
+  "layout": {
+    "clientWidth": 390,
+    "scrollWidth": 390
+  },
+  "problems": [],
+  "method": "eval/console_visit.py drives docs/console.html in Chrome at 390x844 with a mobile user agent, pastes a page, types the address it was served from, presses Analyse this page, and reads the verdict card off the rendered page",
+  "measured_by": {
+    "script": "eval/console_visit.py",
+    "chainfish": "1.0.0",
+    "engine_sha256": "a17123d7331e606d7e31730dd804e6db77ec9f56c0ca5c61f7bfe96fd1328258"
+  }
+}

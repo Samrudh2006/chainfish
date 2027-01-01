@@ -540,3 +540,25 @@ a terminal block. The span-12-inside-`minmax(0,1fr)` track hazard and the track-
 reading therefore do not apply to it, and no grid was added to make them apply. Measured at a
 390x844 viewport with a mobile user agent on 2 Jan 2027: the verdict card, the case-pack download
 link and the terminal block all sit inside the viewport, nothing overflows.
+
+## The stranger's path is a step with a name, and it leaves a record
+
+Static checks over a page cannot see a value of the wrong type at run time. On 2 Jan 2027 the
+console's verdict card was handed a boolean where the address belongs; `scripts/check_console_card.py`
+passed, `grep` passed, the unit tests passed, and the live page answered a visitor with the
+published result and a TypeError for four minutes.
+
+So the landing path now has a named step for the console: `eval/console_visit.py` opens
+`docs/console.html` in Chrome at 390x844 with a mobile user agent, pastes a page, types the address
+it was served from, presses **Analyse this page**, and reads the verdict card off the rendered page.
+It writes `eval/console-visit.json` with the console's sha256, the card's rows, the layout width,
+and `measured_by`.
+
+`scripts/check_console_visit.py` is the guard that makes that record load-bearing: it refuses when
+the record was made against different bytes than the page in the tree. A console edit therefore has
+to be walked again, by a run and not by an assumption, and a reader can tell which it was - the
+record either names the current page or the guard says it does not. It is cheap enough for every
+gate because it reads the record; only the visit itself needs Chrome and the CDN.
+
+The rule, in one line: a claim about what a page does for a person is measured by driving the page,
+and the measurement is stored where the next change will trip over it.

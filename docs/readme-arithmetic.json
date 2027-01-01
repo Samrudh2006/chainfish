@@ -1,25 +1,102 @@
 {
  "note": "Rows whose numbers are computed rather than stored. Each entry names the record the counts come from, the operation, and the rounding the page uses, so the check recomputes the printed value instead of comparing two numbers it happens to hold. Percentages are rounded half-up to one decimal place, which is what the page prints.",
  "rows": [
-  {"label": "Real kit pages detected (29)", "columns": [
-    {"printed": "34.5%", "numerator": ["eval/results.json", "kits.chainfish_harvest_detected"],
-     "denominator": ["eval/results.json", "kits.n"], "operation": "percent", "rounding": "half-up 1dp"},
-    {"printed": "69.0%", "numerator": ["eval/results.json", "kits_with_url.chainfish_harvest_detected"],
-     "denominator": ["eval/results.json", "kits_with_url.n"], "operation": "percent", "rounding": "half-up 1dp"}
-  ]},
-  {"label": "Real login pages flagged (41)", "columns": [
-    {"printed": "22.0%", "numerator": ["eval/results.json", "legit.chainfish_flagged"],
-     "denominator": ["eval/results.json", "legit.n"], "operation": "percent", "rounding": "half-up 1dp"},
-    {"printed": "24.4%", "numerator": ["eval/results.json", "legit_with_url.chainfish_flagged"],
-     "denominator": ["eval/results.json", "legit_with_url.n"], "operation": "percent", "rounding": "half-up 1dp"}
-  ]},
-  {"label": "Gap between the two", "columns": [
-    {"printed": "12.5 points", "operation": "gap",
-     "left": ["eval/results.json", "kits.chainfish_harvest_detected", "kits.n"],
-     "right": ["eval/results.json", "legit.chainfish_flagged", "legit.n"], "rounding": "half-up 1dp"},
-    {"printed": "44.6 points", "operation": "gap",
-     "left": ["eval/results.json", "kits_with_url.chainfish_harvest_detected", "kits_with_url.n"],
-     "right": ["eval/results.json", "legit_with_url.chainfish_flagged", "legit_with_url.n"], "rounding": "half-up 1dp"}
-  ]}
+  {
+   "label": "Real kit pages detected (29)",
+   "columns": [
+    {
+     "printed": "34.5%",
+     "numerator": [
+      "eval/results.json",
+      "kits.chainfish_harvest_detected"
+     ],
+     "denominator": [
+      "eval/results.json",
+      "kits.n"
+     ],
+     "operation": "percent",
+     "rounding": "half-up 1dp"
+    },
+    {
+     "printed": "69.0%",
+     "numerator": [
+      "eval/results.json",
+      "kits_with_url.chainfish_harvest_detected"
+     ],
+     "denominator": [
+      "eval/results.json",
+      "kits_with_url.n"
+     ],
+     "operation": "percent",
+     "rounding": "half-up 1dp"
+    }
+   ]
+  },
+  {
+   "label": "Real login pages flagged (36)",
+   "columns": [
+    {
+     "printed": "22.0%",
+     "numerator": [
+      "eval/results.json",
+      "legit.chainfish_flagged"
+     ],
+     "denominator": [
+      "eval/results.json",
+      "legit.n"
+     ],
+     "operation": "percent",
+     "rounding": "half-up 1dp"
+    },
+    {
+     "printed": "24.4%",
+     "numerator": [
+      "eval/results.json",
+      "legit_with_url.chainfish_flagged"
+     ],
+     "denominator": [
+      "eval/results.json",
+      "legit_with_url.n"
+     ],
+     "operation": "percent",
+     "rounding": "half-up 1dp"
+    }
+   ]
+  },
+  {
+   "label": "Gap between the two",
+   "columns": [
+    {
+     "printed": "12.5 points",
+     "operation": "gap",
+     "left": [
+      "eval/results.json",
+      "kits.chainfish_harvest_detected",
+      "kits.n"
+     ],
+     "right": [
+      "eval/results.json",
+      "legit.chainfish_flagged",
+      "legit.n"
+     ],
+     "rounding": "half-up 1dp"
+    },
+    {
+     "printed": "44.6 points",
+     "operation": "gap",
+     "left": [
+      "eval/results.json",
+      "kits_with_url.chainfish_harvest_detected",
+      "kits_with_url.n"
+     ],
+     "right": [
+      "eval/results.json",
+      "legit_with_url.chainfish_flagged",
+      "legit_with_url.n"
+     ],
+     "rounding": "half-up 1dp"
+    }
+   ]
+  }
  ]
 }

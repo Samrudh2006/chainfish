@@ -20,7 +20,7 @@
       "file": "docs/BENCHMARK.md",
       "kind": "edit",
       "new": "| bare file | 11 | 9 | 19 | 32 |",
-      "old": "| bare file | 10 | 9 | 19 | 32 |",
+      "old": "| bare file | 10 | 13 | 19 | 23 |",
       "why": "a matrix cell that the committed run does not produce"
     },
     "scripts/check_checkout_bytes.py": {
@@ -143,7 +143,7 @@
           "file": "README.md",
           "kind": "edit",
           "new": "29/29 kits and 40/40 login pages",
-          "old": "29/29 kits and 41/41 login pages"
+          "old": "29/29 kits and 36/36 login pages"
         }
       ],
       "why": "a corpus count the manifest does not carry, with the mutated value asserted absent from the manifest itself (which carries 29 and 41 and not 40) before it is planted"
@@ -294,7 +294,7 @@
           "file": "README.md",
           "kind": "edit",
           "new": "| 25 | 21/29 (72.4%) | 30/41 (70.7%) |",
-          "old": "| 25 | 21/29 (72.4%) | 29/41 (70.7%) |"
+          "old": "| 25 | 21/29 (72.4%) | 29/36 (80.6%) |"
         }
       ],
       "why": "a threshold row whose count disagrees with the curve the file records, with the mutated value asserted absent from the exact row the README names (eval/thresholds.json rows[1], which carries 21, 25, 29, 41, 70.7 and 72.4 and not 30). A whole-tree grep would not have told anyone this: eval/results.json carries 30, and 26 of this repository's 26 numeric faults name a value that appears somewhere in the tree, so the tree is the wrong scope and the pointer is the right one."
@@ -327,8 +327,8 @@
         {
           "file": "README.md",
           "kind": "edit",
-          "new": "8/41 (22.0%)",
-          "old": "9/41 (22.0%)"
+          "new": "8/36 (36.1%)",
+          "old": "13/36 (36.1%)"
         },
         {
           "cmd": [

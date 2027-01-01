@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29T10:20:21Z",
+  "generated": "2027-01-01T21:00:31Z",
   "source": "github.com/SupportIntelligence/Icewater rules; pages from eval/corpus-manifest.json",
   "method": "yara.compile over every .yar/.yara in the checkout, then rules.match on each page; a page is flagged when at least one rule matches",
   "rule_files": 16432,
@@ -53,6 +53,10 @@
       "hits": []
     },
     {
+      "page": "chess.com__login.html",
+      "hits": []
+    },
+    {
       "page": "cnn.com__login.html",
       "hits": [
         "o2319_1972ea48c0000b32",
@@ -66,10 +70,6 @@
     },
     {
       "page": "ddnss.de__login.html",
-      "hits": []
-    },
-    {
-      "page": "deepl.com__login.html",
       "hits": []
     },
     {
@@ -367,5 +367,10 @@
       "path": "11126897531859220.php",
       "hits": []
     }
-  ]
+  ],
+  "measured_by": {
+    "script": "eval/icewater_remeasure.py",
+    "chainfish": "1.0.0",
+    "engine_sha256": "a17123d7331e606d7e31730dd804e6db77ec9f56c0ca5c61f7bfe96fd1328258"
+  }
 }

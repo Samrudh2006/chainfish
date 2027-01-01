@@ -36,9 +36,33 @@ NEUTRAL_URL = "https://account-verify.example/"
 
 
 def restore(manifest, repo, work):
+    """The kit pages named by the manifest, verified by sha256.
+
+    Since the corpus is a pinned release asset, the pages can be taken from the snapshot on disk
+    instead of from a fresh checkout of the upstream release: set CHAINFISH_CORPUS (the extracted
+    snapshot, whose layout eval/corpus-manifest.json names) and every page is copied out and hashed
+    here. A page that is present but does not hash to the manifest is missing, not accepted. With
+    no snapshot set, the old route - extracting the upstream zips and searching them for the same
+    hash - still works, so the record can be re-measured either way.
+    """
+    corpus = os.environ.get("CHAINFISH_CORPUS", "")
     pages = []
     missing = []
     for entry in manifest:
+        if corpus and entry.get("path"):
+            src = os.path.join(corpus, entry["path"])
+            if os.path.exists(src):
+                data = open(src, "rb").read()
+                if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+                    missing.append(entry["kit"])
+                    continue
+                dest = os.path.join(work, entry["kit"])
+                os.makedirs(dest, exist_ok=True)
+                hit = os.path.join(dest, os.path.basename(entry["path"]))
+                with open(hit, "wb") as fh:
+                    fh.write(data)
+                pages.append({"kit": entry["kit"], "path": hit, "sha256": entry["sha256"]})
+                continue
         zpath = os.path.join(repo, "collected_kits", entry["kit"] + ".zip")
         if not os.path.exists(zpath):
             missing.append(entry["kit"])

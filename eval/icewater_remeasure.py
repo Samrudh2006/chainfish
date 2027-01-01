@@ -27,6 +27,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, HERE)
 
 from kits_remeasure import restore  # noqa: E402
+import fingerprint  # noqa: E402
 
 OUT = os.path.join(HERE, "icewater-live.json")
 
@@ -34,7 +35,9 @@ OUT = os.path.join(HERE, "icewater-live.json")
 def main(argv=None):
     parser = argparse.ArgumentParser(description="match Icewater against the corpus")
     parser.add_argument("--rules", required=True, help="checkout of the Icewater repository")
-    parser.add_argument("--repo", required=True, help="checkout of the PhishingKitAnalysis repository")
+    parser.add_argument("--repo", default="",
+                        help="checkout of the PhishingKitAnalysis repository; not needed when "
+                             "CHAINFISH_CORPUS names the pinned snapshot")
     parser.add_argument("--legit-dir", default=None,
                         help="directory of refetched login pages (eval/legit_refetch.py) to measure false positives on")
     args = parser.parse_args(argv)
@@ -97,7 +100,8 @@ def main(argv=None):
         "missing": missing,
         "rows": rows,
     }
-    json.dump(summary, open(OUT, "w", encoding="utf-8"), indent=2)
+    json.dump(fingerprint.stamp(summary, "eval/icewater_remeasure.py"),
+              open(OUT, "w", encoding="utf-8"), indent=2)
     print(json.dumps({k: v for k, v in summary.items() if k != "rows"}, indent=2))
 
 

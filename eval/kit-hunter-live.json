@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-29T05:56:43Z",
+  "generated": "2027-01-01T21:00:23Z",
   "source": "github.com/SteveD3/kit_hunter (v2.6.5) over pages restored from eval/corpus-manifest.json",
   "method": "kit_hunter_2.py -d on the 29 restored kit pages; a page counts as flagged when the report lists it under 'files contain known phishing keywords'",
   "restored": 29,
   "missing": [],
   "exit_code": 0,
-  "seconds": 4.3,
+  "seconds": 4.4,
   "kits_flagged": 24,
   "kits_n": 29,
   "tag_files_fired": [
@@ -54,5 +54,10 @@
     "06012022115727-OneDrive__AA1.htm",
     "06062022094353-0002983310__index.php",
     "06082022092557-11126897531859220.php__11126897531859220.php"
-  ]
+  ],
+  "measured_by": {
+    "script": "eval/kit_hunter_remeasure.py",
+    "chainfish": "1.0.0",
+    "engine_sha256": "a17123d7331e606d7e31730dd804e6db77ec9f56c0ca5c61f7bfe96fd1328258"
+  }
 }

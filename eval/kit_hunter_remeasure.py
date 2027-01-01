@@ -27,6 +27,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 from kits_remeasure import restore  # noqa: E402
+import fingerprint  # noqa: E402
 
 OUT = os.path.join(HERE, "kit-hunter-live.json")
 
@@ -43,7 +44,9 @@ def parse_log(text):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="run Kit Hunter over the restored kits")
     parser.add_argument("--kit-hunter", required=True, help="checkout of SteveD3/kit_hunter")
-    parser.add_argument("--repo", required=True, help="checkout of the PhishingKitAnalysis repository")
+    parser.add_argument("--repo", default="",
+                        help="checkout of the PhishingKitAnalysis repository; not needed when "
+                             "CHAINFISH_CORPUS names the pinned snapshot")
     args = parser.parse_args(argv)
     manifest = json.load(open(os.path.join(HERE, "corpus-manifest.json"), encoding="utf-8"))["kits"]
     work = tempfile.mkdtemp(prefix="cf-kh-")
@@ -77,7 +80,8 @@ def main(argv=None):
             "matched_lines_with_a_form_action": [l.strip() for l in parsed["matched_lines"] if "action=" in l],
             "rows": parsed["flagged_files"],
         }
-        json.dump(summary, open(OUT, "w", encoding="utf-8"), indent=2)
+        json.dump(fingerprint.stamp(summary, "eval/kit_hunter_remeasure.py"),
+              open(OUT, "w", encoding="utf-8"), indent=2)
         print(json.dumps({k: v for k, v in summary.items() if k != "rows"}, indent=2))
     finally:
         shutil.rmtree(work, ignore_errors=True)

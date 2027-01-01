@@ -140,6 +140,46 @@ def staged_identity() -> List[str]:
 
 
 TRAILER = "Committed-by: scripts/commit.sh"
+WAIVERS = os.path.join(ROOT, "scripts", "commit_identity_waivers.json")
+
+
+def waivers() -> Tuple[dict, List[str]]:
+    """The commits waived by name, and every reason the file cannot be trusted.
+
+    A waiver is a named exception for one commit, never a window: an entry has to resolve to a
+    commit in this history, that commit has to be missing the trailer (a waiver for a commit that
+    carries it is dead weight hiding the next hand-made one), and the file has to say why it
+    exists at all. Anything else is a problem, not a skip.
+    """
+    import json
+    if not os.path.exists(WAIVERS):
+        return {}, []
+    with open(WAIVERS, encoding="utf-8") as fh:
+        try:
+            data = json.load(fh)
+        except ValueError as exc:
+            return {}, ["%s is not valid JSON: %s" % (WAIVERS, exc)]
+    problems = []
+    if not str(data.get("_why", "")).strip():
+        problems.append("%s has no _why: a waiver file has to say what it is for" % WAIVERS)
+    entries, seen = {}, set()
+    for entry in data.get("waivers", []):
+        sha = str(entry.get("sha", "")).strip()
+        if not sha or not entry.get("reason") or not entry.get("dated"):
+            problems.append("%s: an entry without sha, dated and reason is not a waiver" % WAIVERS)
+            continue
+        if sha in seen:
+            problems.append("%s: %s is waived twice" % (WAIVERS, sha))
+            continue
+        seen.add(sha)
+        entries[sha] = entry
+    return entries, problems
+
+
+def resolve(sha: str) -> str:
+    out = subprocess.run(["git", "-C", ROOT, "rev-parse", "--verify", "--quiet", sha + "^{commit}"],
+                         capture_output=True, text=True)
+    return out.stdout.strip()
 
 
 def bodies(limit: int = 0) -> List[Tuple[str, str]]:
@@ -177,9 +217,28 @@ def provenance_problems(history: List[Tuple[str, str]]) -> List[str]:
     boundary = next((i for i, (_sha, body) in enumerate(bodies) if TRAILER in body), None)
     if boundary is None:
         return []
-    return ["%s was committed after the script became the only path and does not carry %r; "
-            "commit through scripts/commit.sh" % (sha, TRAILER)
-            for sha, body in bodies[:boundary] if TRAILER not in body]
+    waived, problems = waivers()
+    short = {sha: body for sha, body in bodies}
+    for sha, entry in waived.items():
+        full = resolve(sha)
+        if not full:
+            problems.append("%s waives %s, which is not a commit in this history" % (WAIVERS, sha))
+            continue
+        match = [s for s in short if full.startswith(s)]
+        if not match:
+            problems.append("%s waives %s, which is not reachable from HEAD" % (WAIVERS, sha))
+        elif TRAILER in short[match[0]]:
+            problems.append("%s waives %s, which carries %r anyway - the waiver is dead weight"
+                            % (WAIVERS, match[0], TRAILER))
+    for sha, body in bodies[:boundary]:
+        if TRAILER in body:
+            continue
+        full = resolve(sha)
+        if full in waived:
+            continue
+        problems.append("%s was committed after the script became the only path and does not "
+                        "carry %r; commit through scripts/commit.sh" % (sha, TRAILER))
+    return problems
 
 
 

@@ -1,0 +1,15 @@
+{
+  "_why": "The commits that do not carry the 'Committed-by: scripts/commit.sh' trailer, each waived by name with the reason it was made by hand. The guard reads this file and refuses a waiver that names a commit not in this history, a commit that carries the trailer anyway, or a sha it cannot resolve - a waiver that has outlived its need hides the next hand-made commit behind an entry that was written for a different one. Nothing here covers a commit that is not listed.",
+  "waivers": [
+    {
+      "sha": "0834e89daab4ed58485cbd1cb46c1972acbad3dc",
+      "dated": "2027-01-02",
+      "reason": "Committed by hand, 2027-01-02, because the shared landing path was refusing every push: scripts/land.py appended the commit message and paths to its push command, so scripts/push.sh read the message as a branch name and exited on 'invalid refspec'. Identity was verified on this commit before the waiver was written - author and committer are both Venkata Satya Samrudh Dwivedula <samrudhdwivedula12@gmail.com> - and this is the change commit for that landing. It covers this commit only."
+    },
+    {
+      "sha": "3f6bc1a68469862458b73ea8511b3d18da9a5cb4",
+      "dated": "2027-01-02",
+      "reason": "Committed by hand in the same landing, for the same reason: its parent 0834e89 could not be pushed while land.py's push invocation was broken, so the build record that must land alone was committed by hand beside it. Identity verified on both author and committer as above. It covers this commit only."
+    }
+  ]
+}

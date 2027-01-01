@@ -42,6 +42,14 @@ import subprocess
 import sys
 import tempfile
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+try:  # a fixture that copies this file alone has no sibling helper, and no git work
+    import quiet_git  # noqa: E402  (the environment every git command runs with)
+    quiet_git.install()
+except ImportError:
+    quiet_git = None
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SETTINGS = os.path.join(ROOT, "scripts", "land.json")
 
@@ -126,7 +134,8 @@ def run_generators(conf: dict) -> list:
 def quiet_maintenance(root: str) -> list:
     """Turn off git's background repack here and read it back."""
     set_ = []
-    for key, value in (("gc.auto", "0"), ("maintenance.auto", "false")):
+    pairs = quiet_git.QUIET if quiet_git else (("gc.auto", "0"), ("maintenance.auto", "false"))
+    for key, value in pairs:
         subprocess.run(["git", "-C", root, "config", key, value], capture_output=True, text=True)
         back = subprocess.run(["git", "-C", root, "config", "--get", key],
                               capture_output=True, text=True).stdout.strip()

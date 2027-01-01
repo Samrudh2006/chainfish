@@ -9,6 +9,11 @@
       "from": 154,
       "to": 156,
       "why": "two cases for the build record: a files map that lists a subset of what serves is refused, and the pre-landing position (the record names HEAD while the page change is still uncommitted) is accepted, because without it no landing that carries a stamp could pass the gate"
+    },
+    {
+      "from": 156,
+      "to": 159,
+      "why": "two cases for the quiet-git environment (the pairs survive an environment that already carries some, and install puts them where a child inherits them) and one for the record's label: a record that names one commit and hashes another's bytes is refused"
     }
   ],
   "note": "Every movement of the static test count, from the count at the previous commit to the count at this one, with the reason. scripts/check_test_count_delta.py refuses a movement that is not explained here. Adding cases is an entry; losing them is a red build with a number attached. Entries are read as exact (from, to) pairs, so a stale entry does not cover a different movement."

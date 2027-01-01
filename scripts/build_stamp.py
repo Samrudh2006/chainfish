@@ -41,14 +41,19 @@ from __future__ import annotations
 import argparse
 import datetime
 import hashlib
+import io
 import json
 import os
 import re
 import subprocess
 import sys
+import tarfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from atomic_io import atomic_text  # noqa: E402  (a published file is written atomically or not at all)
+import quiet_git  # noqa: E402  (the environment every git command runs with)
+
+quiet_git.install()
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "docs", "index.html")
@@ -100,6 +105,29 @@ def uncommitted() -> list:
     for line in git("status", "--porcelain").splitlines():
         if line.strip():
             out.append(line[3:].strip().strip('"'))
+    return out
+
+
+def blobs_at(sha: str) -> dict:
+    """The served files as they exist in one commit, to the sha256 of their bytes.
+
+    A record carries a label and digests, and every comparison between the digests and a working
+    tree can agree while the label is false: a record written before the change it names was
+    committed hashes one tree and names another. This reads the tree the label points at, which is
+    the only comparison that asks whether the label is true.
+    """
+    data = subprocess.run(["git", "archive", "--format=tar", sha, "docs"], cwd=ROOT,
+                          capture_output=True, env=quiet_git.env())
+    if data.returncode != 0:
+        return {}
+    out = {}
+    with tarfile.open(fileobj=io.BytesIO(data.stdout)) as archive:
+        for member in archive.getmembers():
+            if not member.isfile() or member.name == RECORD_PATH:
+                continue
+            handle = archive.extractfile(member)
+            if handle is not None:
+                out[member.name] = hashlib.sha256(handle.read()).hexdigest()
     return out
 
 
@@ -202,6 +230,20 @@ def check() -> int:
             problems.append("%s hashes to %s and the record says %s: the record is stale, run "
                             "python3 scripts/build_stamp.py --write"
                             % (wrong[0], served[wrong[0]][:12], str(files[wrong[0]])[:12]))
+    if isinstance(files, dict) and files and re.fullmatch(r"[0-9a-f]{40}", named) and exists(named):
+        at_commit = blobs_at(named)
+        if at_commit:
+            label_wrong = sorted(path for path in files
+                                 if path in at_commit and files[path] != at_commit[path])
+            absent = sorted(path for path in files if path not in at_commit)
+            if label_wrong:
+                problems.append(
+                    "%s hashes to %s at %s and the record says %s: the record names one commit and "
+                    "hashes another's bytes" % (label_wrong[0], at_commit[label_wrong[0]][:12],
+                                                named[:9], str(files[label_wrong[0]])[:12]))
+            if absent:
+                problems.append("%s is in the record and not in %s, so the label names a commit "
+                                "that does not carry it" % (absent[0], named[:9]))
     if record.get("page") != "docs/index.html":
         problems.append("the record names page %r and the page this checks is docs/index.html"
                         % record.get("page"))

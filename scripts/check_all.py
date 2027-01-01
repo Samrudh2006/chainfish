@@ -29,6 +29,14 @@ import subprocess
 import sys
 import tempfile
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+try:  # a fixture that copies this file alone has no sibling helper, and no git work
+    import quiet_git  # noqa: E402  (the environment every git command runs with)
+    quiet_git.install()
+except ImportError:
+    quiet_git = None
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, "scripts", "check_all.json")
 GUARD_DIRS = [d for d in ("scripts", "bench") if os.path.isdir(os.path.join(ROOT, d))]

@@ -41,6 +41,11 @@ sys.path.insert(0, HERE)
 # The enumeration is check_all's, so a guard added tomorrow is in this harness the
 # same day. A second list here would be a memory of the first one.
 import check_all  # noqa: E402
+try:  # a fixture that copies this file alone has no sibling helper, and no git work
+    import quiet_git  # noqa: E402  (the environment every git command runs with)
+    quiet_git.install()
+except ImportError:
+    quiet_git = None
 
 ROOT = check_all.ROOT
 CONFIG = os.path.join(ROOT, "scripts", "check_all.json")

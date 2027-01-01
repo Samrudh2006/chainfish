@@ -169,6 +169,23 @@ class BuildStamp(unittest.TestCase):
         self.assertNotEqual(done.returncode, 0)
         self.assertIn("names page", done.stderr)
 
+    def test_a_record_naming_one_commit_and_hashing_anothers_bytes_is_refused(self) -> None:
+        """The fifth surface: every comparison can agree while the label is false.
+
+        Written the way ioctrace found it - the record is produced while the change is still
+        uncommitted, so it names HEAD and hashes the working tree. The working-tree comparison is
+        suspended for that state by design, so only the comparison against the named commit's own
+        blobs catches it.
+        """
+        self.write_page("page six")
+        done = subprocess.run([sys.executable, SCRIPT, "--write", "--root", self.repo],
+                              capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        done = self.check()
+        self.assertNotEqual(done.returncode, 0,
+                            "a record that names one commit and hashes another passed")
+        self.assertIn("names one commit and hashes another's bytes", done.stderr)
+
     def test_write_names_head_and_the_record_then_lands_alone(self) -> None:
         self.write_page("page five")
         self.commit("the change")

@@ -13,6 +13,10 @@ from __future__ import annotations
 
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fingerprint  # noqa: E402  (what produced this record, written into it)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RESULTS = os.path.join(HERE, "results.json")
@@ -41,7 +45,7 @@ def main() -> int:
     payload = {"source": "eval/results.json (per-file chainfish.score, bare-file run)",
                "rows": rows}
     with open(OUT, "w", encoding="utf-8") as fh:
-        json.dump(payload, fh, indent=2)
+        json.dump(fingerprint.stamp(payload, "eval/thresholds.py"), fh, indent=2)
         fh.write("\n")
     for row in rows:
         print("%2d  kits %d/%d (%.1f%%)  login %d/%d (%.1f%%)" % (

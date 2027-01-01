@@ -34,6 +34,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from chainfish import analyze, ingest, verify  # noqa: E402
+import fingerprint  # noqa: E402  (what produced this record, written into it)
 from chainfish.case import Case  # noqa: E402
 
 # The corpus is not in this repository: it is a pinned archive, and a clone that wants the same
@@ -303,7 +304,7 @@ def main(argv=None):
         "legit_rows": legit_rows,
     }
     with open(os.path.join(OUT, "results.json"), "w") as fh:
-        json.dump(results, fh, indent=2)
+        json.dump(fingerprint.stamp(results, "eval/run.py"), fh, indent=2)
     manifest = {"kits": kits, "legit": legit}
     try:  # the archive block names where this snapshot can be downloaded, and survives a re-measure
         with open(MANIFEST) as fh:
@@ -313,7 +314,7 @@ def main(argv=None):
     except (OSError, ValueError):
         pass
     with open(MANIFEST, "w") as fh:
-        json.dump(manifest, fh, indent=2)
+        json.dump(fingerprint.stamp(manifest, "eval/run.py"), fh, indent=2)
     print(json.dumps({k: results[k] for k in ("runtime_seconds", "kits", "legit")}, indent=2))
 
 

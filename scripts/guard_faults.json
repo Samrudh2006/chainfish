@@ -579,6 +579,15 @@
         ]
       },
       "why": "fetches the deployed site over the network; check_all.json excludes it from the build for that reason and names its nightly route. Its refusal is proved by hand instead: a doctored copy served locally gives exit 1 naming the changed byte and the missing file, and a base with no record gives exit 3"
+    },
+    "scripts/check_record_fingerprints.py": {
+      "kind": "cmd",
+      "cmd": [
+        "{python}",
+        "-c",
+        "import json\np = 'eval/results.json'\nd = json.load(open(p))\nd['measured_by']['engine_sha256'] = '0' * 64\njson.dump(d, open(p, 'w'), indent=2)\n"
+      ],
+      "why": "a record that names an engine which is not the tree's: the guard must refuse it and name the record, which is the whole point of a fingerprint - a number with nothing behind it is a claim about a tool that may no longer exist"
     }
   },
   "note": "One fault per guard, planted by scripts/check_guards_fail.py in a throwaway copy of the tree. Each entry names the file, the exact text to break, and why that break is the thing the guard exists to catch: a fault nobody can read the purpose of proves only that a guard can crash. The text must occur exactly once, or the harness refuses it, because a mutation that lands in five places cannot say which one the guard caught. kind is edit (text), create (a file that should not exist), truncate (a file left half-written) or cmd (a state git has to be put into, with cleanup saying how to put it back). kind skip carries the reason a guard cannot be faulted here. Every fault is expressed without a shell: cmd steps are argv lists and text changes are edit steps, because check_all --profile ci runs this on windows-latest too, where 'sh -c' is not there to run."

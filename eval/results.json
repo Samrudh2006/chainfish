@@ -1,6 +1,6 @@
 {
-  "generated": "2027-01-01T09:01:45Z",
-  "runtime_seconds": 39.7,
+  "generated": "2027-01-01T13:28:56Z",
+  "runtime_seconds": 39.0,
   "kits": {
     "n": 29,
     "chainfish_harvest_detected": 10,
@@ -2263,5 +2263,10 @@
         "error": "No module named 'phishkit'"
       }
     }
-  ]
+  ],
+  "measured_by": {
+    "script": "eval/run.py",
+    "chainfish": "1.0.0",
+    "engine_sha256": "a17123d7331e606d7e31730dd804e6db77ec9f56c0ca5c61f7bfe96fd1328258"
+  }
 }

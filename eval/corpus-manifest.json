@@ -400,5 +400,10 @@
     "snapshot": "2027-01-01",
     "layout": "corpus/kitx/<kit>/<page>, corpus/legit/<page>; unpack it and set CHAINFISH_CORPUS to the directory that contains corpus/ or its contents, then python3 eval/run.py re-derives every number here",
     "why": "the corpus is other people's page content, so it is pinned as a release asset rather than committed: the repository stays small, the snapshot is immutable, and its hash is in this file"
+  },
+  "measured_by": {
+    "script": "eval/run.py",
+    "chainfish": "1.0.0",
+    "engine_sha256": "a17123d7331e606d7e31730dd804e6db77ec9f56c0ca5c61f7bfe96fd1328258"
   }
 }

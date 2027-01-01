@@ -37,5 +37,10 @@
       "legit_n": 36,
       "legit_pct": 5.6
     }
-  ]
+  ],
+  "measured_by": {
+    "script": "eval/thresholds.py",
+    "chainfish": "1.0.0",
+    "engine_sha256": "a17123d7331e606d7e31730dd804e6db77ec9f56c0ca5c61f7bfe96fd1328258"
+  }
 }

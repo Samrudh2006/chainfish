@@ -1,9 +1,9 @@
 {
- "commit": "e500421cc382b9e863021fac161e5854e14508d3",
+ "commit": "cc9a6b6410ba75d48fa2d92ad9d9f2f0e1ac40ee",
  "files": {
   "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "docs/404.html": "d5ade0e867e8e6357cb645db315fd29ee2402842b39f5c9cadaafc237777764c",
-  "docs/BENCHMARK.md": "0ca23742deaa24344f21bd4c1d07b1950217173400f5ae222f6c724fe8ce518d",
+  "docs/BENCHMARK.md": "5c5c0c07e8c02be9dba9ac950cf73ded1116779093f3cfff8a45b6d88e757200",
   "docs/COMPARISON.md": "1bdc89ad12c4cac43990db4a759db2506a2c408c2e79e4c5b5bd617a011bea22",
   "docs/GUARDS.md": "d41f8c079d76ef89b9608d3b1a1ce3e333164469858b008d08454d0c1c804826",
   "docs/INCIDENTS.md": "80207ff2bdcaf227d8544755bf5b876619f163e941d34c272a67bd80e793d8e7",
@@ -28,7 +28,7 @@
   "docs/engine/chainfish/verify.py": "06d5902290345e993fab47eb96d702fde8cac70a68da4f0cae469fa0d0662492",
   "docs/engine/samples/legit-login-demo.html": "884043fd095970fe00a47f29d6522b3da9b14a3915146ed3486768e54d8f0c8e",
   "docs/engine/samples/office365-demo.html": "0910a14672d68cf395417978d21ea1ddd3b6e8fb8bf25a2ac9c30f7f2b5c689b",
-  "docs/facts.html": "836b7a0a0ffe18fce419a77b190f0d99a84a7bf3833d35a0f13d3fae4748124f",
+  "docs/facts.html": "6ccae3b23b4063d5e71107ed47b99431dd67e9468a0ab7c234239edb602580ca",
   "docs/favicon.svg": "527b170bf9a7b4e39ff7ac1d7a9fd45cd522feb89cc44c54f04f4ce7d2aa67df",
   "docs/fonts/0a7197f9e2dd.woff2": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be",
   "docs/fonts/2d6953d73355.woff2": "8f704806dbedeaaeca334b11ec348bc3ac3a439d6431544b3afb54f534ee4967",
@@ -39,12 +39,12 @@
   "docs/img/cf-hero-1440.png": "6b4e535316dd900cf17a319b41203a3af7b946e0155e48880f7c318d552369e7",
   "docs/img/chain-diagram-phone.svg": "8d6bb6dd5e6e35df545e7e57b0553b6074715fdb8f31a6501006de12a74445fc",
   "docs/img/chain-diagram.svg": "5f6306166e8aaff1540b848b11557a78508dd00aaa93020111b23b422106d261",
-  "docs/img/chainfish-header.svg": "2177b36fa683256730cdcac0b31fffe2fe6a02b291ff04103300315a1f7774d1",
-  "docs/img/curve-kit-legit.svg": "380f63850b46e4e75d2e340cf1e102c366c29d0d9ce2b6bb0843d1c1f29e904d",
+  "docs/img/chainfish-header.svg": "614e67704eb891c9e42c641b52599c0488c2b9b63ce4f0b8ef59b688eb853983",
+  "docs/img/curve-kit-legit.svg": "db61a3ff586014092a1bb9cb6aa50f3651668e9091e5913a5a65d982c97eb733",
   "docs/img/curve-phreshphish.svg": "13b525697bdf06af4360127defd0b7891355e81ae635d546cc8f8ce3d78e78a4",
   "docs/img/custody-artefacts.svg": "35368d6455fdb3ac827b626ee8efd6ec4ade587f71bb53382c674d284243b89e",
   "docs/img/gap-phreshphish.svg": "6da736fadadab1b4d097f0a3bd8def4f8c0a0f42aaa43c48ee0708213e2368f7",
-  "docs/index.html": "8efee52de6d9d658536bcf1521ad995c844f0f1701e6896ad8156c1512b3f45c",
+  "docs/index.html": "4263588ea6e85308b1abca1c24662ba5dabf1cca51aeb500e73d3ad43f524db3",
   "docs/mech.js": "9160f9be7f4f3fd22b776b4d4fe0f124165182437a5a5713346f7b97f98b5733",
   "docs/privacy.html": "843d6d48a3ee2f35c7e41409b9c2aaa41ee13002b94d169a6a1e1a9da9bb06ef",
   "docs/readme-arithmetic.json": "151d35bd8254b8caa1b640f4f86dd885a75bfdb007d37fac480e963b7488b09b",
@@ -55,8 +55,8 @@
   "docs/system.js": "51ebac310035b1dbd56114b5e7733b35d75b1bdf2dec86820d5abae38149e2d8",
   "docs/terms.html": "624c59a444d104e33ad26d76c0e417126c37fcb46318113edadcc3b547a8ded5"
  },
- "generated": "2027-01-01T08:02:54Z",
+ "generated": "2027-01-01T10:36:32Z",
  "means": "the commit whose files this record describes: the record lands in its own commit on top of it, so the diff between this commit and the build is the record file alone, which is what a reader can check without trusting this repository",
  "page": "docs/index.html",
- "short": "e500421cc"
+ "short": "cc9a6b641"
 }

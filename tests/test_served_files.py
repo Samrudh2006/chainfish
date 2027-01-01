@@ -51,6 +51,17 @@ class ServedFiles(unittest.TestCase):
         shutil.copytree(os.path.join(ROOT, "docs"), self.site)
         with open(os.path.join(self.site, "build.json"), encoding="utf-8") as fh:
             self.record = json.load(fh)
+        # The fixture builds its own record from the bytes it serves, rather than trusting the
+        # tree's record to be stamped: a landing in progress edits a page before it rewrites the
+        # record, and a test that copied the stale record would fail for a reason that has nothing
+        # to do with the check.
+        self.record["files"] = {
+            "docs/" + os.path.relpath(os.path.join(dirpath, name), self.site): hashlib.sha256(
+                open(os.path.join(dirpath, name), "rb").read()).hexdigest()
+            for dirpath, _dirnames, names in os.walk(self.site) for name in names
+            if name != "build.json"
+        }
+        self.write_record()
         self.server, self.base = serve(self.site)
 
     def tearDown(self) -> None:

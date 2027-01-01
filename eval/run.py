@@ -128,14 +128,21 @@ def run_password_grep(path):
     return {"flagged": bool(PASSWORD.search(data))}
 
 
-def run_phishkit(path):
+def run_phishkit(path, page_url=None):
+    """phishkit-analyzer on the same bytes, at the same URL if one is given.
+
+    The comparison is only fair with the same inputs: chainfish is measured bare and with a page
+    URL, so the baseline is too. It is a checkout rather than a package on PyPI (pip has no
+    distribution for it), installed from github.com/B0bTheSkull/phishkit-analyzer at the commit
+    named in eval/baselines.json.
+    """
     try:
         from phishkit.analyzer import analyze_html
     except Exception as exc:
         return {"error": str(exc)}
     text = open(path, "rb").read().decode("utf-8", "replace")
     try:
-        rep = analyze_html(text, page_url=None)
+        rep = analyze_html(text, page_url=page_url)
     except TypeError:
         try:
             rep = analyze_html(text)
@@ -237,6 +244,7 @@ def main(argv=None):
         row["chainfish_with_url"] = run_chainfish(page_path(page), page_url="https://account-verify.example/")
         row["password_grep"] = run_password_grep(page_path(page))
         row["phishkit"] = run_phishkit(page_path(page))
+        row["phishkit_with_url"] = run_phishkit(page_path(page), page_url="https://account-verify.example/")
         kit_rows.append(row)
     legit_rows = []
     for page in legit:
@@ -245,6 +253,7 @@ def main(argv=None):
         row["chainfish_with_url"] = run_chainfish(page_path(page), page_url="https://" + page["host"] + "/")
         row["password_grep"] = run_password_grep(page_path(page))
         row["phishkit"] = run_phishkit(page_path(page))
+        row["phishkit_with_url"] = run_phishkit(page_path(page), page_url="https://" + page["host"] + "/")
         legit_rows.append(row)
     elapsed = round(time.time() - t0, 1)
 
@@ -271,6 +280,8 @@ def main(argv=None):
             "password_grep": base_detect(kit_rows, "password_grep"),
             "phishkit": base_detect(kit_rows, "phishkit"),
             "phishkit_errors": sum(1 for r in kit_rows if "error" in r["phishkit"]),
+            "phishkit_with_url": base_detect(kit_rows, "phishkit_with_url"),
+            "phishkit_with_url_errors": sum(1 for r in kit_rows if "error" in r["phishkit_with_url"]),
         },
         "legit": {
             "n": len(legit_rows),
@@ -288,6 +299,8 @@ def main(argv=None):
             "password_grep": base_detect(legit_rows, "password_grep"),
             "phishkit": base_detect(legit_rows, "phishkit"),
             "phishkit_errors": sum(1 for r in legit_rows if "error" in r["phishkit"]),
+            "phishkit_with_url": base_detect(legit_rows, "phishkit_with_url"),
+            "phishkit_with_url_errors": sum(1 for r in legit_rows if "error" in r["phishkit_with_url"]),
         },
         "kits_with_url": {
             "n": len(kit_rows),

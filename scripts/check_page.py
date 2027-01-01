@@ -52,6 +52,7 @@ ALLOWED = {
     "2026": "the year in the footer and in capture dates",
     "2027": "the year the corpus drift was measured, in eval/corpus-drift.json",
     "+34.5": "the gap between two committed rates, 69.0% of kits with a URL against 34.5% without",
+    "0.1": "the phishkit-analyzer version the baseline was measured at, named on the facts page",
     "-1.6": "the gap between two committed rates on login pages, 36.1% bare against 30.6% with a URL",
     "365": "Office 365, the product the sample page impersonates",
     "100": "the Tranco top 100k, the list the tool ships",
@@ -99,7 +100,9 @@ def rendered(value) -> set[str]:
 # are not measurements: headings, the year, and the two numbers in the note about
 # speed, which is a statement about what was not measured rather than a result.
 ALLOWED_FACTS = {
+    "0.1": "the phishkit-analyzer version the baseline was measured at, named on the facts page",
     "+34.5": "the gap between two committed rates, 69.0% of kits with a URL against 34.5% without",
+    "0.1": "the phishkit-analyzer version the baseline was measured at, named on the facts page",
     "-1.6": "the gap between two committed rates on login pages, 36.1% bare against 30.6% with a URL",
     "1": "section heading",
     "2": "section heading",

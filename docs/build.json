@@ -1,5 +1,5 @@
 {
- "commit": "f2a6d71110068e73b3ce10cc97600fee5e5d0318",
+ "commit": "b4713a4659b5b0a31764670e21b55d36e1d79772",
  "files": {
   "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "docs/404.html": "d5ade0e867e8e6357cb645db315fd29ee2402842b39f5c9cadaafc237777764c",
@@ -28,7 +28,7 @@
   "docs/engine/chainfish/verify.py": "06d5902290345e993fab47eb96d702fde8cac70a68da4f0cae469fa0d0662492",
   "docs/engine/samples/legit-login-demo.html": "884043fd095970fe00a47f29d6522b3da9b14a3915146ed3486768e54d8f0c8e",
   "docs/engine/samples/office365-demo.html": "0910a14672d68cf395417978d21ea1ddd3b6e8fb8bf25a2ac9c30f7f2b5c689b",
-  "docs/facts.html": "6ccae3b23b4063d5e71107ed47b99431dd67e9468a0ab7c234239edb602580ca",
+  "docs/facts.html": "35777130ce40de7814253e0a81b211f3e00ac9be671bb996133b8d1ff79bdecc",
   "docs/favicon.svg": "527b170bf9a7b4e39ff7ac1d7a9fd45cd522feb89cc44c54f04f4ce7d2aa67df",
   "docs/fonts/0a7197f9e2dd.woff2": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be",
   "docs/fonts/2d6953d73355.woff2": "8f704806dbedeaaeca334b11ec348bc3ac3a439d6431544b3afb54f534ee4967",
@@ -55,8 +55,8 @@
   "docs/system.js": "51ebac310035b1dbd56114b5e7733b35d75b1bdf2dec86820d5abae38149e2d8",
   "docs/terms.html": "624c59a444d104e33ad26d76c0e417126c37fcb46318113edadcc3b547a8ded5"
  },
- "generated": "2027-01-01T13:33:02Z",
+ "generated": "2027-01-01T15:11:18Z",
  "means": "the commit whose files this record describes: the record lands in its own commit on top of it, so the diff between this commit and the build is the record file alone, which is what a reader can check without trusting this repository",
  "page": "docs/index.html",
- "short": "f2a6d7111"
+ "short": "b4713a465"
 }

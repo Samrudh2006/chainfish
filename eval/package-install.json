@@ -1,0 +1,40 @@
+{
+  "generated": "2027-01-01T23:57:59Z",
+  "head": "97f43213d4b05c3a88bb2e3d3b080c552273ba15",
+  "version": "1.0.0",
+  "entry_point": "chainfish",
+  "python": "3.10.12",
+  "install": {
+    "ok": true,
+    "seconds": 2.55,
+    "venv_build_seconds": 2.04,
+    "stderr_tail": []
+  },
+  "entry_point_exists": true,
+  "version_command": {
+    "exit": 0,
+    "stdout": "1.0.0",
+    "seconds": 0.06
+  },
+  "analyze": {
+    "exit": 0,
+    "verdict": "weak-signal",
+    "score": 29,
+    "seconds": 0.07,
+    "written_outside_the_venv": [
+      "/tmp/package-install-504_alq3/elsewhere/case-20270101T235759Z"
+    ]
+  },
+  "parity_row": {
+    "verdict": "weak-signal",
+    "score": 29
+  },
+  "agrees_with_parity": true,
+  "method": "git archive HEAD into a temporary directory, python -m venv, pip install . into it, then run the entry point from a third directory and read the verdict it printed",
+  "problems": [],
+  "measured_by": {
+    "script": "eval/package_install.py",
+    "chainfish": "1.0.0",
+    "engine_sha256": "a17123d7331e606d7e31730dd804e6db77ec9f56c0ca5c61f7bfe96fd1328258"
+  }
+}

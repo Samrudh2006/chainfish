@@ -562,3 +562,23 @@ gate because it reads the record; only the visit itself needs Chrome and the CDN
 
 The rule, in one line: a claim about what a page does for a person is measured by driving the page,
 and the measurement is stored where the next change will trip over it.
+
+## A claim about installing is measured by installing it
+
+The bar this repository is held to says a stranger clones it, installs it and runs it from a
+terminal. That sentence sat on the page for a year with nothing behind it: every published number
+came from running the checkout in place, which is a different thing from installing the package.
+
+`eval/package_install.py` measures it the way a stranger would meet it - `git archive HEAD` (the
+committed tree, not the working copy), a fresh `venv`, `pip install .` into it, then the entry
+point run from a third directory that is neither the checkout nor the package. It records the
+version, the entry point, the install time, the verdict and score, whether they match the command
+line's row in `eval/engine-parity.json`, and every path the run wrote outside the virtual
+environment (the case directory it leaves in the caller's directory is named there rather than
+hidden).
+
+`scripts/check_package_install.py` reads that record and refuses when the package has moved since:
+a version bump, a renamed console script, or a change to the command line's answer for the sample
+all invalidate it. Measured on 2 Jan 2027: chainfish 1.0.0 installed from the committed tree in
+2.55 s, and answered WEAK-SIGNAL 29/100 in 0.07 s from an unrelated directory - the same verdict
+and score the command line gives for the same page.

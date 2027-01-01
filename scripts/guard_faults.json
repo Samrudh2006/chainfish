@@ -602,6 +602,13 @@
    "old": "<title>chainfish console - analyse a kit in this tab</title>",
    "new": "<title>chainfish console - analyse a kit in this tab, edited without a visit</title>",
    "why": "a console edited after it was last walked in a browser: the record still describes the old bytes, which is exactly the state a lane reaches by assuming the check instead of running it"
+  },
+  "scripts/check_package_install.py": {
+   "kind": "edit",
+   "file": "pyproject.toml",
+   "old": "version = \"1.0.0\"",
+   "new": "version = \"1.0.1\"",
+   "why": "a package version bumped without installing it again: the record then describes a package that is no longer the one in the tree, which is the state a lane reaches by trusting prose instead of a run"
   }
  },
  "note": "One fault per guard, planted by scripts/check_guards_fail.py in a throwaway copy of the tree. Each entry names the file, the exact text to break, and why that break is the thing the guard exists to catch: a fault nobody can read the purpose of proves only that a guard can crash. The text must occur exactly once, or the harness refuses it, because a mutation that lands in five places cannot say which one the guard caught. kind is edit (text), create (a file that should not exist), truncate (a file left half-written) or cmd (a state git has to be put into, with cleanup saying how to put it back). kind skip carries the reason a guard cannot be faulted here. Every fault is expressed without a shell: cmd steps are argv lists and text changes are edit steps, because check_all --profile ci runs this on windows-latest too, where 'sh -c' is not there to run."

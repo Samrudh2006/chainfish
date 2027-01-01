@@ -428,7 +428,7 @@
       ". Press Run and the same page is analysed in this tab, from the same bytes, and the label changes to say so.";
   }
 
-  function showVerdict(text) {
+  function showVerdict(text, context) {
     // The tool's summary indents its labels by two spaces. This pattern was anchored to a
     // column-0 "verdict", so when the command line started laying its labels out with an
     // indent the reader's own verdict stopped being promoted at all: the panel kept the
@@ -448,10 +448,15 @@
     // The reader's verdict takes the demo's place, so it carries the same provenance the demo
     // does: what it was run on, and how long it took. A promoted score with nothing beside it
     // is a number the reader cannot place.
-    var source = ownSourceName || "your page";
-    var host = ownSourceUrl ? "with the page address" : "without a page address";
+    // The same slot carries two different runs: the visitor's own page, and the sample computed
+    // in this tab. Each names itself, because "your verdict" over the sample's numbers is the
+    // same confusion in the other direction.
+    context = context || {};
+    var label = context.label || "verdict";
+    var source = context.source || "this page";
+    var host = context.address || "no page address given";
     verdictEl.innerHTML =
-      '<div class="' + cls + '"><span class="lab">your verdict</span><b>' + esc(m[1]) + "</b></div>" +
+      '<div class="' + cls + '"><span class="lab">' + esc(label) + '</span><b>' + esc(m[1]) + "</b></div>" +
       '<div><span class="lab">score</span><b>' + m[2] + "/100</b></div>" +
       '<div><span class="lab">findings</span><b>' + findings + "</b></div>" +
       '<div><span class="lab">input</span><b>' + esc(source) + "</b></div>" +
@@ -491,7 +496,8 @@
         ].join("\n"));
         timing.textContent = "computed in this tab, just now · " + Math.round(performance.now() - started) + " ms";
         out.innerHTML = colour(text);
-        showVerdict(text);
+        showVerdict(text, {label: "verdict, computed here", source: s.file,
+                           address: s.url ? "with the sample's page address" : "without a page address"});
         cmp.hidden = false;
         cmp.textContent = "This is computed in this tab, just now, from the bytes this page just read - not the published result.";
         statusEl.textContent = "analysis finished";
@@ -634,7 +640,8 @@
           // with markup in it is displayed and not run.
           var shown = String(result).split("/work/").join("");
           out.innerHTML = colour(shown);
-          showVerdict(result);
+          showVerdict(result, {label: "your verdict", source: ownSourceName || "your page",
+                               address: ownSourceUrl ? "with the page address" : "without a page address"});
           var wroteCase = result.indexOf("exit 0") >= 0;
           // The tool warns in the text when a page address could not be read. The status line
           // carries it too, because a reader who pasted something and got a score has no other

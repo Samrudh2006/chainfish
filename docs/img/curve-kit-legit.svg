@@ -21,11 +21,11 @@
   <circle cx="265.8" cy="120.5" r="3" fill="#B3261E"/>
   <circle cx="408.2" cy="200.9" r="3" fill="#B3261E"/>
   <circle cx="550.8" cy="244.7" r="3" fill="#B3261E"/>
-  <path d="M123.2,87.9 L265.8,124.1 L408.2,227.4 L550.8,274.0" fill="none" stroke="#57575c" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>
-  <circle cx="123.2" cy="87.9" r="3" fill="#57575c"/>
-  <circle cx="265.8" cy="124.1" r="3" fill="#57575c"/>
-  <circle cx="408.2" cy="227.4" r="3" fill="#57575c"/>
-  <circle cx="550.8" cy="274.0" r="3" fill="#57575c"/>
+  <path d="M123.2,67.9 L265.8,103.1 L408.2,197.5 L550.8,262.1" fill="none" stroke="#57575c" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>
+  <circle cx="123.2" cy="67.9" r="3" fill="#57575c"/>
+  <circle cx="265.8" cy="103.1" r="3" fill="#57575c"/>
+  <circle cx="408.2" cy="197.5" r="3" fill="#57575c"/>
+  <circle cx="550.8" cy="262.1" r="3" fill="#57575c"/>
   <text x="123.2" y="68.6" font-family="ui-monospace,monospace" font-size="9.5" fill="#B3261E" text-anchor="middle">93.1%</text>
   <text x="265.8" y="112.5" font-family="ui-monospace,monospace" font-size="9.5" fill="#B3261E" text-anchor="middle">72.4%</text>
   <text x="408.2" y="192.9" font-family="ui-monospace,monospace" font-size="9.5" fill="#B3261E" text-anchor="middle">34.5%</text>

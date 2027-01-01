@@ -1,10 +1,10 @@
 {
-  "generated": "2026-12-24T07:27:28Z",
-  "runtime_seconds": 18.2,
+  "generated": "2027-01-01T09:01:45Z",
+  "runtime_seconds": 39.7,
   "kits": {
     "n": 29,
     "chainfish_harvest_detected": 10,
-    "chainfish_exfil_named": 9,
+    "chainfish_exfil_named": 10,
     "chainfish_verify_pass": 29,
     "password_grep": [
       29,
@@ -17,28 +17,28 @@
     "phishkit_errors": 29
   },
   "legit": {
-    "n": 41,
-    "chainfish_flagged": 9,
-    "chainfish_verify_pass": 41,
-    "password_grep": [
-      41,
-      41
-    ],
-    "phishkit": [
-      0,
-      0
-    ],
-    "phishkit_errors": 41,
-    "distinct_sha256": 40,
+    "n": 36,
+    "distinct_sha256": 35,
     "duplicate_byte_sets": [
       {
-        "sha256": "50531046b86f682833f10f43bd3fdad803a9f6008947d73d41418ad00e8e6bd0",
+        "sha256": "2c22ae9b4b3f71ad58e58b8d262d179f817ec4c9e01b84d5101401a73de1f394",
         "hosts": [
           "wpguardian.com",
           "wpguardian.io"
         ]
       }
-    ]
+    ],
+    "chainfish_flagged": 13,
+    "chainfish_verify_pass": 36,
+    "password_grep": [
+      36,
+      36
+    ],
+    "phishkit": [
+      0,
+      0
+    ],
+    "phishkit_errors": 36
   },
   "kits_with_url": {
     "n": 29,
@@ -46,13 +46,13 @@
     "chainfish_verify_pass": 29
   },
   "legit_with_url": {
-    "n": 41,
-    "chainfish_flagged": 10,
-    "chainfish_verify_pass": 41
+    "n": 36,
+    "chainfish_flagged": 11,
+    "chainfish_verify_pass": 36
   },
   "kit_rows": [
     {
-      "path": "/workspace/corpus/kitx/01022022164009-TOOFINE/1/2.php",
+      "path": "kitx/01022022164009-TOOFINE/1/2.php",
       "kit": "01022022164009-TOOFINE",
       "sha256": "749ba2c7c8197d1ff7fe9ec17169c0dd608911d382a5f5da8abd23fbed6f6fad",
       "bytes": 7531,
@@ -86,7 +86,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/01182022234529-CN4E/CN4E/cn4/index.html",
+      "path": "kitx/01182022234529-CN4E/CN4E/cn4/index.html",
       "kit": "01182022234529-CN4E",
       "sha256": "5d07d0d93f79c6c304d8331cfe2d5cf6f4fda7f1888de516768465e3b0b660b8",
       "bytes": 7783,
@@ -120,7 +120,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/01252022233244-Office365/Office365/Office365/index.html",
+      "path": "kitx/01252022233244-Office365/Office365/Office365/index.html",
       "kit": "01252022233244-Office365",
       "sha256": "0b7f63a41c461b413021f3a3d6513ccd99820db708f1cc22259875ad585dd445",
       "bytes": 7555,
@@ -154,7 +154,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/01312022212301-Linkedin/New folder/Linkedin1/index.html",
+      "path": "kitx/01312022212301-Linkedin/New folder/Linkedin1/index.html",
       "kit": "01312022212301-Linkedin",
       "sha256": "9c33c13b735ca5d8435e826c5b3b5cc3cb8a656917e494e32a92524b74e8d4fc",
       "bytes": 24068,
@@ -188,7 +188,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/02012022175019-OneDrive-SharePoint-Diff/on/error.php",
+      "path": "kitx/02012022175019-OneDrive-SharePoint-Diff/on/error.php",
       "kit": "02012022175019-OneDrive-SharePoint-Diff",
       "sha256": "dc072a285e6515b746b9172cc649c1d806ac5bb62fc0c879f17b265adced2ca9",
       "bytes": 40117,
@@ -222,7 +222,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/02032022200234-Owa/Owa/index.php",
+      "path": "kitx/02032022200234-Owa/Owa/index.php",
       "kit": "02032022200234-Owa",
       "sha256": "7a352c0d2c41a4b5746873800e2a981e01ad8ae09d9230ece7b6ad133372ff1a",
       "bytes": 22462,
@@ -256,7 +256,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/02052022091857-onedrive/onedrive/index2.php",
+      "path": "kitx/02052022091857-onedrive/onedrive/index2.php",
       "kit": "02052022091857-onedrive",
       "sha256": "ab8a09fa191dae8597518bbdc630a759e74b0cdd4f9dc1f3edcaa1878cd79a53",
       "bytes": 12838,
@@ -290,7 +290,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/02092022214456-officecom/officecom/pass.php",
+      "path": "kitx/02092022214456-officecom/officecom/pass.php",
       "kit": "02092022214456-officecom",
       "sha256": "b213d309b027abe9cbb2c9fd9ef5007112076431836a22412332ed1d05fba746",
       "bytes": 5896,
@@ -324,7 +324,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/02172022091958-https/https/1/http.tuya.com.co/Login.html",
+      "path": "kitx/02172022091958-https/https/1/http.tuya.com.co/Login.html",
       "kit": "02172022091958-https",
       "sha256": "2a687598ee735df432c1cc93c50a49ca89099d7a511150e02b4f726ea26a407b",
       "bytes": 76914,
@@ -358,7 +358,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/03042022090240-allDomainEnglish/english/index.php",
+      "path": "kitx/03042022090240-allDomainEnglish/english/index.php",
       "kit": "03042022090240-allDomainEnglish",
       "sha256": "a2318eeb5839c51651090c1d2215e4beb9165043bb2bda60ddf6c096550a1b3a",
       "bytes": 4567,
@@ -392,7 +392,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/03182022091237-78569/78569/index.php",
+      "path": "kitx/03182022091237-78569/78569/index.php",
       "kit": "03182022091237-78569",
       "sha256": "f47925f31ee0c663307ac707831e16faafd33db99c377d8141720840af08b5e9",
       "bytes": 39519,
@@ -426,7 +426,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/03242022090859-auth.sso.biglobe.ne.jp3/auth.sso.biglobe.ne.jp3/W/index.php",
+      "path": "kitx/03242022090859-auth.sso.biglobe.ne.jp3/auth.sso.biglobe.ne.jp3/W/index.php",
       "kit": "03242022090859-auth.sso.biglobe.ne.jp3",
       "sha256": "18e3196a32bf0581d516be76c8e3d8218e1212efa810a78ac09be21df1a8008c",
       "bytes": 57844,
@@ -460,7 +460,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/03312022091020-OneDrivePage/OneDrivePage/index.php",
+      "path": "kitx/03312022091020-OneDrivePage/OneDrivePage/index.php",
       "kit": "03312022091020-OneDrivePage",
       "sha256": "4bb158f1971f05a1036056c4c196a1a42cb3aa6d016b2f991d940ec59444f53d",
       "bytes": 425778,
@@ -494,7 +494,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/04022022091935-square-working/lojhjfhg587g85g7hfghifg58g7h5h58g.php",
+      "path": "kitx/04022022091935-square-working/lojhjfhg587g85g7hfghifg58g7h5h58g.php",
       "kit": "04022022091935-square-working",
       "sha256": "ffd6beeeab3315039b8df64a5f445ebfa500c2f599ab5c8df8297e021840a180",
       "bytes": 9406,
@@ -528,7 +528,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/04052022091648-zk.t/zk.t/app/index.php",
+      "path": "kitx/04052022091648-zk.t/zk.t/app/index.php",
       "kit": "04052022091648-zk.t",
       "sha256": "13f793051ac3fba5ac021989de15784b7341a3b7150bdbc3b1b5199861fbfcfb",
       "bytes": 4113,
@@ -562,7 +562,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/04072022091423-Einlog/Einlog/Gennog/Verwalt/Ywxvb/Freuen/EgEPfl/confir.php",
+      "path": "kitx/04072022091423-Einlog/Einlog/Gennog/Verwalt/Ywxvb/Freuen/EgEPfl/confir.php",
       "kit": "04072022091423-Einlog",
       "sha256": "96abaa7ddbb39558dc8721b973ce00561c2d8a5f68620e5bba11da38b51a94c0",
       "bytes": 8473,
@@ -596,7 +596,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/04092021141358-btele/btele/index.php",
+      "path": "kitx/04092021141358-btele/btele/index.php",
       "kit": "04092021141358-btele",
       "sha256": "c335d680fbb896b66c6c71d30253638b04abdd6175fae31402a6123432151a8a",
       "bytes": 11054,
@@ -630,7 +630,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/04102022090408-mtbnemail/mtbnemail/email.htm",
+      "path": "kitx/04102022090408-mtbnemail/mtbnemail/email.htm",
       "kit": "04102022090408-mtbnemail",
       "sha256": "1f455a5b80d8b4e559a97e843b5ec3c40261c72a1957cd8b2d8684412e23cb46",
       "bytes": 19007,
@@ -664,7 +664,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/04152022175242-IsraelPost/IsraelPost/wp-login.php",
+      "path": "kitx/04152022175242-IsraelPost/IsraelPost/wp-login.php",
       "kit": "04152022175242-IsraelPost",
       "sha256": "c41434e494fa153292af582db86d7fd177070116e020ef1356ebcf4ae8c72ad0",
       "bytes": 45463,
@@ -698,7 +698,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/04232022144659-MSthOffice/office/pass.php",
+      "path": "kitx/04232022144659-MSthOffice/office/pass.php",
       "kit": "04232022144659-MSthOffice",
       "sha256": "981b6ef9809538f31895fb3fa64fd1f10c4f82cd0d5e19d6000d29f4e89e36d1",
       "bytes": 5759,
@@ -732,7 +732,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/04242022101657-fleek/prowns/pinto/index.html",
+      "path": "kitx/04242022101657-fleek/prowns/pinto/index.html",
       "kit": "04242022101657-fleek",
       "sha256": "95b604ecb2b96951ec97223a69fefabc2b7ee5b8a10addcde4a85db51f3e5f1e",
       "bytes": 230615,
@@ -766,7 +766,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/04302022090236-PP-EN/PP-EN/login.php",
+      "path": "kitx/04302022090236-PP-EN/PP-EN/login.php",
       "kit": "04302022090236-PP-EN",
       "sha256": "b38a540406d339882a12d2d5294db74ff3c9a64972a6e205527ed0fb8f426fee",
       "bytes": 72141,
@@ -800,7 +800,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/05122022133435-DHL33/DHL33/DHL33/D2017HL/index2/c5gjogll0idrwpodqjbbfzj3.php",
+      "path": "kitx/05122022133435-DHL33/DHL33/DHL33/D2017HL/index2/c5gjogll0idrwpodqjbbfzj3.php",
       "kit": "05122022133435-DHL33",
       "sha256": "cbd9f7f4559b78b6d0e76135f1eb7efcd9f26b93f96586430e123112bedbec40",
       "bytes": 3489,
@@ -834,7 +834,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/05172022090102-form-request/form-request/banane.php",
+      "path": "kitx/05172022090102-form-request/form-request/banane.php",
       "kit": "05172022090102-form-request",
       "sha256": "6decb6124215d227e79e6f2ae9c1b2d1ed2900cc4e198f36e3f72f75d570003b",
       "bytes": 3513,
@@ -868,7 +868,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/05192022140221-53rdbank/53rdbank/login/index.php",
+      "path": "kitx/05192022140221-53rdbank/53rdbank/login/index.php",
       "kit": "05192022140221-53rdbank",
       "sha256": "7910a81f082a6310762b64ff4701a03098f832c9f2f389cf63e2ba59f25fa28f",
       "bytes": 36265,
@@ -902,7 +902,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/05242022090442-absa2022/absa2022/betv/cam.php",
+      "path": "kitx/05242022090442-absa2022/absa2022/betv/cam.php",
       "kit": "05242022090442-absa2022",
       "sha256": "31b29ab7247851ca99a68e502411c825c03b04bbdfc03036c74b8603e30225df",
       "bytes": 29558,
@@ -936,7 +936,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/06012022115727-OneDrive/newyear/xb/AA1.htm",
+      "path": "kitx/06012022115727-OneDrive/newyear/xb/AA1.htm",
       "kit": "06012022115727-OneDrive",
       "sha256": "1df2f6846245cd9b074df46b4f4c17d484e6751b53a9a8c615815a06ed76c42f",
       "bytes": 1774,
@@ -970,7 +970,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/06062022094353-0002983310/0002983310/index.php",
+      "path": "kitx/06062022094353-0002983310/0002983310/index.php",
       "kit": "06062022094353-0002983310",
       "sha256": "19c55e9917233e61e75e92ad5739c188f8fb6718d2cd42459791463632686360",
       "bytes": 15180,
@@ -1004,7 +1004,7 @@
       }
     },
     {
-      "path": "/workspace/corpus/kitx/06082022092557-11126897531859220.php/11126897531859220.php",
+      "path": "kitx/06082022092557-11126897531859220.php/11126897531859220.php",
       "kit": "06082022092557-11126897531859220.php",
       "sha256": "c6ac4308e6b02c9431c6de8fe6703aed7a1158939be817a657d9a32001b7c1d6",
       "bytes": 9471,
@@ -1040,65 +1040,65 @@
   ],
   "legit_rows": [
     {
-      "path": "/workspace/corpus/legit/amazon.co.jp__login.html",
+      "path": "legit/amazon.co.jp__login.html",
       "host": "amazon.co.jp",
-      "sha256": "2187dc9f98bf3db859e82779320a54bc238000d4dbebf9cf24176cee22c96fe4",
-      "bytes": 242098,
+      "sha256": "ec25c053a7bb706d5a3f067847ab192da708290d552d7c108182bd91725de184",
+      "bytes": 235000,
       "chainfish": {
         "verdict": "weak-signal",
         "score": 25,
         "harvest_form": true,
         "exfil_named": true,
-        "endpoint": "/ax/claim?arb=4b2da4ba-e0ed-430f-8396-cb2e2d4221f9&openid.assoc_handle=jpflex&openid.mode=checkid_setup&policy_handle=Retail-Checkout&openid.return_to=https%3A%2F%2Fwww.amazon.co.jp%2Fgp%2Fcss%2Forder-history%3Fie%3DUTF8%26ref_%3Dya_orders&openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0",
+        "endpoint": "/ax/claim?openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0&openid.return_to=https%3A%2F%2Fwww.amazon.co.jp%2Fgp%2Fcss%2Forder-history%3Fie%3DUTF8%26ref_%3Dya_orders&policy_handle=Retail-Checkout&openid.mode=checkid_setup&openid.assoc_handle=jpflex&arb=8228d779-ac56-4e6c-ac91-5fefa11f8728",
         "transport": "http-post",
         "artefacts": 1,
         "verify_ok": true,
         "findings": 9
       },
       "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://amazon.co.jp/ax/claim?openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0&openid.return_to=https%3A%2F%2Fwww.amazon.co.jp%2Fgp%2Fcss%2Forder-history%3Fie%3DUTF8%26ref_%3Dya_orders&policy_handle=Retail-Checkout&openid.mode=checkid_setup&openid.assoc_handle=jpflex&arb=8228d779-ac56-4e6c-ac91-5fefa11f8728",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 9
+      },
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "error": "No module named 'phishkit'"
+      }
+    },
+    {
+      "path": "legit/amazon.fr__login.html",
+      "host": "amazon.fr",
+      "sha256": "697256f371ab63d7c4601a6c65045c84ee8f60f42e0ccda36c4384b337cb43c8",
+      "bytes": 246268,
+      "chainfish": {
         "verdict": "suspicious",
         "score": 48,
         "harvest_form": true,
         "exfil_named": true,
-        "endpoint": "https://amazon.co.jp/ax/claim?arb=4b2da4ba-e0ed-430f-8396-cb2e2d4221f9&openid.assoc_handle=jpflex&openid.mode=checkid_setup&policy_handle=Retail-Checkout&openid.return_to=https%3A%2F%2Fwww.amazon.co.jp%2Fgp%2Fcss%2Forder-history%3Fie%3DUTF8%26ref_%3Dya_orders&openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0",
-        "transport": "http-post",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 9
-      },
-      "password_grep": {
-        "flagged": true
-      },
-      "phishkit": {
-        "error": "No module named 'phishkit'"
-      }
-    },
-    {
-      "path": "/workspace/corpus/legit/amazon.fr__login.html",
-      "host": "amazon.fr",
-      "sha256": "0ac7c380cd2d528a4f9427bb31373061e390612e6370c2ae69b0c10c269f353c",
-      "bytes": 224593,
-      "chainfish": {
-        "verdict": "weak-signal",
-        "score": 25,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "/ax/claim?openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0&arb=e40bac2d-87ee-45ba-a0c2-368e931c779b&openid.assoc_handle=frflex&openid.mode=checkid_setup&policy_handle=Retail-Checkout&openid.return_to=https%3A%2F%2Fwww.amazon.fr%2Fgp%2Fyourstore%2Fhome%3Fie%3DUTF8%26ref_%3Dgno_signin",
+        "endpoint": "/ax/claim?openid.return_to=https%3A%2F%2Fwww.amazon.fr%2Fgp%2Fyourstore%2Fhome%3Fie%3DUTF8%26ref_%3Dgno_signin&policy_handle=Retail-Checkout&openid.mode=checkid_setup&openid.assoc_handle=frflex&arb=3686a5e5-3918-4d23-ae0a-473e6cc2fd72&openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0",
         "transport": "http-post",
         "artefacts": 1,
         "verify_ok": true,
         "findings": 9
       },
       "chainfish_with_url": {
-        "verdict": "weak-signal",
-        "score": 25,
+        "verdict": "malicious",
+        "score": 88,
         "harvest_form": true,
         "exfil_named": true,
-        "endpoint": "https://amazon.fr/ax/claim?openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0&arb=e40bac2d-87ee-45ba-a0c2-368e931c779b&openid.assoc_handle=frflex&openid.mode=checkid_setup&policy_handle=Retail-Checkout&openid.return_to=https%3A%2F%2Fwww.amazon.fr%2Fgp%2Fyourstore%2Fhome%3Fie%3DUTF8%26ref_%3Dgno_signin",
+        "endpoint": "https://amazon.fr/ax/claim?openid.return_to=https%3A%2F%2Fwww.amazon.fr%2Fgp%2Fyourstore%2Fhome%3Fie%3DUTF8%26ref_%3Dgno_signin&policy_handle=Retail-Checkout&openid.mode=checkid_setup&openid.assoc_handle=frflex&arb=3686a5e5-3918-4d23-ae0a-473e6cc2fd72&openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0",
         "transport": "http-post",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 9
+        "findings": 10
       },
       "password_grep": {
         "flagged": true
@@ -1108,10 +1108,10 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/applovin.com__login.html",
+      "path": "legit/applovin.com__login.html",
       "host": "applovin.com",
-      "sha256": "de1a5d0ef868b400724e7a63ca756cb521c269f8337ccc4bb07c793933dbd995",
-      "bytes": 192161,
+      "sha256": "19e5e80ed2b5d54bd85cb26f6cb8dabb93e98ecbbe601bd21ae1d193caa6091d",
+      "bytes": 210781,
       "chainfish": {
         "verdict": "weak-signal",
         "score": 25,
@@ -1142,10 +1142,10 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/arxiv.org__login.html",
+      "path": "legit/arxiv.org__login.html",
       "host": "arxiv.org",
-      "sha256": "975f31044e3d76663bdf2ba3f306e8d68ac55dfa95fbf0d1f130d3690c0aa90a",
-      "bytes": 9247,
+      "sha256": "eb251eb390d48dfd235c43e980112bcbbdc476cc7c42a0cf345b31e46e9a0994",
+      "bytes": 9756,
       "chainfish": {
         "verdict": "weak-signal",
         "score": 20,
@@ -1176,54 +1176,20 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/bandcamp.com__login.html",
-      "host": "bandcamp.com",
-      "sha256": "2327b85585847c13df0c56cc6e2e2be6afe21d8db4bb712160764a3ed2882bf8",
-      "bytes": 87371,
-      "chainfish": {
-        "verdict": "no-signal",
-        "score": 12,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "",
-        "transport": "http-get",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 4
-      },
-      "chainfish_with_url": {
-        "verdict": "no-signal",
-        "score": 12,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "https://bandcamp.com/",
-        "transport": "http-get",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 4
-      },
-      "password_grep": {
-        "flagged": true
-      },
-      "phishkit": {
-        "error": "No module named 'phishkit'"
-      }
-    },
-    {
-      "path": "/workspace/corpus/legit/branch.io__login.html",
+      "path": "legit/branch.io__login.html",
       "host": "branch.io",
-      "sha256": "3e5660ac59b9a5fc8469229d1bbc23be53e14edab3c8ba77a5394757800f8d41",
-      "bytes": 31307,
+      "sha256": "19ff91eec277e8ca5d14a2337febe872522b847db60db47187a9af417c85e87e",
+      "bytes": 32587,
       "chainfish": {
         "verdict": "weak-signal",
-        "score": 25,
+        "score": 33,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "https://www.branch.io/wp-login.php?wpe-login=true",
         "transport": "http-post-php",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 5
+        "findings": 4
       },
       "chainfish_with_url": {
         "verdict": "weak-signal",
@@ -1244,31 +1210,31 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/cbsnews.com__login.html",
+      "path": "legit/cbsnews.com__login.html",
       "host": "cbsnews.com",
-      "sha256": "8ff23337974231a2fa3a798e457018ced203a5e0d641553d453c0cd7db233f8e",
-      "bytes": 86690,
+      "sha256": "a98f3ca2063939d7a0b07419b2e68e2691daec817fdc525b280a60ee321b6676",
+      "bytes": 235979,
       "chainfish": {
         "verdict": "weak-signal",
-        "score": 20,
+        "score": 24,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "",
         "transport": "http-post",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 6
+        "findings": 7
       },
       "chainfish_with_url": {
         "verdict": "weak-signal",
-        "score": 20,
+        "score": 24,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "https://cbsnews.com/",
         "transport": "http-post",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 6
+        "findings": 7
       },
       "password_grep": {
         "flagged": true
@@ -1278,13 +1244,13 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/chess.com__login.html",
+      "path": "legit/chess.com__login.html",
       "host": "chess.com",
-      "sha256": "b13717585b2e966ef1eded259e0789f3f345cc4f44b36ef6b2ff513b858aa851",
-      "bytes": 68118,
+      "sha256": "b65ffc00b1abe978dd500576fac0fa7f8c9d0c655469bd237ac0ea9ad946bab9",
+      "bytes": 73400,
       "chainfish": {
-        "verdict": "weak-signal",
-        "score": 20,
+        "verdict": "suspicious",
+        "score": 48,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "https://www.chess.com/login_check",
@@ -1295,7 +1261,7 @@
       },
       "chainfish_with_url": {
         "verdict": "weak-signal",
-        "score": 20,
+        "score": 36,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "https://www.chess.com/login_check",
@@ -1312,31 +1278,31 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/cnn.com__login.html",
+      "path": "legit/cnn.com__login.html",
       "host": "cnn.com",
-      "sha256": "547c1b2a7ec354ed98dbb8e4688db92531344b9b908c919d17926ff2d9240047",
-      "bytes": 1500000,
+      "sha256": "948c1379d3a445ccd6ed1f42584cc4cea71f5542cbfe7d788871a6703da578c3",
+      "bytes": 3157234,
       "chainfish": {
-        "verdict": "weak-signal",
-        "score": 25,
+        "verdict": "suspicious",
+        "score": 48,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "",
         "transport": "http-get",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 8
+        "findings": 9
       },
       "chainfish_with_url": {
-        "verdict": "weak-signal",
-        "score": 25,
+        "verdict": "malicious",
+        "score": 74,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "https://cnn.com/",
         "transport": "http-get",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 8
+        "findings": 10
       },
       "password_grep": {
         "flagged": true
@@ -1346,20 +1312,20 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/creativecommons.org__login.html",
+      "path": "legit/creativecommons.org__login.html",
       "host": "creativecommons.org",
-      "sha256": "1fc9bf0d64609f9e518ee2d4b6ab256fcb736bf8c957bc2d0e498ae4e5b7c93a",
-      "bytes": 6071,
+      "sha256": "cc22801fb07debb1256da23c2ed4cb741974c4ee35f227d873f0feae13cc1dd0",
+      "bytes": 7132,
       "chainfish": {
         "verdict": "weak-signal",
-        "score": 25,
+        "score": 33,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "https://creativecommons.org/wp-login.php",
         "transport": "http-post-php",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 5
+        "findings": 4
       },
       "chainfish_with_url": {
         "verdict": "weak-signal",
@@ -1380,10 +1346,10 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/ddnss.de__login.html",
+      "path": "legit/ddnss.de__login.html",
       "host": "ddnss.de",
-      "sha256": "ee77cdaa269138ee4ae5845db6a38c149fb7c898f80bfb4acc0f20296b4943bd",
-      "bytes": 25465,
+      "sha256": "66b2bae3849c9d47a9302d0f0232f64808826d24b62ecf1dd40e776ce5a1499a",
+      "bytes": 26590,
       "chainfish": {
         "verdict": "weak-signal",
         "score": 16,
@@ -1414,65 +1380,31 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/deepl.com__login.html",
-      "host": "deepl.com",
-      "sha256": "2169c7686b82041e2f1eaf85d3905b94536d2435580bbaafd63df701c7de77d7",
-      "bytes": 66914,
-      "chainfish": {
-        "verdict": "no-signal",
-        "score": 12,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "https://w.deepl.com",
-        "transport": "http-post",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 4
-      },
-      "chainfish_with_url": {
-        "verdict": "no-signal",
-        "score": 12,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "https://w.deepl.com",
-        "transport": "http-post",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 4
-      },
-      "password_grep": {
-        "flagged": true
-      },
-      "phishkit": {
-        "error": "No module named 'phishkit'"
-      }
-    },
-    {
-      "path": "/workspace/corpus/legit/dyndns.org__dyndns.org.html",
+      "path": "legit/dyndns.org__login.html",
       "host": "dyndns.org",
-      "sha256": "d6b331b04b773348767d678ab134765886d815649944706175c54ff7c8579734",
-      "bytes": 34301,
+      "sha256": "eb78895d30d61de52ac57b9db9189da5a8b4bab568388d5efcc5478d118b16fe",
+      "bytes": 36104,
       "chainfish": {
-        "verdict": "no-signal",
-        "score": 12,
+        "verdict": "weak-signal",
+        "score": 16,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "/entrance/?return=/",
         "transport": "http-post",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 4
+        "findings": 5
       },
       "chainfish_with_url": {
-        "verdict": "no-signal",
-        "score": 12,
+        "verdict": "weak-signal",
+        "score": 16,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "https://dyndns.org/entrance/?return=/",
         "transport": "http-post",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 4
+        "findings": 5
       },
       "password_grep": {
         "flagged": true
@@ -1482,10 +1414,10 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/facebook.com__facebook.com.html",
+      "path": "legit/facebook.com__login.html",
       "host": "facebook.com",
-      "sha256": "9d82c886079d42c721cdc4350fe2e6d949baa40a4db5f0df233051c6827b1577",
-      "bytes": 395866,
+      "sha256": "b84ab87db0ee65e20d4bca42c8b74e2bcf134539097056e3aed61c5f3e33c04a",
+      "bytes": 394957,
       "chainfish": {
         "verdict": "suspicious",
         "score": 41,
@@ -1516,10 +1448,10 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/fb.com__fb.com.html",
+      "path": "legit/fb.com__login.html",
       "host": "fb.com",
-      "sha256": "45e6e6a4fced69dd7d7f62e41f77ab7d67cd3a6542b4b7e9c037ad60aefd8b96",
-      "bytes": 395851,
+      "sha256": "9774679b982f9879829259698af4ffec09fe150a5b45a3adef7e3e2dbb205e5d",
+      "bytes": 392892,
       "chainfish": {
         "verdict": "suspicious",
         "score": 41,
@@ -1550,10 +1482,10 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/fbcdn.net__fbcdn.net.html",
+      "path": "legit/fbcdn.net__login.html",
       "host": "fbcdn.net",
-      "sha256": "ad58e0035e01a2a7b1898784457a3a7c18e3bfad24643cb33faef60ec18b6e20",
-      "bytes": 395961,
+      "sha256": "dc46f5f310d9b8f7f62bee43f22853f129cfad07af7d48ea1c44892da787ca61",
+      "bytes": 499411,
       "chainfish": {
         "verdict": "suspicious",
         "score": 41,
@@ -1584,10 +1516,10 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/github.com__login.html",
+      "path": "legit/github.com__login.html",
       "host": "github.com",
-      "sha256": "0e8cac69322f9b5668ce6fa315dc6d4533bb9f43e7fbecd6249e76506c26906e",
-      "bytes": 45861,
+      "sha256": "bddc7098a36fbd3d4c578183f54a6c7b7a0cebaa4daefc5cab578a6ff412d377",
+      "bytes": 59954,
       "chainfish": {
         "verdict": "weak-signal",
         "score": 20,
@@ -1618,65 +1550,31 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/gmail.com__gmail.com.html",
-      "host": "gmail.com",
-      "sha256": "594b805cb049fba1c60907c10002125cb9ca7fba7be126498e3b22d853971b92",
-      "bytes": 999679,
-      "chainfish": {
-        "verdict": "weak-signal",
-        "score": 25,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "https://accounts.google.com/v3/signin/identifier?continue=https://mail.google.com/mail/u/0/&dsh=S-1609136159:1798096542564317&emr=1&flowEntry=ServiceLogin&flowName=WebLiteSignIn&followup=https://mail.google.com/mail/u/0/&osid=1&service=mail",
-        "transport": "http-post",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 8
-      },
-      "chainfish_with_url": {
-        "verdict": "weak-signal",
-        "score": 25,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "https://gmail.com/v3/signin/identifier?continue=https://mail.google.com/mail/u/0/&dsh=S-1609136159:1798096542564317&emr=1&flowEntry=ServiceLogin&flowName=WebLiteSignIn&followup=https://mail.google.com/mail/u/0/&osid=1&service=mail",
-        "transport": "http-post",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 8
-      },
-      "password_grep": {
-        "flagged": true
-      },
-      "phishkit": {
-        "error": "No module named 'phishkit'"
-      }
-    },
-    {
-      "path": "/workspace/corpus/legit/grammarly.com__signin.html",
+      "path": "legit/grammarly.com__login.html",
       "host": "grammarly.com",
-      "sha256": "8f4084d6e688c23c805c721c9376713a1f8ffd5bb8274fd7afd077dfd6e627d1",
-      "bytes": 474521,
+      "sha256": "67e960eb0ce556ab7ed2e44d6b626d179b9b8b59541efb51f0cb75ca817740ab",
+      "bytes": 566545,
       "chainfish": {
         "verdict": "suspicious",
-        "score": 48,
+        "score": 61,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "",
         "transport": "http-post",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 9
+        "findings": 11
       },
       "chainfish_with_url": {
         "verdict": "suspicious",
-        "score": 48,
+        "score": 61,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "https://grammarly.com/",
         "transport": "http-post",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 9
+        "findings": 11
       },
       "password_grep": {
         "flagged": true
@@ -1686,20 +1584,20 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/harvard.edu__login.html",
+      "path": "legit/harvard.edu__login.html",
       "host": "harvard.edu",
-      "sha256": "416f31c01f500184a61e27822ce514a543fb689125856ceb9cf706f607c064f8",
-      "bytes": 6566,
+      "sha256": "6e31f7d35335afea66772509329cde3fda22e97c50a6e81bca5db1b2aef94aa6",
+      "bytes": 7786,
       "chainfish": {
         "verdict": "weak-signal",
-        "score": 25,
+        "score": 37,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "https://www.harvard.edu/wp-login.php",
         "transport": "http-post-php",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 6
+        "findings": 5
       },
       "chainfish_with_url": {
         "verdict": "weak-signal",
@@ -1720,10 +1618,10 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/independent.co.uk__login.html",
+      "path": "legit/independent.co.uk__login.html",
       "host": "independent.co.uk",
-      "sha256": "0ea52054b9a2e1b295d31d9f8985e27e92c3733e9b17e241155554724fed7d6f",
-      "bytes": 119980,
+      "sha256": "8b3635883b0a621f4a4f689b60282d5f94abb83947230a029695703e40be207a",
+      "bytes": 130202,
       "chainfish": {
         "verdict": "suspicious",
         "score": 44,
@@ -1737,10 +1635,112 @@
       },
       "chainfish_with_url": {
         "verdict": "suspicious",
-        "score": 60,
+        "score": 44,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "https://independent.co.uk/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 8
+      },
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "error": "No module named 'phishkit'"
+      }
+    },
+    {
+      "path": "legit/instagram.com__login.html",
+      "host": "instagram.com",
+      "sha256": "92c6e49dcc823fd2c76aaf62bc1caf97fb99253218163a494ba38b67e1ddfdd0",
+      "bytes": 436439,
+      "chainfish": {
+        "verdict": "suspicious",
+        "score": 41,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://instagram.com/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "error": "No module named 'phishkit'"
+      }
+    },
+    {
+      "path": "legit/issuu.com__login.html",
+      "host": "issuu.com",
+      "sha256": "0de3a2128f76a410b41b39ccc512156d8e90085d87fd555db0854c55c951e015",
+      "bytes": 42829,
+      "chainfish": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "",
+        "transport": "http-get",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 10
+      },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://issuu.com/",
+        "transport": "http-get",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 10
+      },
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "error": "No module named 'phishkit'"
+      }
+    },
+    {
+      "path": "legit/mediafire.com__login.html",
+      "host": "mediafire.com",
+      "sha256": "778efe136cc7e71ac9e31616ee98eb8a9e5f76d18681b2dbdbb51d0fa95fef80",
+      "bytes": 87081,
+      "chainfish": {
+        "verdict": "suspicious",
+        "score": 53,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 9
+      },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 53,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://mediafire.com/",
         "transport": "http-post",
         "artefacts": 1,
         "verify_ok": true,
@@ -1754,112 +1754,10 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/instagram.com__instagram.com.html",
-      "host": "instagram.com",
-      "sha256": "0f04a4ac94e9fc8a819786eba60be412ab4919c7de63e64292cb8e1fe237f7a2",
-      "bytes": 449355,
-      "chainfish": {
-        "verdict": "weak-signal",
-        "score": 32,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "",
-        "transport": "http-post",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 5
-      },
-      "chainfish_with_url": {
-        "verdict": "weak-signal",
-        "score": 16,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "https://instagram.com/",
-        "transport": "http-post",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 5
-      },
-      "password_grep": {
-        "flagged": true
-      },
-      "phishkit": {
-        "error": "No module named 'phishkit'"
-      }
-    },
-    {
-      "path": "/workspace/corpus/legit/issuu.com__login.html",
-      "host": "issuu.com",
-      "sha256": "50d234b52019e622455ccaf72047864e7d5160f19988e3c5eebda5ed30a50c2d",
-      "bytes": 46027,
-      "chainfish": {
-        "verdict": "weak-signal",
-        "score": 25,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "",
-        "transport": "http-get",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 8
-      },
-      "chainfish_with_url": {
-        "verdict": "weak-signal",
-        "score": 25,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "https://issuu.com/",
-        "transport": "http-get",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 8
-      },
-      "password_grep": {
-        "flagged": true
-      },
-      "phishkit": {
-        "error": "No module named 'phishkit'"
-      }
-    },
-    {
-      "path": "/workspace/corpus/legit/mediafire.com__login.html",
-      "host": "mediafire.com",
-      "sha256": "d7ba2c4e7524b6f25d46f4e86d9ac318f860ce4c5c1840e6034e9b8286a24b85",
-      "bytes": 71142,
-      "chainfish": {
-        "verdict": "suspicious",
-        "score": 45,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "",
-        "transport": "http-post",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 7
-      },
-      "chainfish_with_url": {
-        "verdict": "suspicious",
-        "score": 45,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "https://mediafire.com/",
-        "transport": "http-post",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 7
-      },
-      "password_grep": {
-        "flagged": true
-      },
-      "phishkit": {
-        "error": "No module named 'phishkit'"
-      }
-    },
-    {
-      "path": "/workspace/corpus/legit/name.com__login.html",
+      "path": "legit/name.com__login.html",
       "host": "name.com",
-      "sha256": "071ab01d7874e8ffa0305c31bb7423cef0e149d417f3cd97e73556cb139c0124",
-      "bytes": 227240,
+      "sha256": "5bb078c0dd3210efb6addf4a3dd9e0a715e5f5d59ba80a7c8f7d58cb31ef7854",
+      "bytes": 231079,
       "chainfish": {
         "verdict": "suspicious",
         "score": 48,
@@ -1890,31 +1788,31 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/ok.ru__ok.ru.html",
+      "path": "legit/ok.ru__login.html",
       "host": "ok.ru",
-      "sha256": "57eb9d0547c6aba5e13c609c2be89e948d2266dce4e01008c2eb15e3709d3c8e",
-      "bytes": 311306,
+      "sha256": "092ecf6f992710ef5ef47911336a5eacdc58efde384196426f8afc8d59c14201",
+      "bytes": 314424,
       "chainfish": {
-        "verdict": "suspicious",
-        "score": 48,
-        "harvest_form": true,
-        "exfil_named": true,
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": false,
+        "exfil_named": false,
         "endpoint": "",
-        "transport": "http-get",
+        "transport": "",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 9
+        "findings": 8
       },
       "chainfish_with_url": {
-        "verdict": "suspicious",
-        "score": 48,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "https://ok.ru/",
-        "transport": "http-get",
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": false,
+        "exfil_named": false,
+        "endpoint": "",
+        "transport": "",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 9
+        "findings": 8
       },
       "password_grep": {
         "flagged": true
@@ -1924,10 +1822,10 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/openstreetmap.org__login.html",
+      "path": "legit/openstreetmap.org__login.html",
       "host": "openstreetmap.org",
-      "sha256": "87881367f5250c2f8540a75d115170a76d147abd9cd14bcdf5cc707d55c1a10d",
-      "bytes": 20182,
+      "sha256": "b7209dc9b48c2025cf90b026aaf6619a715959d2fcfbb2d94b99c455f07d1e7c",
+      "bytes": 20250,
       "chainfish": {
         "verdict": "weak-signal",
         "score": 32,
@@ -1958,10 +1856,10 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/r2zb9by05ne1mdf3-a.com__login.html",
+      "path": "legit/r2zb9by05ne1mdf3-a.com__login.html",
       "host": "r2zb9by05ne1mdf3-a.com",
-      "sha256": "da4c8a4e348dc4b944901ad8de60e6fb774aac47c5b6d84812903e0e1171ed12",
-      "bytes": 702,
+      "sha256": "36da616d6e7470f3042cc938fe36da906bd58fdd19b86d07ce2214875b9e9747",
+      "bytes": 755,
       "chainfish": {
         "verdict": "no-signal",
         "score": 8,
@@ -1992,20 +1890,20 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/rubiconproject.com__login.html",
+      "path": "legit/rubiconproject.com__login.html",
       "host": "rubiconproject.com",
-      "sha256": "3664c514e68cc05750b9bd0ac5afac85501d41daaaec166c95f9dc2fec331cea",
-      "bytes": 10860,
+      "sha256": "a4d947c727a9fe41660564b110de53a6be8c0e5f6bf7405e0442724a306ce1d4",
+      "bytes": 12106,
       "chainfish": {
         "verdict": "weak-signal",
-        "score": 25,
+        "score": 33,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "https://www.magnite.com/wp-login.php?wpe-login=true",
         "transport": "http-post-php",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 5
+        "findings": 4
       },
       "chainfish_with_url": {
         "verdict": "suspicious",
@@ -2026,10 +1924,10 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/selectel.ru__selectel.ru.html",
+      "path": "legit/selectel.ru__login.html",
       "host": "selectel.ru",
-      "sha256": "6967578bed7fc9d6e4ca50ad8a923167175914b01ad6335de48c0fb87369b111",
-      "bytes": 686665,
+      "sha256": "fd4b0875ac618e6108ef0e3ff65a8c6bdf9cffcc6ce6cc0e6993e0813237bc71",
+      "bytes": 722167,
       "chainfish": {
         "verdict": "weak-signal",
         "score": 25,
@@ -2039,7 +1937,7 @@
         "transport": "http-get",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 7
+        "findings": 8
       },
       "chainfish_with_url": {
         "verdict": "weak-signal",
@@ -2050,7 +1948,7 @@
         "transport": "http-get",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 7
+        "findings": 8
       },
       "password_grep": {
         "flagged": true
@@ -2060,44 +1958,10 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/sourceforge.net__login.html",
-      "host": "sourceforge.net",
-      "sha256": "ac5c47c2cfb53c02361a9a4e04c3074e6d5fc03c457f81043674b786768ef173",
-      "bytes": 42897,
-      "chainfish": {
-        "verdict": "weak-signal",
-        "score": 16,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "./do_login",
-        "transport": "http-post",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 5
-      },
-      "chainfish_with_url": {
-        "verdict": "weak-signal",
-        "score": 16,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "https://sourceforge.net/do_login",
-        "transport": "http-post",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 5
-      },
-      "password_grep": {
-        "flagged": true
-      },
-      "phishkit": {
-        "error": "No module named 'phishkit'"
-      }
-    },
-    {
-      "path": "/workspace/corpus/legit/steamcommunity.com__login.html",
+      "path": "legit/steamcommunity.com__login.html",
       "host": "steamcommunity.com",
-      "sha256": "7b4b1d49367061678dd188f00c6e5b3830e82fb05c819ca213d8d1020a2d357d",
-      "bytes": 115828,
+      "sha256": "c384e36746a6adbdeac21f908e839dcfbe19b3536d189380f1210131d81c3aaf",
+      "bytes": 79463,
       "chainfish": {
         "verdict": "weak-signal",
         "score": 32,
@@ -2128,13 +1992,13 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/steampowered.com__login.html",
+      "path": "legit/steampowered.com__login.html",
       "host": "steampowered.com",
-      "sha256": "c4ee20fab92aff741b552b8c7879d38b00c3ec4c912c4e5382256528518651cc",
-      "bytes": 192502,
+      "sha256": "e43411de4ee938c6f78beb08e79e2d81189040867a6309cfbd75feefc8a5d8cc",
+      "bytes": 97186,
       "chainfish": {
         "verdict": "weak-signal",
-        "score": 25,
+        "score": 20,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "",
@@ -2145,7 +2009,7 @@
       },
       "chainfish_with_url": {
         "verdict": "weak-signal",
-        "score": 25,
+        "score": 20,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "https://steampowered.com/",
@@ -2162,10 +2026,10 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/stripchat.com__login.html",
+      "path": "legit/stripchat.com__login.html",
       "host": "stripchat.com",
-      "sha256": "94d941e8b015b3cc78da58f69c1bc487f8d4e4d7b16d872be3de38346094a19d",
-      "bytes": 315534,
+      "sha256": "f95c53c5fa2f718332ac86f61e5299225f76e494455c65dd385c9f5433b9ae92",
+      "bytes": 361814,
       "chainfish": {
         "verdict": "weak-signal",
         "score": 25,
@@ -2175,7 +2039,7 @@
         "transport": "http-get",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 8
+        "findings": 9
       },
       "chainfish_with_url": {
         "verdict": "weak-signal",
@@ -2186,6 +2050,108 @@
         "transport": "http-get",
         "artefacts": 1,
         "verify_ok": true,
+        "findings": 9
+      },
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "error": "No module named 'phishkit'"
+      }
+    },
+    {
+      "path": "legit/techcrunch.com__login.html",
+      "host": "techcrunch.com",
+      "sha256": "a12876338c47d25829246d3f7f2f17b2e1419aad1552a042b9df403af215bb1d",
+      "bytes": 8338,
+      "chainfish": {
+        "verdict": "weak-signal",
+        "score": 37,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://techcrunch.com/wp-login.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 5
+      },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://techcrunch.com/wp-login.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 6
+      },
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "error": "No module named 'phishkit'"
+      }
+    },
+    {
+      "path": "legit/weather.com__login.html",
+      "host": "weather.com",
+      "sha256": "46a050d159b69e56c0b750c07f4585a11aad7728dded3bc3118871ae2faf033e",
+      "bytes": 263733,
+      "chainfish": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 9
+      },
+      "chainfish_with_url": {
+        "verdict": "weak-signal",
+        "score": 25,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://weather.com/",
+        "transport": "http-post",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 9
+      },
+      "password_grep": {
+        "flagged": true
+      },
+      "phishkit": {
+        "error": "No module named 'phishkit'"
+      }
+    },
+    {
+      "path": "legit/wordpress.org__login.html",
+      "host": "wordpress.org",
+      "sha256": "293f03ebdfc2fe254ba4b1badfd8496b7e8867a1ffe3e02e510e549072e6f546",
+      "bytes": 35027,
+      "chainfish": {
+        "verdict": "suspicious",
+        "score": 61,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://login.wordpress.org/wp-login.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
+        "findings": 8
+      },
+      "chainfish_with_url": {
+        "verdict": "suspicious",
+        "score": 54,
+        "harvest_form": true,
+        "exfil_named": true,
+        "endpoint": "https://login.wordpress.org/wp-login.php",
+        "transport": "http-post-php",
+        "artefacts": 1,
+        "verify_ok": true,
         "findings": 8
       },
       "password_grep": {
@@ -2196,156 +2162,20 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/techcrunch.com__login.html",
-      "host": "techcrunch.com",
-      "sha256": "f9b33a5728b59e8e3924dd61a92b66d06c6d3dabf3a3d25ece5425f48c3b533e",
-      "bytes": 7053,
-      "chainfish": {
-        "verdict": "weak-signal",
-        "score": 25,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "https://techcrunch.com/wp-login.php",
-        "transport": "http-post-php",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 6
-      },
-      "chainfish_with_url": {
-        "verdict": "weak-signal",
-        "score": 25,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "https://techcrunch.com/wp-login.php",
-        "transport": "http-post-php",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 6
-      },
-      "password_grep": {
-        "flagged": true
-      },
-      "phishkit": {
-        "error": "No module named 'phishkit'"
-      }
-    },
-    {
-      "path": "/workspace/corpus/legit/unsplash.com__login.html",
-      "host": "unsplash.com",
-      "sha256": "dbb54b69f0272358547528c907b48da1d17881d20e265c14a5af73f521ee4a16",
-      "bytes": 149709,
-      "chainfish": {
-        "verdict": "no-signal",
-        "score": 12,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "/nlog?referrer_locale=en-US",
-        "transport": "http-post",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 4
-      },
-      "chainfish_with_url": {
-        "verdict": "no-signal",
-        "score": 12,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "https://unsplash.com/nlog?referrer_locale=en-US",
-        "transport": "http-post",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 4
-      },
-      "password_grep": {
-        "flagged": true
-      },
-      "phishkit": {
-        "error": "No module named 'phishkit'"
-      }
-    },
-    {
-      "path": "/workspace/corpus/legit/weather.com__login.html",
-      "host": "weather.com",
-      "sha256": "170fbaf4349c2b2f4370eb9f63e57b321bea38d219e604d423f3d8f5b39a78c0",
-      "bytes": 160997,
-      "chainfish": {
-        "verdict": "weak-signal",
-        "score": 20,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "",
-        "transport": "http-post",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 6
-      },
-      "chainfish_with_url": {
-        "verdict": "weak-signal",
-        "score": 20,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "https://weather.com/",
-        "transport": "http-post",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 6
-      },
-      "password_grep": {
-        "flagged": true
-      },
-      "phishkit": {
-        "error": "No module named 'phishkit'"
-      }
-    },
-    {
-      "path": "/workspace/corpus/legit/wordpress.org__login.html",
-      "host": "wordpress.org",
-      "sha256": "994035468665adb7d289a2b7c71e92eaf6d4f50a29ed45197425a0df4cceb717",
-      "bytes": 33095,
-      "chainfish": {
-        "verdict": "suspicious",
-        "score": 50,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "https://login.wordpress.org/wp-login.php",
-        "transport": "http-post-php",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 7
-      },
-      "chainfish_with_url": {
-        "verdict": "suspicious",
-        "score": 50,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "https://login.wordpress.org/wp-login.php",
-        "transport": "http-post-php",
-        "artefacts": 1,
-        "verify_ok": true,
-        "findings": 7
-      },
-      "password_grep": {
-        "flagged": true
-      },
-      "phishkit": {
-        "error": "No module named 'phishkit'"
-      }
-    },
-    {
-      "path": "/workspace/corpus/legit/wpguardian.com__login.html",
+      "path": "legit/wpguardian.com__login.html",
       "host": "wpguardian.com",
-      "sha256": "50531046b86f682833f10f43bd3fdad803a9f6008947d73d41418ad00e8e6bd0",
-      "bytes": 52239,
+      "sha256": "2c22ae9b4b3f71ad58e58b8d262d179f817ec4c9e01b84d5101401a73de1f394",
+      "bytes": 53620,
       "chainfish": {
         "verdict": "weak-signal",
-        "score": 25,
+        "score": 37,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "https://wpguardian.com/wp-login.php",
         "transport": "http-post-php",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 6
+        "findings": 5
       },
       "chainfish_with_url": {
         "verdict": "weak-signal",
@@ -2366,20 +2196,20 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/wpguardian.io__login.html",
+      "path": "legit/wpguardian.io__login.html",
       "host": "wpguardian.io",
-      "sha256": "50531046b86f682833f10f43bd3fdad803a9f6008947d73d41418ad00e8e6bd0",
-      "bytes": 52239,
+      "sha256": "2c22ae9b4b3f71ad58e58b8d262d179f817ec4c9e01b84d5101401a73de1f394",
+      "bytes": 53620,
       "chainfish": {
         "verdict": "weak-signal",
-        "score": 25,
+        "score": 37,
         "harvest_form": true,
         "exfil_named": true,
         "endpoint": "https://wpguardian.com/wp-login.php",
         "transport": "http-post-php",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 6
+        "findings": 5
       },
       "chainfish_with_url": {
         "verdict": "malicious",
@@ -2400,31 +2230,31 @@
       }
     },
     {
-      "path": "/workspace/corpus/legit/youtube.com__signin.html",
+      "path": "legit/youtube.com__login.html",
       "host": "youtube.com",
-      "sha256": "493197d28a54920e6dd81bea0b84e8c5075cd2b61d8dee13fd636d1f9764a85e",
-      "bytes": 945263,
+      "sha256": "c1d08d5bd9dc95971b90d3e8210df4f505c1c5be337870030c20983fcbdf3dfa",
+      "bytes": 1739703,
       "chainfish": {
-        "verdict": "weak-signal",
-        "score": 25,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "https://accounts.google.com/v3/signin/identifier?continue=https://www.youtube.com/signin?action_handle_signin%3Dtrue%26app%3Ddesktop%26hl%3Den%26next%3D%252F%26feature%3Dshortcut&dsh=S-1609136159:1798096405454270&flowEntry=ServiceLogin&flowName=WebLiteSignIn&hl=en&service=youtube",
-        "transport": "http-post",
+        "verdict": "suspicious",
+        "score": 45,
+        "harvest_form": false,
+        "exfil_named": false,
+        "endpoint": "",
+        "transport": "",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 8
+        "findings": 7
       },
       "chainfish_with_url": {
-        "verdict": "weak-signal",
-        "score": 25,
-        "harvest_form": true,
-        "exfil_named": true,
-        "endpoint": "https://youtube.com/v3/signin/identifier?continue=https://www.youtube.com/signin?action_handle_signin%3Dtrue%26app%3Ddesktop%26hl%3Den%26next%3D%252F%26feature%3Dshortcut&dsh=S-1609136159:1798096405454270&flowEntry=ServiceLogin&flowName=WebLiteSignIn&hl=en&service=youtube",
-        "transport": "http-post",
+        "verdict": "suspicious",
+        "score": 45,
+        "harvest_form": false,
+        "exfil_named": false,
+        "endpoint": "",
+        "transport": "",
         "artefacts": 1,
         "verify_ok": true,
-        "findings": 8
+        "findings": 7
       },
       "password_grep": {
         "flagged": true
@@ -2433,12 +2263,5 @@
         "error": "No module named 'phishkit'"
       }
     }
-  ],
-  "kits_provenance": {
-    "measured": "2026-12-28T19:19:44Z",
-    "by": "eval/kits_remeasure.py, pages restored from the public zip repository and pinned by sha256",
-    "legit_rows_from": "2026-12-24T07:27:28Z",
-    "why": "the login pages in eval/corpus-manifest.json are not redistributable, so the legit half keeps the run recorded on that date; the kit half is re-measured whenever the code changes"
-  },
-  "legit_note": "41 login pages from 41 Tranco hosts; 40 distinct byte sequences, because wpguardian.com and wpguardian.io serve identical login pages. Both are kept as separate observations - the host is part of what the tool judges - and the duplicate is recorded here rather than left to be discovered."
+  ]
 }

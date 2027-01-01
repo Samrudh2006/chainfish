@@ -32,10 +32,10 @@ Threshold 40 is the tool's `suspicious` band.
 
 | Run | Kits flagged (TP) | Benign flagged (FP) | Kits missed (FN) | Benign cleared (TN) |
 |---|---|---|---|---|
-| bare file | 10 | 9 | 19 | 32 |
-| with `--page-url` | 21 | 10 | 8 | 31 |
+| bare file | 10 | 13 | 19 | 23 |
+| with `--page-url` | 21 | 11 | 8 | 25 |
 
-At threshold 55, with a page URL: 10 TP, 3 FP, 19 FN, 38 TN.
+At threshold 55, with a page URL: 10 TP, 5 FP, 19 FN, 31 TN.
 
 ## What this cannot tell you
 

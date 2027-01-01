@@ -2,7 +2,7 @@
  "_comment": "Every figure this tool publishes, with the file it lives in and the keys inside it. A citation reads this file at HEAD; a commit is provenance, not the gate.",
  "tool": "chainfish",
  "version": "1.0.0",
- "measurement_generated": "2026-12-24T07:27:28Z",
+ "measurement_generated": "2027-01-01T09:01:45Z",
  "figures": [
   {
    "name": "case packs verifying end to end",
@@ -52,15 +52,15 @@
   },
   {
    "name": "benign samples verifying end to end",
-   "value": "41 of 41",
+   "value": "36 of 36",
    "file": "eval/results.json",
    "keys": [
     "legit.chainfish_verify_pass",
     "legit.n"
    ],
    "computed": [
-    41,
-    41
+    36,
+    36
    ],
    "note": "every benign login page re-verifies against its own record; the sample the false-positive figures are out of",
    "derivable": true,
@@ -68,45 +68,45 @@
   },
   {
    "name": "real login pages flagged without a URL",
-   "value": "9 of 41 (22.0%)",
+   "value": "13 of 36 (36.1%)",
    "file": "eval/results.json",
    "keys": [
     "legit.chainfish_flagged",
     "legit.n"
    ],
    "computed": [
-    9,
-    41
+    13,
+    36
    ],
    "note": "false positives on real login pages; the host is not supplied",
    "derivable": true
   },
   {
    "name": "real login pages flagged with a page URL",
-   "value": "10 of 41 (24.4%)",
+   "value": "11 of 36 (30.6%)",
    "file": "eval/results.json",
    "keys": [
     "legit_with_url.chainfish_flagged",
     "legit_with_url.n"
    ],
    "computed": [
-    10,
-    41
+    11,
+    36
    ],
    "note": "the tool's own URL supplied; the cost of the host signals",
    "derivable": true
   },
   {
    "name": "distinct login page captures",
-   "value": "40 of 41",
+   "value": "35 of 36",
    "file": "eval/results.json",
    "keys": [
     "legit.distinct_sha256",
     "legit.n"
    ],
    "computed": [
-    40,
-    41
+    35,
+    36
    ],
    "note": "wpguardian.com and wpguardian.io serve byte-identical pages; both are counted, because the host is part of what the tool judges",
    "derivable": true
@@ -219,15 +219,15 @@
   },
   {
    "name": "false positives at threshold 15",
-   "value": "36 of 41",
+   "value": "35 of 36",
    "file": "eval/thresholds.json",
    "keys": [
     "rows.0.legit_flagged",
     "rows.0.legit_n"
    ],
    "computed": [
-    36,
-    41
+    35,
+    36
    ],
    "note": "real login pages flagged at the same band, bare file; the price of the low cutoff",
    "derivable": true,

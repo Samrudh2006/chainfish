@@ -1,6 +1,6 @@
 # ChainFish
 
-<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/chainfish/main/docs/img/chainfish-header.svg" alt="ChainFish: 29 of 29 case packs verify, 9 of 41 real login pages flagged, 10 of 29 kits detected without a URL" width="940"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/chainfish/main/docs/img/chainfish-header.svg" alt="ChainFish: 29 of 29 case packs verify, 13 of 36 real login pages flagged, 10 of 29 kits detected without a URL" width="940"></p>
 
 **[Live page: samrudh2006.github.io/chainfish](https://samrudh2006.github.io/chainfish/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
 
@@ -171,19 +171,29 @@ python3 eval/run.py && python3 eval/thresholds.py                               
 - **The kit column reproduces exactly.** The 29 pages are pinned by sha256 in `eval/corpus-manifest.json` and
   restored from that release, so the same bytes produce the same numbers on any machine. Measured 2026-12-30:
   29 restored, 0 missing, every pack verifies, and `eval/kits-remeasured.json` unchanged except its timestamp.
-- **The login column does not reproduce, and cannot be made to.** It was measured on 41 real login pages fetched
-  once on 2026-12-24. Those bytes were never stored, and the sites have changed since: a fresh fetch on 2026-12-29
-  returned 36 pages, and one on 2026-12-30 returned 36 again, with different bytes from December. So the 41-page
-  numbers below are a dated observation, not a re-runnable measurement. The reproducible substitute is the
-  refetched sample, published beside them: at the four thresholds, 34 of 36, 27 of 36, 10 of 36 and 5 of 36 real
-  login pages flagged (`eval/thresholds-refetch.json`), against 36 of 41, 29 of 41, 9 of 41 and 0 of 41 on the
-  December corpus at the same four thresholds. The top band is where the two disagree most: the December corpus
-  could say no real login page was flagged at 55, and the current sample flags 5 of 36.
-- **The login column was not swapped for the refetch, on purpose.** Replacing it would put a 36-page sample
-  behind a heading that says 41, and it would destroy the only dated comparison this repository has - December
-  against today on the same hosts, which is what shows the top band moving. The kit column is the reproducible
-  claim; the login column is a dated observation with a current sample beside it, and a reader who wants the
-  newer picture reads the refetch line.
+- **The login column is pinned too, since 2027-01-01.** The December bytes could not be recovered: of the 41
+  login pages measured on 2026-12-24, 14 were absent from the corpus on 2027-01-01 and the other 27 had
+  different bytes, so the snapshot was re-taken and pinned as a release asset - `corpus-2027-01-01.tar.gz`,
+  10,417,268 bytes, sha256 `6c224a912123e866cba67cb9fbfabb62438adf1f49328571342302f27cdcf707`, at
+  <https://github.com/Samrudh2006/chainfish/releases/tag/corpus-2027-01-01>. The numbers below are measured on
+  it, and a reader's first move can be to check them:
+
+  ```sh
+  curl -LO https://github.com/Samrudh2006/chainfish/releases/download/corpus-2027-01-01/corpus-2027-01-01.tar.gz
+  sha256sum corpus-2027-01-01.tar.gz     # 6c224a912123e866cba67cb9fbfabb62438adf1f49328571342302f27cdcf707
+  tar xzf corpus-2027-01-01.tar.gz
+  CHAINFISH_CORPUS=./corpus python3 eval/run.py --verify   # checks every page, measures nothing
+  ```
+
+  `eval/run.py` refuses to measure over a corpus that does not match those hashes, so a re-run cannot quietly
+  replace a published figure; `--pin` is the deliberate act that re-snapshots and prints what moved.
+- **The December numbers are kept, dated, and they are a finding.** Measured on a corpus that no longer exists:
+  36 of 41, 29 of 41, 9 of 41 and 0 of 41 real login pages flagged at the four thresholds, and a refetch on
+  2026-12-29 that flagged 34 of 36, 27 of 36, 10 of 36 and 5 of 36 (`eval/thresholds-refetch.json`). That comparison is
+  the record of what those live login pages did over three weeks, and the top band moved under it.
+- **The login column changed from 41 to 36 because the snapshot was re-taken on 1 January 2027, and that
+  difference is itself the measurement.** These are live login screens, and a corpus of them decays; a number
+  with an archive behind it is worth more than a larger number without one.
 - Anyone re-running the commands above gets the kit numbers exactly and a login sample of about 36 pages whose
   numbers will drift with the web. That is the honest shape of this measurement, and it is why the kit corpus
   carries the reproducibility claim and the login corpus carries a date.
@@ -216,8 +226,8 @@ That last row is the reason this tool exists. The other tools give you a verdict
 
 | Run | Kits flagged | Benign flagged | Kits missed | Benign cleared |
 |---|---|---|---|---|
-| bare file | 10 | 9 | 19 | 32 |
-| with `--page-url` | 21 | 10 | 8 | 31 |
+| bare file | 10 | 13 | 19 | 23 |
+| with `--page-url` | 21 | 11 | 8 | 25 |
 
 ### A second corpus: real messages
 
@@ -234,35 +244,35 @@ The message path is an extraction tool, not a verdict tool: it hands you the sen
 
 ### Does a page URL fix it? Before and after on the same files
 
-The same 29 kit pages and 41 login pages, run twice: once as bare files, once with `--page-url` supplied. The corpus records what each kit contained, not the URL it was served from, so the kit rows use a neutral placeholder host (`https://account-verify.example/`) — that isolates the effect of *having* a host, without inventing the real one. The login rows use their real URL.
+The same 29 kit pages and 36 login pages, run twice: once as bare files, once with `--page-url` supplied. The corpus records what each kit contained, not the URL it was served from, so the kit rows use a neutral placeholder host (`https://account-verify.example/`) — that isolates the effect of *having* a host, without inventing the real one. The login rows use their real URL.
 
 | | Bare file | With a page URL |
 |---|---|---|
 | Real kit pages detected (29) | 10 (34.5%) | **20 (69.0%)** |
-| Real login pages flagged (41) | 9 (22.0%) | **10 (24.4%)** |
-| Gap between the two | +12.5 points | **+44.6 points** |
+| Real login pages flagged (36) | 13 (36.1%) | **11 (30.6%)** |
+| Gap between the two | -1.6 points | **+38.4 points** |
 
-Two of the 41 login hosts, wpguardian.com and wpguardian.io, serve byte-identical pages, so those 41
-captures are 40 distinct byte sequences; both are counted, because the host is part of what the tool judges.
+Two of the 36 login hosts, wpguardian.com and wpguardian.io, serve byte-identical pages, so those 36
+captures are 35 distinct byte sequences; both are counted, because the host is part of what the tool judges.
 
-Giving the analyser a host is worth **+34 points of recall (34.5%) for one extra false positive**. That is the structural claim, measured: the two facts that decide impersonation are the page's host and the host its form posts to, and a saved file has neither.
+Giving the analyser a host is worth **+34.5 points of recall, and on this snapshot it removes two false positives rather than adding one**. That is the structural claim, measured: the two facts that decide impersonation are the page's host and the host its form posts to, and a saved file has neither.
 
 ### Detection on bare files, in full
 
-29 real phishing kit pages from the APWG eCrime leaky-kits release, and 41 real login pages fetched once each from the Tranco top 800. Both sets were analysed as bare files with no URL, which is the hardest case.
+29 real phishing kit pages from the APWG eCrime leaky-kits release, and 36 real login pages, both halves from the pinned snapshot above. Both sets were analysed as bare files with no URL, which is the hardest case.
 
 | Score threshold | Kits flagged | Legit pages flagged | Read from |
 |---|---|---|---|
-| 15 | 27/29 (93.1%) | 36/41 (87.8%) | `eval/thresholds.json` -> `rows[0]` |
-| 25 | 21/29 (72.4%) | 29/41 (70.7%) | `eval/thresholds.json` -> `rows[1]` |
-| 40 (default "suspicious") | 10/29 (34.5%) | 9/41 (22.0%) | `eval/thresholds.json` -> `rows[2]` |
-| 55 | 4/29 (13.8%) | 0/41 (0.0%) | `eval/thresholds.json` -> `rows[3]` |
+| 15 | 27/29 (93.1%) | 35/36 (97.2%) | `eval/thresholds.json` -> `rows[0]` |
+| 25 | 21/29 (72.4%) | 29/36 (80.6%) | `eval/thresholds.json` -> `rows[1]` |
+| 40 (default "suspicious") | 10/29 (34.5%) | 13/36 (36.1%) | `eval/thresholds.json` -> `rows[2]` |
+| 55 | 4/29 (13.8%) | 2/36 (5.6%) | `eval/thresholds.json` -> `rows[3]` |
 
-Baselines on the same files: a password-input grep flags 29/29 kits and 41/41 login pages, which is a detector with no information in it; `phishkit-analyzer` flags 12/29 kits and 9/41 login pages (`eval/baselines.json`, which keeps that run because the current `eval/results.json` recorded a phishkit error for every file instead).
+Baselines on the same files: a password-input grep flags 29/29 kits and 36/36 login pages, which is a detector with no information in it; `phishkit-analyzer` flags 12/29 kits and 9/41 login pages on the December corpus (`eval/baselines.json`, which keeps that run because the current `eval/results.json` recorded a phishkit error for every file instead).
 
-**On newer login pages the top band does not hold.** The kit column above reproduces exactly on the restored kit pages, which are the same bytes; the login pages were fetched once in December and have changed. Refetched on 2026-12-29, the same thresholds flag 34 of 36, 27 of 36, 10 of 36 and 5 of 36 real login pages (`eval/thresholds-refetch.json`). At threshold 55 the corpus had 0 of 41 and the refetch has 5 of 36, so the band where this page could say no real login page was flagged is gone on newer pages.
+**On newer login pages the top band does not hold.** The kit column above reproduces exactly on the restored kit pages, which are the same bytes; the login pages were fetched once in December and have changed. Refetched on 2026-12-29, the same thresholds flag 34 of 36, 27 of 36, 10 of 36 and 5 of 36 real login pages (`eval/thresholds-refetch.json`). At threshold 55 the December corpus had 0 of 41 and the refetch has 5 of 36, so the band where this page could say no real login page was flagged is gone on newer pages; on the pinned 2027-01-01 snapshot it flags 2 of 36.
 
-**On bare files our separation is poor and not better than the baselines at the useful operating point.** With `--page-url` it is not: 69.0% of kits against 24.4% of real login pages. Both figures are the 2026-12-24 corpus. On a fresh fetch of the same login hosts on 2026-12-29 - different bytes, so a different set - 10 of the 36 pages that served a login form were flagged (`eval/legit-live.json`): 27.8%, the same picture on newer pages. The differentiator is the pack: of the five free tools compared in `docs/COMPARISON.md`, this is the only one whose output a second party can check without trusting the first. phishkit-analyzer, one of those five, does byte-level kit analysis and does surface the collection URL - its answer is a report you have to trust, and it does not separate the harvest target from the page's ordinary links. The hash-chain scheme is the same one dastavej uses: dastavej is the general-purpose evidence packer, and chainfish applies it to a kit at capture. The detection claim is the one in the table above, with its sample and its caveat attached.
+**On bare files our separation is poor and not better than the baselines at the useful operating point.** With `--page-url` it is not: 69.0% of kits against 30.6% of real login pages. Both figures are the pinned 2027-01-01 snapshot. On a fresh fetch of the same login hosts on 2026-12-29 - different bytes, so a different set - 10 of the 36 pages that served a login form were flagged (`eval/legit-live.json`): 27.8%, the same picture on newer pages. The differentiator is the pack: of the five free tools compared in `docs/COMPARISON.md`, this is the only one whose output a second party can check without trusting the first. phishkit-analyzer, one of those five, does byte-level kit analysis and does surface the collection URL - its answer is a report you have to trust, and it does not separate the harvest target from the page's ordinary links. The hash-chain scheme is the same one dastavej uses: dastavej is the general-purpose evidence packer, and chainfish applies it to a kit at capture. The detection claim is the one in the table above, with its sample and its caveat attached.
 
 ### A second corpus, openly licensed: PhreshPhish
 

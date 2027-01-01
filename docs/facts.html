@@ -58,11 +58,11 @@ code{background:#ececea;padding:1px 5px;border-radius:4px;font-size:13px;overflo
 
 <h2>4b. Does a page URL fix the separation?</h2>
 <p>Same files, run twice. Kit rows use a neutral placeholder host because the corpus records kit contents, not the URL each was served from; login rows use their real URL.</p>
-<div class="tscroll"><table><tr><th>Run</th><th>Kits detected (29)</th><th>Login pages flagged (41)</th><th>Gap</th></tr>
-<tr><td>bare file</td><td>10 (34.5%)</td><td>9 (22.0%)</td><td>+9 pts</td></tr>
-<tr><td>with <code>--page-url</code></td><td><b>20 (69.0%)</b></td><td><b>10 (24.4%)</b></td><td><b>+45 pts</b></td></tr>
+<div class="tscroll"><table><tr><th>Run</th><th>Kits detected (29)</th><th>Login pages flagged (36)</th><th>Gap</th></tr>
+<tr><td>bare file</td><td>10 (34.5%)</td><td>13 (36.1%)</td><td>-1.6 pts</td></tr>
+<tr><td>with <code>--page-url</code></td><td><b>20 (69.0%)</b></td><td><b>11 (30.6%)</b></td><td><b>+38 pts</b></td></tr>
 </table></div>
-<p class="small">A host is worth +34 points of recall (34.5%) for one extra false positive. Method: <code>eval/run.py</code>, second pass in the same process.</p>
+<p class="small">A host is worth +34.5 points of recall, and on this snapshot it removes two false positives rather than adding one. Method: <code>eval/run.py</code>, second pass in the same process.</p>
 
 <h2>5. A second corpus, openly licensed</h2>
 <p>PhreshPhish test split, one shard, 40 phishing pages and 40 benign pages, page bytes only. Licence CC-BY-4.0; dataset and paper at <code>huggingface.co/datasets/phreshphish/phreshphish</code> and arXiv:2507.10854. Method: <code>eval/phreshphish.py</code>, the same bare-file analysis the kit table uses; detection is verdict malicious or suspicious, the definition <code>eval/run.py</code> uses.</p>

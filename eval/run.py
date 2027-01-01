@@ -36,8 +36,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from chainfish import analyze, ingest, verify  # noqa: E402
 from chainfish.case import Case  # noqa: E402
 
-KITS = "/workspace/corpus/kitx"
-LEGIT = "/workspace/corpus/legit"
+# The corpus is not in this repository: it is a pinned archive, and a clone that wants the same
+# numbers downloads it, checks its sha256 and points this at the extraction. The manifest records
+# paths relative to this root, so the archive can be unpacked anywhere.
+CORPUS_ROOT = os.environ.get("CHAINFISH_CORPUS", "/workspace/corpus")
+KITS = os.path.join(CORPUS_ROOT, "kitx")
+LEGIT = os.path.join(CORPUS_ROOT, "legit")
 PASSWORD = re.compile(rb'type\s*=\s*["\']?password', re.I)
 OUT = os.path.dirname(os.path.abspath(__file__))
 MANIFEST = os.path.join(OUT, "corpus-manifest.json")
@@ -60,7 +64,8 @@ def collect_kits():
             if digest in seen:
                 continue
             seen.add(digest)
-            pages.append({"path": path, "kit": os.path.basename(kit_dir), "sha256": digest, "bytes": len(data)})
+            pages.append({"path": os.path.relpath(path, CORPUS_ROOT), "kit": os.path.basename(kit_dir),
+                          "sha256": digest, "bytes": len(data)})
             break
     return pages
 
@@ -69,9 +74,14 @@ def collect_legit():
     pages = []
     for path in sorted(glob.glob(os.path.join(LEGIT, "*.html"))):
         data = open(path, "rb").read()
-        pages.append({"path": path, "host": os.path.basename(path).split("__")[0],
+        pages.append({"path": os.path.relpath(path, CORPUS_ROOT), "host": os.path.basename(path).split("__")[0],
                       "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)})
     return pages
+
+
+def page_path(row):
+    """The file a manifest row names, resolved against the corpus root rather than the cwd."""
+    return os.path.join(CORPUS_ROOT, row["path"])
 
 
 def run_chainfish(path, page_url=None):
@@ -158,14 +168,15 @@ def verify_corpus() -> list:
         for row in rows:
             path = row.get("path", "")
             seen.add(path)
-            if not os.path.exists(path):
+            full = path if os.path.isabs(path) else os.path.join(CORPUS_ROOT, path)
+            if not os.path.exists(full):
                 problems.append("%s: %s is in the snapshot and not on disk" % (half, path))
                 continue
-            with open(path, "rb") as fh:
+            with open(full, "rb") as fh:
                 digest = hashlib.sha256(fh.read()).hexdigest()
             if digest != row.get("sha256"):
                 problems.append("%s: %s hashes to %s and the snapshot says %s"
-                                % (half, os.path.basename(path), digest[:12],
+                                % (half, os.path.basename(full), digest[:12],
                                    str(row.get("sha256"))[:12]))
         if os.path.isdir(root):
             for name in sorted(os.listdir(root)):
@@ -181,8 +192,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--verify", action="store_true",
                         help="check the corpus against the snapshot and stop, measuring nothing")
+    parser.add_argument("--pin", action="store_true",
+                        help="declare the corpus on disk the new snapshot, measure it, and rewrite the "
+                             "manifest: the deliberate act, printed with what moved")
     args = parser.parse_args(argv)
-    problems = verify_corpus()
+    problems = [] if args.pin else verify_corpus()
     if problems:
         print("REFUSED: the corpus on disk is not the snapshot these numbers were measured on",
               file=sys.stderr)
@@ -197,27 +211,39 @@ def main(argv=None):
     if args.verify:
         print("corpus matches the snapshot in eval/corpus-manifest.json")
         return 0
+    if args.pin:
+        # Re-pinning is a decision, not a side effect: it says so, and it says what moved.
+        try:
+            with open(MANIFEST, encoding="utf-8") as fh:
+                old = json.load(fh)
+        except (OSError, ValueError):
+            old = {}
+        for half in ("kits", "legit"):
+            was = {row.get("path") for row in old.get(half) or []}
+            now = {row.get("path") for row in (collect_kits() if half == "kits" else collect_legit())}
+            print("re-pinning %s: %d in the old snapshot, %d on disk, %d new, %d gone"
+                  % (half, len(was), len(now), len(now - was), len(was - now)))
     kits = collect_kits()
     legit = collect_legit()
     t0 = time.time()
     kit_rows = []
     for page in kits:
         row = dict(page)
-        row["chainfish"] = run_chainfish(page["path"])
+        row["chainfish"] = run_chainfish(page_path(page))
         # The corpus records kit contents, not the URL each kit was served from.
         # This second pass supplies a neutral host so the effect of *having* a
         # host at all can be measured without inventing the real one.
-        row["chainfish_with_url"] = run_chainfish(page["path"], page_url="https://account-verify.example/")
-        row["password_grep"] = run_password_grep(page["path"])
-        row["phishkit"] = run_phishkit(page["path"])
+        row["chainfish_with_url"] = run_chainfish(page_path(page), page_url="https://account-verify.example/")
+        row["password_grep"] = run_password_grep(page_path(page))
+        row["phishkit"] = run_phishkit(page_path(page))
         kit_rows.append(row)
     legit_rows = []
     for page in legit:
         row = dict(page)
-        row["chainfish"] = run_chainfish(page["path"])
-        row["chainfish_with_url"] = run_chainfish(page["path"], page_url="https://" + page["host"] + "/")
-        row["password_grep"] = run_password_grep(page["path"])
-        row["phishkit"] = run_phishkit(page["path"])
+        row["chainfish"] = run_chainfish(page_path(page))
+        row["chainfish_with_url"] = run_chainfish(page_path(page), page_url="https://" + page["host"] + "/")
+        row["password_grep"] = run_password_grep(page_path(page))
+        row["phishkit"] = run_phishkit(page_path(page))
         legit_rows.append(row)
     elapsed = round(time.time() - t0, 1)
 
@@ -247,6 +273,15 @@ def main(argv=None):
         },
         "legit": {
             "n": len(legit_rows),
+            # Two hosts can serve the same bytes; the count keeps both, because the host is part of
+            # what the tool judges, and this is how a reader sees how many distinct sequences there
+            # are. A duplicate is declared with the hash so nothing silently collapses.
+            "distinct_sha256": len({row["sha256"] for row in legit_rows}),
+            "duplicate_byte_sets": [
+                {"sha256": digest, "hosts": sorted(row["host"] for row in legit_rows if row["sha256"] == digest)}
+                for digest in sorted({row["sha256"] for row in legit_rows})
+                if sum(1 for row in legit_rows if row["sha256"] == digest) > 1
+            ],
             "chainfish_flagged": sum(1 for r in legit_rows if r["chainfish"]["verdict"] in ("malicious", "suspicious")),
             "chainfish_verify_pass": sum(1 for r in legit_rows if r["chainfish"]["verify_ok"]),
             "password_grep": base_detect(legit_rows, "password_grep"),
@@ -269,8 +304,16 @@ def main(argv=None):
     }
     with open(os.path.join(OUT, "results.json"), "w") as fh:
         json.dump(results, fh, indent=2)
-    with open(os.path.join(OUT, "corpus-manifest.json"), "w") as fh:
-        json.dump({"kits": kits, "legit": legit}, fh, indent=2)
+    manifest = {"kits": kits, "legit": legit}
+    try:  # the archive block names where this snapshot can be downloaded, and survives a re-measure
+        with open(MANIFEST) as fh:
+            archive = json.load(fh).get("archive")
+        if archive:
+            manifest["archive"] = archive
+    except (OSError, ValueError):
+        pass
+    with open(MANIFEST, "w") as fh:
+        json.dump(manifest, fh, indent=2)
     print(json.dumps({k: results[k] for k in ("runtime_seconds", "kits", "legit")}, indent=2))
 
 

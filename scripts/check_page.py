@@ -38,6 +38,7 @@ CONSOLE_INPUTS = os.path.join(ROOT, "eval", "console-inputs.json")
 BASELINES = os.path.join(ROOT, "eval", "baselines.json")
 PHRESH = os.path.join(ROOT, "eval", "phreshphish.json")
 DRIFT = os.path.join(ROOT, "eval", "corpus-drift.json")
+DECEMBER = os.path.join(ROOT, "eval", "december-corpus.json")
 FACTS = os.path.join(ROOT, "docs", "facts.html")
 CONSOLE = os.path.join(ROOT, "docs", "console.html")
 README = os.path.join(ROOT, "README.md")
@@ -50,6 +51,8 @@ ALLOWED = {
     "1.0": "the tool's own version, 1.0.0",
     "2026": "the year in the footer and in capture dates",
     "2027": "the year the corpus drift was measured, in eval/corpus-drift.json",
+    "+34.5": "the gap between two committed rates, 69.0% of kits with a URL against 34.5% without",
+    "-1.6": "the gap between two committed rates on login pages, 36.1% bare against 30.6% with a URL",
     "365": "Office 365, the product the sample page impersonates",
     "100": "the Tranco top 100k, the list the tool ships",
 }
@@ -96,6 +99,8 @@ def rendered(value) -> set[str]:
 # are not measurements: headings, the year, and the two numbers in the note about
 # speed, which is a statement about what was not measured rather than a result.
 ALLOWED_FACTS = {
+    "+34.5": "the gap between two committed rates, 69.0% of kits with a URL against 34.5% without",
+    "-1.6": "the gap between two committed rates on login pages, 36.1% bare against 30.6% with a URL",
     "1": "section heading",
     "2": "section heading",
     "3": "section heading",
@@ -116,6 +121,15 @@ ALLOWED_FACTS = {
 def known_pairs() -> set:
     """Every (count, total) pair the committed measurement files actually contain."""
     pairs = set()
+    # The December corpus is gone, but the numbers measured on it are a committed record, so the
+    # page can state them as dated history without stating a figure nothing holds.
+    try:
+        with open(DECEMBER, encoding="utf-8") as fh:
+            for row in json.load(fh).get("rows") or []:
+                pairs.add((row["kits_flagged"], row["kits_n"]))
+                pairs.add((row["legit_flagged"], row["legit_n"]))
+    except (OSError, ValueError, KeyError):
+        pass
     # the refetch curve: derived from two committed files, so its counts are measurements
     for name in ("legit-live.json", "thresholds-refetch.json"):
         path = os.path.join(ROOT, "eval", name)

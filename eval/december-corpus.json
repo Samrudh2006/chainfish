@@ -1,0 +1,44 @@
+{
+  "snapshot": "2026-12-24",
+  "superseded_by": "eval/corpus-manifest.json's 2027-01-01 snapshot",
+  "why": "the December login corpus could not be recovered on 2027-01-01: 14 of its 41 pages were absent and the other 27 had changed bytes. These are the figures measured on it, kept as a dated record so the page can state them without stating a number nothing holds.",
+  "rows": [
+    {
+      "threshold": 15,
+      "kits_flagged": 27,
+      "kits_n": 29,
+      "kits_pct": 93.1,
+      "legit_flagged": 36,
+      "legit_n": 41,
+      "legit_pct": 87.8
+    },
+    {
+      "threshold": 25,
+      "kits_flagged": 21,
+      "kits_n": 29,
+      "kits_pct": 72.4,
+      "legit_flagged": 29,
+      "legit_n": 41,
+      "legit_pct": 70.7
+    },
+    {
+      "threshold": 40,
+      "kits_flagged": 10,
+      "kits_n": 29,
+      "kits_pct": 34.5,
+      "legit_flagged": 9,
+      "legit_n": 41,
+      "legit_pct": 22.0
+    },
+    {
+      "threshold": 55,
+      "kits_flagged": 4,
+      "kits_n": 29,
+      "kits_pct": 13.8,
+      "legit_flagged": 0,
+      "legit_n": 41,
+      "legit_pct": 0.0
+    }
+  ],
+  "source": "eval/thresholds.json at commit 8dadfe3, before the 2027-01-01 re-snapshot"
+}

@@ -6,9 +6,9 @@
       "kits_flagged": 27,
       "kits_n": 29,
       "kits_pct": 93.1,
-      "legit_flagged": 36,
-      "legit_n": 41,
-      "legit_pct": 87.8
+      "legit_flagged": 35,
+      "legit_n": 36,
+      "legit_pct": 97.2
     },
     {
       "threshold": 25,
@@ -16,26 +16,26 @@
       "kits_n": 29,
       "kits_pct": 72.4,
       "legit_flagged": 29,
-      "legit_n": 41,
-      "legit_pct": 70.7
+      "legit_n": 36,
+      "legit_pct": 80.6
     },
     {
       "threshold": 40,
       "kits_flagged": 10,
       "kits_n": 29,
       "kits_pct": 34.5,
-      "legit_flagged": 9,
-      "legit_n": 41,
-      "legit_pct": 22.0
+      "legit_flagged": 13,
+      "legit_n": 36,
+      "legit_pct": 36.1
     },
     {
       "threshold": 55,
       "kits_flagged": 4,
       "kits_n": 29,
       "kits_pct": 13.8,
-      "legit_flagged": 0,
-      "legit_n": 41,
-      "legit_pct": 0.0
+      "legit_flagged": 2,
+      "legit_n": 36,
+      "legit_pct": 5.6
     }
   ]
 }

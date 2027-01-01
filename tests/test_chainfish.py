@@ -1502,7 +1502,9 @@ class FiguresTests(unittest.TestCase):
             self._edit(change)
             result = self._check(root)
             self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-            self.assertIn("says 41 of 41", result.stderr)
+            # The corpus size is a moving number now that the snapshot is re-taken, so the case
+            # asserts the key the wrong mapping resolves to rather than a count that will change.
+            self.assertIn("legit.chainfish_verify_pass, legit.n", result.stderr)
         finally:
             shutil.rmtree(root, ignore_errors=True)
 

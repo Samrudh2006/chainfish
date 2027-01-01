@@ -1,11 +1,13 @@
 {
   "faults": {
     "scripts/build_stamp.py": {
-      "file": "docs/index.html",
-      "kind": "edit",
-      "new": "<h1 data-planted=\"1\"",
-      "old": "<h1",
-      "why": "a served page that no longer hashes to the value its stamp publishes - the fault is a byte in the page rather than a value in build.json, because the hash changes every time the page is stamped and a fault pinned to it stops landing"
+      "kind": "cmd",
+      "cmd": [
+        "{python}",
+        "-c",
+        "import pathlib, subprocess\np = pathlib.Path('docs/index.html')\ntext = p.read_text(encoding='utf-8')\np.write_text(text.replace('<h1', '<h1 data-planted=\"1\"', 1), encoding='utf-8')\nsubprocess.run(['git', '-c', 'user.name=Venkata Satya Samrudh Dwivedula', '-c', 'user.email=samrudhdwivedula12@gmail.com', 'commit', '-qam', 'planted page fault'], check=True)\n"
+      ],
+      "why": "a served page that no longer matches the record, committed so the guard judges the tip state: an uncommitted page edit is the landing-in-progress state the guard allows by design (it says \"stale by design\"), so an uncommitted fault here would prove nothing about what the guard catches"
     },
     "scripts/check_assets.py": {
       "file": "docs/index.html",
@@ -157,7 +159,7 @@
       "file": "docs/engine/chainfish/cli.py",
       "kind": "edit",
       "new": "BANNER = \"chainfish %s  -  phishing kit analysis with chain of custody\" % __version__",
-      "old": "BANNER = \"chainfish %s  ·  phishing kit analysis with chain of custody\" % __version__",
+      "old": "BANNER = \"chainfish %s  \u00b7  phishing kit analysis with chain of custody\" % __version__",
       "why": "the engine the page loads changed by a byte while the parity record still names the engine it measured five days ago - the fault that made the record a claim about a tool that no longer exists"
     },
     "scripts/check_engine_sync.py": {

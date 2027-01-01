@@ -1,5 +1,5 @@
 {
- "commit": "c16579dda586bd31cca5eef1788d2c66710a5c17",
+ "commit": "60855fd9c9ed0dbf6903853bf360cf8853d8b41a",
  "files": {
   "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "docs/404.html": "d5ade0e867e8e6357cb645db315fd29ee2402842b39f5c9cadaafc237777764c",
@@ -28,7 +28,7 @@
   "docs/engine/chainfish/verify.py": "06d5902290345e993fab47eb96d702fde8cac70a68da4f0cae469fa0d0662492",
   "docs/engine/samples/legit-login-demo.html": "884043fd095970fe00a47f29d6522b3da9b14a3915146ed3486768e54d8f0c8e",
   "docs/engine/samples/office365-demo.html": "0910a14672d68cf395417978d21ea1ddd3b6e8fb8bf25a2ac9c30f7f2b5c689b",
-  "docs/facts.html": "7ae0f9179daed84e5d4708afb65fe1ce6e8e8080bf81f654941ed46b81f28867",
+  "docs/facts.html": "f5e34600384b138553317ef2f6509d58aae2716bf96c01d93ae1560f32f6de06",
   "docs/favicon.svg": "527b170bf9a7b4e39ff7ac1d7a9fd45cd522feb89cc44c54f04f4ce7d2aa67df",
   "docs/fonts/0a7197f9e2dd.woff2": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be",
   "docs/fonts/2d6953d73355.woff2": "8f704806dbedeaaeca334b11ec348bc3ac3a439d6431544b3afb54f534ee4967",
@@ -44,7 +44,7 @@
   "docs/img/curve-phreshphish.svg": "13b525697bdf06af4360127defd0b7891355e81ae635d546cc8f8ce3d78e78a4",
   "docs/img/custody-artefacts.svg": "35368d6455fdb3ac827b626ee8efd6ec4ade587f71bb53382c674d284243b89e",
   "docs/img/gap-phreshphish.svg": "6da736fadadab1b4d097f0a3bd8def4f8c0a0f42aaa43c48ee0708213e2368f7",
-  "docs/index.html": "4263588ea6e85308b1abca1c24662ba5dabf1cca51aeb500e73d3ad43f524db3",
+  "docs/index.html": "34f1697702e0d07f0dd9fecfa264d228231af46560a12a53785202c345414a12",
   "docs/mech.js": "9160f9be7f4f3fd22b776b4d4fe0f124165182437a5a5713346f7b97f98b5733",
   "docs/privacy.html": "843d6d48a3ee2f35c7e41409b9c2aaa41ee13002b94d169a6a1e1a9da9bb06ef",
   "docs/readme-arithmetic.json": "033266de30cdb942975ceb8ee16cfd93fab94fc1ef4b9893977a97df46c447f4",
@@ -55,8 +55,8 @@
   "docs/system.js": "51ebac310035b1dbd56114b5e7733b35d75b1bdf2dec86820d5abae38149e2d8",
   "docs/terms.html": "624c59a444d104e33ad26d76c0e417126c37fcb46318113edadcc3b547a8ded5"
  },
- "generated": "2027-01-01T22:51:50Z",
+ "generated": "2027-01-01T22:55:38Z",
  "means": "the commit whose files this record describes: the record lands in its own commit on top of it, so the diff between this commit and the build is the record file alone, which is what a reader can check without trusting this repository",
  "page": "docs/index.html",
- "short": "c16579dda"
+ "short": "60855fd9c"
 }

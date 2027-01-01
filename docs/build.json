@@ -1,11 +1,11 @@
 {
- "commit": "d08c0e90a0e2d59af05dadb8171ddf96268dc8cf",
+ "commit": "7ab39b3f29ece5240b69fe0258b35d8dbc4aab06",
  "files": {
   "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "docs/404.html": "d5ade0e867e8e6357cb645db315fd29ee2402842b39f5c9cadaafc237777764c",
   "docs/BENCHMARK.md": "0ca23742deaa24344f21bd4c1d07b1950217173400f5ae222f6c724fe8ce518d",
   "docs/COMPARISON.md": "1bdc89ad12c4cac43990db4a759db2506a2c408c2e79e4c5b5bd617a011bea22",
-  "docs/GUARDS.md": "d474548260330f534797e5d6141f273caff05262bf2194232352deaeee969322",
+  "docs/GUARDS.md": "d41f8c079d76ef89b9608d3b1a1ce3e333164469858b008d08454d0c1c804826",
   "docs/INCIDENTS.md": "80207ff2bdcaf227d8544755bf5b876619f163e941d34c272a67bd80e793d8e7",
   "docs/SCORES.md": "deb488dd43843a0c29aee4b92b01f2bbf56f1bd0d628c93b631c1fe8a2e2d3a0",
   "docs/build.js": "596202beee053c4378396b616e602fbc65b492dd1c3d9d9ebc686f8d5ccc811f",
@@ -44,7 +44,7 @@
   "docs/img/curve-phreshphish.svg": "13b525697bdf06af4360127defd0b7891355e81ae635d546cc8f8ce3d78e78a4",
   "docs/img/custody-artefacts.svg": "35368d6455fdb3ac827b626ee8efd6ec4ade587f71bb53382c674d284243b89e",
   "docs/img/gap-phreshphish.svg": "6da736fadadab1b4d097f0a3bd8def4f8c0a0f42aaa43c48ee0708213e2368f7",
-  "docs/index.html": "e7f3d3524240802aa2d82d697cee4f12c8ee73de45fe4e659f466bb78bdae3a2",
+  "docs/index.html": "7e6c99236384acbc9c682cd69d4e20095e9c4ae7486f057051bc980c413c5c12",
   "docs/mech.js": "9160f9be7f4f3fd22b776b4d4fe0f124165182437a5a5713346f7b97f98b5733",
   "docs/privacy.html": "843d6d48a3ee2f35c7e41409b9c2aaa41ee13002b94d169a6a1e1a9da9bb06ef",
   "docs/readme-arithmetic.json": "151d35bd8254b8caa1b640f4f86dd885a75bfdb007d37fac480e963b7488b09b",
@@ -55,8 +55,8 @@
   "docs/system.js": "51ebac310035b1dbd56114b5e7733b35d75b1bdf2dec86820d5abae38149e2d8",
   "docs/terms.html": "624c59a444d104e33ad26d76c0e417126c37fcb46318113edadcc3b547a8ded5"
  },
- "generated": "2027-01-01T04:13:21Z",
- "means": "the commit whose tree these pages were generated from: the commit this record lands on top of, one behind the commit that carries it, because a file cannot contain the commit that contains it",
+ "generated": "2027-01-01T04:20:59Z",
+ "means": "the commit whose files this record describes: the record lands in its own commit on top of it, so the diff between this commit and the build is the record file alone, which is what a reader can check without trusting this repository",
  "page": "docs/index.html",
- "short": "d08c0e90a"
+ "short": "7ab39b3f2"
 }

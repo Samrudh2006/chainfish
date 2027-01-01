@@ -368,6 +368,34 @@ container is never closed before the document ends and that no heading sits outs
 opens against closes is not enough on its own: a page can stay balanced and still put a heading in
 the wrong box.
 
+## Prove the gate can refuse
+
+A gate nobody has seen refuse is a gate nobody knows works, and the commonest way to get one is to
+write the checks, watch them pass on a good tree, and never plant a fault. `scripts/land.py` is this
+lane's landing gate: it runs `scripts/check_all.py` with `--failed-file` and `--undecided-file`, so
+the guard names arrive as data rather than as prose to be parsed, and it refuses on any failure, on
+any guard that could not decide, on a generator whose `--check` is stale, and on a `land_skip.json`
+entry that names a guard which is not in the tree.
+
+`scripts/land_selftest.py` plants the faults and removes them in a `finally`, then passes `--dry-run`
+so nothing is pushed. Two things it learned the hard way on 2027-01-01. First, a red suite has to be
+planted by changing a value inside an existing test, not by adding a test file: a new file moves the
+test count, the count guards fail first, and the gate refuses naming them, which is a correct refusal
+that proves the wrong half. Second, a selftest that has only ever passed proves nothing either, so it
+was run once against a stub gate that exits 0 - five named failures, exit 1 - before its pass was
+believed.
+
+Cannot-decide is a refusal here. A guard that exits 3 stops the landing exactly as a failing guard
+does, unless it is named in `scripts/land_skip.json` with the reason it cannot pass before a commit
+exists. The three deferrals there are the index reader, the fault harness and the live-site
+comparison, and the gate refuses a skip entry that no longer names a guard in the tree, so the file
+cannot outlive what it excuses.
+
+Every script offering `--write` is declared in `scripts/land.json` under `generators` with either its
+`--check` command or the reason it cannot be checked offline. That is the checkable form: five
+scripts offer `--write`, and a sixth added without an entry is a gap a reader can find with
+`grep -ln -- '--write' scripts/*.py`.
+
 ## What a guard does not do
 
 A guard proves the named check exists and runs. It does not prove the check asserts the right

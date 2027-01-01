@@ -137,9 +137,11 @@ def _last_line(result) -> str:
     return lines[-1] if lines else "no output"
 
 
-def run_all(verbose: bool = True, profile: str = "") -> int:
+def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
+            undecided_file: str = "") -> int:
     failures = 0
     undecided = []
+    failed_names = []
     before = _tree_state()
     excluded = {}
     if profile == "ci":
@@ -175,6 +177,7 @@ def run_all(verbose: bool = True, profile: str = "") -> int:
             continue
         if result.returncode != 0:
             failures += 1
+            failed_names.append(name)
             print("FAIL %s" % name, file=sys.stderr)
             for line in (result.stdout + result.stderr).strip().splitlines()[-6:]:
                 print("     " + line, file=sys.stderr)
@@ -185,6 +188,7 @@ def run_all(verbose: bool = True, profile: str = "") -> int:
                            cwd=ROOT, capture_output=True, text=True)
     if tests.returncode != 0:
         failures += 1
+        failed_names.append("the test suite")
         print("FAIL the test suite", file=sys.stderr)
         for line in (tests.stderr or tests.stdout).strip().splitlines()[-8:]:
             print("     " + line, file=sys.stderr)
@@ -222,6 +226,15 @@ def run_all(verbose: bool = True, profile: str = "") -> int:
         print("FAIL %d guards were found and this repository is supposed to have at least %d: "
               "a guard has been removed, not just dropped from a list" % (guards_run, floor),
               file=sys.stderr)
+    # The names, written where a caller can read them. A landing gate that recovers a guard's
+    # name by splitting a verdict sentence takes "the" from "FAIL the test suite" one day, and a
+    # name recovered from prose is a name that will eventually be the wrong word.
+    for path, names in ((failed_file, failed_names), (undecided_file, undecided)):
+        if not path:
+            continue
+        with open(path, "w", encoding="utf-8") as fh:  # write-scope: temp - a landing gate's name file
+            for one in names:
+                fh.write(one + "\n")
     passed = guards_run - len(undecided) - failures
     if failures:
         # A known fault outranks an unknown one: if something is definitely wrong, that is the
@@ -347,13 +360,18 @@ def main(argv=None) -> int:
     parser.add_argument("--self-test", action="store_true",
                         help="prove every page guard fails when a number is broken")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--failed-file", default="",
+                        help="write the names of the guards that failed, one per line")
+    parser.add_argument("--undecided-file", default="",
+                        help="write the names of the guards that could not decide, one per line")
     parser.add_argument("--profile", default="", choices=["", "ci"],
                         help="ci runs everything except the guards check_all.json excludes, each "
                              "with the reason and the route it runs by instead")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
-    return run_all(verbose=not args.quiet, profile=args.profile)
+    return run_all(verbose=not args.quiet, profile=args.profile,
+                   failed_file=args.failed_file, undecided_file=args.undecided_file)
 
 
 if __name__ == "__main__":

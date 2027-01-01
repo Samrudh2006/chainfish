@@ -1,0 +1,53 @@
+{
+  "_note": "This lane's landing settings. The gate command carries {failed} and {undecided}: check_all writes the guard names to those paths and this gate reads them rather than parsing prose. The push is a command the lane names, so this file never holds a credential; whoever runs land.py exports GIT_ASKPASS. Every script that offers --write is declared under generators with either its check or the reason it cannot be checked offline, which is clause 11's checkable form.",
+  "gate": [
+    "python3",
+    "scripts/check_all.py",
+    "--profile",
+    "ci",
+    "--quiet",
+    "--failed-file",
+    "{failed}",
+    "--undecided-file",
+    "{undecided}"
+  ],
+  "skip": "scripts/land_skip.json",
+  "push": [
+    "sh",
+    "scripts/push.sh"
+  ],
+  "push_env": {},
+  "generators": {
+    "scripts/build_stamp.py": {
+      "check": [
+        "python3",
+        "scripts/build_stamp.py",
+        "--check"
+      ]
+    },
+    "scripts/check_test_count.py": {
+      "check": [
+        "python3",
+        "scripts/check_test_count.py"
+      ]
+    },
+    "scripts/check_all.py": {
+      "why": "the runner itself; its --write mention is in a comment about renderers, and it is the gate command above rather than a generator"
+    },
+    "scripts/probe_server.py": {
+      "why": "probes a live server over the network; the committed record it writes is guarded by check_cited_sources.py against the bytes in the tree, and a live re-probe cannot run in a build"
+    },
+    "scripts/land.py": {
+      "why": "this gate; its --write mention is in the docstring about generators, and it is not itself one"
+    }
+  },
+  "browser_guards": [],
+  "hidden_binaries": [
+    "google-chrome",
+    "google-chrome-stable",
+    "chromium",
+    "chrome",
+    "node",
+    "npx"
+  ]
+}

@@ -1,35 +1,39 @@
 #!/usr/bin/env python3
-"""The page says which commit it is, and a reader can check it with two curls and a hash.
+"""The page says which build it is, and a reader can check any served file against it.
 
-Publishes two things from one source: a `<meta name="build" content="<sha>">` in
-docs/index.html, and docs/build.json in the shared shape - `commit`, `generated`, `files` -
-with the short form, the page it stamps and the sentence saying what the commit field means. A reader gets the sha out of the tag, the hash out of build.json,
-and `curl -s https://samrudh2006.github.io/chainfish/ | sha256sum` has to equal it. No
-clone, no tool, no trust in this repository's own reporting.
+One published record, docs/build.json, in the shared shape: `commit`, `generated`, `files`. A
+reader gets the sha from the line the page renders, fetches any path from the files map, and
+`curl -s https://samrudh2006.github.io/chainfish/index.html | sha256sum` has to equal what the
+record says. No clone, no tool, no trust in this repository's own reporting.
 
-Three rules this file exists to keep:
+The rules this file exists to keep:
 
-* `commit` means the commit whose tree these pages were generated from. The
-  page change and this record land in ONE commit, so that commit is the one the record lands
-  on top of: one behind the commit that carries it, by construction, because a file cannot
-  contain the commit that contains it. Naming it correctly is what lets a landing be a single
-  commit instead of a page commit that fails the check and a stamp commit that repairs it.
-* The stamp's own writes are not published changes. A commit whose only change to docs/ is
-  the build tag is skipped when looking for the newest real change, so a later code-only
-  commit does not move what the stamp should name.
+* `commit` names the commit whose files the record describes, and the record lands ALONE, in its
+  own commit, on top of the change it names. That is the shape the hub can check: the diff between
+  the named commit and the deployed head is the record file and nothing else. Landing the change
+  and the record in one commit cannot satisfy it - the diff then carries the page - and neither can
+  naming "the last commit that changed a page", because on a landing that changes a page that names
+  a commit two changes back. Both were tried here on 2027-01-01 and both failed the diff test.
+* A landing is therefore two commits: the change, then the record naming it. Judged at the tip the
+  pair is consistent; the change commit on its own is not, by construction, which is why the record
+  commit is pushed in the same push.
 * The hash is of the bytes exactly as served. A normalised hash - CRLF folded, whitespace
-  stripped - is worse than no hash: a reader who checks it gets a false negative and
-  learns to distrust the stamp rather than the normalisation.
+  stripped - is worse than no hash: a reader who checks it gets a false negative and learns to
+  distrust the record rather than the normalisation.
 
-The field is `commit`, not `generated_from_commit`. Every lane's record is read by the same
-hub job, and one lane spelling the same fact differently is not wrong today and becomes wrong
-the moment anything reads them all: the standard is soc-suite docs/land-gate-handoff.md at
-54ba4f7, which measured six key names in use for one fact. `generated` is UTC ISO-8601, the
-moment the record was written, and `files` maps every served path to the sha256 of the bytes
-served, so a reader can check any file rather than only the page.
+The field is `commit`, not `generated_from_commit`. Every lane's record is read by the same hub
+job, and one lane spelling the same fact differently is not wrong today and becomes wrong the
+moment anything reads them all: the standard is soc-suite docs/land-gate-handoff.md at 54ba4f7,
+which measured six key names in use for one fact. `generated` is UTC ISO-8601, the moment the
+record was written, and `files` maps every served path to the sha256 of the bytes served.
 
-    python3 scripts/build_stamp.py --write    # rewrite the tag and docs/build.json
-    python3 scripts/build_stamp.py --check    # fail when either is stale or disagrees
+The page carries no `<meta name="build">` tag any more. It carried one until 2027-01-01, and that
+tag is why the record could not land alone: every rewrite of the record also rewrote the tag, so
+the record commit's diff always contained the page. The rendered line in the footer, read from this
+record by docs/build.js, says the same thing to a reader and does not have to move with the record.
+
+    python3 scripts/build_stamp.py --write    # rewrite docs/build.json from HEAD
+    python3 scripts/build_stamp.py --check    # fail when the record disagrees with the tree
 """
 
 from __future__ import annotations
@@ -44,94 +48,59 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from atomic_io import atomic_text  # noqa: E402  (a published page is written atomically or not at all)
+from atomic_io import atomic_text  # noqa: E402  (a published file is written atomically or not at all)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "docs", "index.html")
 STAMP = os.path.join(ROOT, "docs", "build.json")
+RECORD_PATH = "docs/build.json"
 
 
 def use_root(root: str) -> None:
-    """Point this checker at another checkout, the way a test points it at a temp repository.
-
-    Three globals move together: the repository git runs in, the page, and the record. A test
-    that had to be a clone of this repository could not exercise the refusal branches without
-    editing a published page.
-    """
+    """Point this checker at another checkout, the way a test points it at a temp repository."""
     global ROOT, PAGE, STAMP
     ROOT = root
     PAGE = os.path.join(root, "docs", "index.html")
     STAMP = os.path.join(root, "docs", "build.json")
-TAG = re.compile(r'<meta name="build" content="([0-9a-f]{7,40})">')
 
 
 def git(*args: str) -> str:
     return subprocess.run(["git"] + list(args), cwd=ROOT, capture_output=True, text=True).stdout
 
 
+def head() -> str:
+    return git("rev-parse", "HEAD").strip()
+
+
 def is_shallow() -> bool:
     return git("rev-parse", "--is-shallow-repository").strip() == "true"
 
 
-def changed_pages(sha: str) -> list:
-    """The published files this commit changed, ignoring the stamp's own writes."""
-    files = [line for line in git("show", "--name-only", "--format=", sha).splitlines()
-             if line.startswith("docs/") and line != "docs/build.json"]
-    real = []
-    for path in files:
-        diff = git("show", "--format=", "--unified=0", sha, "--", path)
-        added = [line for line in diff.splitlines()
-                 if line[:1] in "+-" and not line.startswith(("+++", "---"))]
-        # A commit that only moved the build tag is the stamp writing itself, not a change
-        # to the page a reader sees.
-        if any('name="build"' not in line for line in added):
-            real.append(path)
-    return real
+def exists(sha: str) -> bool:
+    return subprocess.run(["git", "cat-file", "-e", sha + "^{commit}"], cwd=ROOT,
+                          capture_output=True).returncode == 0
 
 
-def published_commit() -> str:
-    """The newest commit that changed a published file, skipping stamp-only commits."""
-    for sha in git("log", "--format=%H", "--", "docs/").split():
-        if changed_pages(sha):
-            return sha
-    return ""
+def is_ancestor(sha: str) -> bool:
+    return subprocess.run(["git", "merge-base", "--is-ancestor", sha, "HEAD"], cwd=ROOT,
+                          capture_output=True).returncode == 0
 
 
-def dirty_pages() -> list:
-    """Published files with uncommitted changes that a reader would see.
+def changed_since(sha: str) -> list:
+    """Every path that differs between a commit and the working tree.
 
-    The record is written before the landing commit exists, so at that moment it names HEAD and
-    the check has to accept that position - but only when the tree really carries a page change
-    the record is stamping. A record rewritten over a clean tree is the stamp-only commit, and
-    that is refused: it would name a commit whose pages are already published and leave the next
-    reader checking a hash against the wrong build.
+    The working tree, not HEAD: before the record commit exists the record is uncommitted, and
+    this is the same comparison the hub makes once it is.
     """
+    return sorted(line for line in git("diff", "--name-only", sha).splitlines() if line.strip())
+
+
+def uncommitted() -> list:
     out = []
-    for line in git("status", "--porcelain", "--", "docs/").splitlines():
-        if not line.strip():
-            continue
-        rel = line[3:].strip().strip('"')
-        if rel == "docs/build.json":
-            continue
-        if line.startswith("??"):
-            out.append(rel)
-            continue
-        diff = git("diff", "HEAD", "--unified=0", "--", rel)
-        added = [row for row in diff.splitlines()
-                 if row[:1] in "+-" and not row.startswith(("+++", "---"))]
-        if any('name="build"' not in row for row in added):
-            out.append(rel)
+    for line in git("status", "--porcelain").splitlines():
+        if line.strip():
+            out.append(line[3:].strip().strip('"'))
     return out
-
-
-def html_sha() -> str:
-    with open(PAGE, "rb") as fh:
-        return hashlib.sha256(fh.read()).hexdigest()
-
-
-MEANS = ("the commit whose tree these pages were generated from: the commit this record lands "
-         "on top of, one behind the commit that carries it, because a file cannot contain the "
-         "commit that contains it")
 
 
 def served_files() -> dict:
@@ -146,58 +115,34 @@ def served_files() -> dict:
         for name in sorted(names):
             full = os.path.join(dirpath, name)
             rel = os.path.relpath(full, ROOT).replace(os.sep, "/")
-            if rel == "docs/build.json":
+            if rel == RECORD_PATH:
                 continue
             with open(full, "rb") as fh:
                 out[rel] = hashlib.sha256(fh.read()).hexdigest()
     return out
 
 
-def stamp() -> dict:
-    """The record for the landing that is about to be made.
+MEANS = ("the commit whose files this record describes: the record lands in its own commit on top "
+         "of it, so the diff between this commit and the build is the record file alone, which is "
+         "what a reader can check without trusting this repository")
 
-    HEAD is the commit the pages are generated on top of. It becomes the parent of the commit
-    that carries this record, which is exactly what `commit` claims.
-    """
-    commit = git("rev-parse", "HEAD").strip()
+
+def stamp() -> dict:
+    """The record for the landing that is about to be made, naming HEAD."""
+    commit = head()
     return {"commit": commit, "short": commit[:9],
             "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "files": served_files(), "page": "docs/index.html", "means": MEANS}
 
 
 def write() -> int:
-    # No refusal on uncommitted pages: the page change and this record are meant to land in one
-    # commit. What makes that safe is the meaning of the field, not an ordering rule - the record
-    # names the commit it lands on top of, so the commit that carries it is one ahead of the name
-    # by construction, and the check accepts exactly that and nothing older.
     record = stamp()
     with atomic_text(STAMP) as fh:
         json.dump(record, fh, indent=1, sort_keys=True)
         fh.write("\n")
-    with open(PAGE, encoding="utf-8") as fh:
-        page = fh.read()
-    if TAG.search(page):
-        page = TAG.sub('<meta name="build" content="%s">' % record["short"], page, count=1)
-    else:
-        page = page.replace("</head>", '<meta name="build" content="%s">\n</head>' % record["short"], 1)
-    with atomic_text(PAGE) as fh:
-        fh.write(page)
-    # The tag is inside a served file, so the record is taken again after the write: the files
-    # map would otherwise describe the page as it was before its own stamp went in.
-    record = stamp()
-    with atomic_text(STAMP) as fh:
-        json.dump(record, fh, indent=1, sort_keys=True)
-        fh.write("\n")
-    print("stamped %s, %d files hashed, page sha256 %s"
+    print("recorded %s, %d files hashed, page sha256 %s - commit this file alone"
           % (record["short"], len(record["files"]), record["files"]["docs/index.html"][:12]))
     return 0
-
-
-def parent_of(sha: str) -> str:
-    """The commit before this one, or "" when there is none (a root commit)."""
-    result = subprocess.run(["git", "rev-parse", "--verify", "--quiet", sha + "^"], cwd=ROOT,
-                            capture_output=True, text=True)
-    return result.stdout.strip() if result.returncode == 0 else ""
 
 
 def check() -> int:
@@ -210,26 +155,24 @@ def check() -> int:
               "python3 scripts/build_stamp.py --write" % exc, file=sys.stderr)
         return 1
     # The field is `commit` now. This refusal is the reverse of the one that stood here until
-    # 2027-01-01: the shared standard settled on one spelling for every lane, and a record still
-    # carrying the old name is the drift the standard exists to end.
+    # 2027-01-01: the shared standard settled on one spelling for every lane.
     if "generated_from_commit" in record:
         print("FAIL  docs/build.json still carries the old field name \"generated_from_commit\": "
-              "the field is \"commit\" now, the shared spelling every lane's record uses, and it "
-              "means the commit these pages were generated from, one behind the commit that "
-              "carries this record. Run python3 scripts/build_stamp.py --write", file=sys.stderr)
+              "the field is \"commit\" now, the shared spelling every lane's record uses. Run "
+              "python3 scripts/build_stamp.py --write", file=sys.stderr)
         return 1
-    with open(PAGE, encoding="utf-8") as fh:
-        page = fh.read()
-    tag = TAG.search(page)
+
     named = str(record.get("commit", ""))
-    if not tag:
-        problems.append("docs/index.html carries no build tag")
-    elif not named.startswith(tag.group(1)):
-        problems.append("the tag says %s and docs/build.json says %s"
-                        % (tag.group(1), named[:9]))
+    # While a change is uncommitted the record is stale by construction: the page has moved and the
+    # record has not, because it is rewritten after the change lands. That is the only state where
+    # a stale record is not a fault, and it is what lets the gate run on the change commit itself.
+    # The tip is judged strictly: once the change is committed and the record is the only thing
+    # left, the diff rule below is the whole answer.
+    pending = sorted(set(uncommitted()) - {RECORD_PATH})
+    pre_change = bool(pending)
     if not re.fullmatch(r"[0-9a-f]{40}", named):
         problems.append("the commit field is %r: it must be the full 40-hex sha of the commit "
-                        "these pages were generated from" % named)
+                        "these files were generated from" % named)
     generated = str(record.get("generated", ""))
     try:
         when = datetime.datetime.fromisoformat(generated.replace("Z", "+00:00"))
@@ -238,7 +181,9 @@ def check() -> int:
     except ValueError:
         problems.append("generated %r is not an ISO-8601 timestamp" % generated)
     files = record.get("files")
-    if not isinstance(files, dict) or not files:
+    if pre_change:
+        pass
+    elif not isinstance(files, dict) or not files:
         problems.append("the record carries no files map: a reader cannot check any file against "
                         "the build it claims to be")
     else:
@@ -254,72 +199,60 @@ def check() -> int:
             problems.append("the files map lists %d file(s) that are not served, %s first"
                             % (len(extra), extra[0]))
         if wrong:
-            problems.append("the page hashes to %s and the record says %s (%s): the stamp is "
-                            "stale, run python3 scripts/build_stamp.py --write"
-                            % (served[wrong[0]][:12], str(files[wrong[0]])[:12], wrong[0]))
-    # Two fields nothing read: the record named its page and carried the sentence explaining the
-    # field, and no check looked at either, which makes them documentation wearing the shape of a
-    # check. A field that nothing fails on is a comment, so both are read here.
+            problems.append("%s hashes to %s and the record says %s: the record is stale, run "
+                            "python3 scripts/build_stamp.py --write"
+                            % (wrong[0], served[wrong[0]][:12], str(files[wrong[0]])[:12]))
     if record.get("page") != "docs/index.html":
         problems.append("the record names page %r and the page this checks is docs/index.html"
                         % record.get("page"))
     if not str(record.get("means", "")).strip():
-        problems.append("the record carries no \"means\" sentence saying what the commit "
-                        "field is")
+        problems.append("the record carries no \"means\" sentence saying what the commit field is")
     if record.get("short") != named[:9]:
         problems.append("short %r is not the first nine characters of %r"
                         % (record.get("short"), named))
-    if named:
-        # Three answers, never two: present, absent because this clone is shallow, absent
-        # in a full clone. A checker that cannot tell the middle one from the last reports a
-        # stamped page as broken every time it runs in CI.
-        present = subprocess.run(["git", "cat-file", "-e", named + "^{commit}"], cwd=ROOT,
-                                 capture_output=True).returncode == 0
-        if not present:
+
+    position = ""
+    if pre_change:
+        position = ("stale by design: %d uncommitted file(s) are about to land, and the record is "
+                    "rewritten afterwards, alone" % len(pending))
+    elif re.fullmatch(r"[0-9a-f]{40}", named):
+        if not exists(named):
+            # Three answers, never two: present, absent because this clone is shallow, absent in a
+            # full clone. A checker that cannot tell the middle one from the last reports a good
+            # record as broken every time it runs in CI.
             if is_shallow():
-                print("note  commit %s is not in this shallow clone, so the stamp cannot be "
+                print("note  commit %s is not in this shallow clone, so the position cannot be "
                       "checked here (fetch-depth: 0 answers it)" % named[:9])
                 for problem in problems:
                     print("FAIL  %s" % problem, file=sys.stderr)
                 return 1 if problems else 0
-            problems.append("the stamp names %s and this clone, which is not shallow, does "
-                            "not have that commit" % named[:9])
+            problems.append("the record names %s and this clone, which is not shallow, does not "
+                            "have that commit" % named[:9])
+        elif not is_ancestor(named):
+            problems.append("the record names %s, which is not an ancestor of HEAD %s"
+                            % (named[:9], head()[:9]))
         else:
-            # What the field claims: these pages were generated from the tree of the commit
-            # the record lands on top of. So it names the commit before the newest real change
-            # to a published file - one behind the commit that carries it, by construction.
-            newest = published_commit()
-            expected = parent_of(newest) if newest else ""
-            dirty = dirty_pages()
-            head = git("rev-parse", "HEAD").strip()
-            if dirty:
-                # Before the landing: the record names the commit the pages are generated on
-                # top of, and the uncommitted page change is what it is stamping.
-                if named != head:
-                    problems.append(
-                        "the stamp names %s and this tree carries an uncommitted page change "
-                        "(%s) on top of %s: before a landing the record names HEAD"
-                        % (named[:9], dirty[0], head[:9]))
-            elif expected and named != expected:
+            diff = changed_since(named)
+            if diff == [RECORD_PATH]:
+                position = "landing alone on top of %s, which is the shape a hub can check" % named[:9]
+            else:
                 problems.append(
-                    "the stamp names %s and the pages were generated from %s, one behind the "
-                    "newest published change %s: a page change and its stamp land in one commit, "
-                    "and nothing older is accepted" % (named[:9], expected[:9], newest[:9]))
+                    "the record names %s and the tree differs from it by %d file(s) (%s): the "
+                    "record must land alone, in its own commit, on top of the change it names"
+                    % (named[:9], len(diff), ", ".join(diff[:3])))
+
     for problem in problems:
         print("FAIL  %s" % problem, file=sys.stderr)
     if problems:
         return 1
-    position = ("naming HEAD %s, with a page change still uncommitted" % named[:9]
-                if dirty_pages() else
-                "one behind the newest published change by design")
-    print("build stamp: %s, %d files hashed, %s" % (record["short"], len(files or {}), position))
+    print("build record: %s, %d files hashed, %s" % (record["short"], len(files or {}), position))
     return 0
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--write", action="store_true", help="rewrite the tag and docs/build.json")
-    parser.add_argument("--check", action="store_true", help="fail when the stamp is stale")
+    parser.add_argument("--write", action="store_true", help="rewrite docs/build.json from HEAD")
+    parser.add_argument("--check", action="store_true", help="fail when the record disagrees")
     parser.add_argument("--root", default=ROOT, help="the repository to check (a test uses a temp one)")
     args = parser.parse_args(argv)
     use_root(args.root)

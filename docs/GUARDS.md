@@ -396,6 +396,79 @@ Every script offering `--write` is declared in `scripts/land.json` under `genera
 scripts offer `--write`, and a sixth added without an entry is a gap a reader can find with
 `grep -ln -- '--write' scripts/*.py`.
 
+## The build record is one spelling, the record lands alone, and the page has to meet it
+
+`docs/build.json` carries `commit`, `generated` and `files`: the full sha of the commit whose files
+the record describes, the UTC moment it was written, and every served path mapped to the sha256 of
+its bytes. The field was `generated_from_commit` until 2027-01-01. Nine of sixteen tools the hub
+lists named a commit and six different keys were in use for it, which is the kind of drift that
+costs nothing today and costs everything the moment one job reads them all; the standard is
+soc-suite `docs/land-gate-handoff.md` at 54ba4f7, and this lane owed the rename.
+
+The position is the part that took three attempts. The hub's test is a relationship between two
+commits: the diff between the commit the record names and the deployed head is the record file and
+nothing else. So a landing is two commits - the change, then the record naming it - and only that
+shape passes. Three shapes were tried here and two of them failed the test:
+
+* the change and the record in one commit (this lane's form until 2027-01-01): the diff carries the
+  page as well as the record, so the record describes files that were never served;
+* the record naming "the last commit that changed a page": on a landing that changes a page that
+  names a commit two changes back, and the diff carries the page in between;
+* the record naming its parent, landing alone on top of it: the shape that passes.
+
+`scripts/build_stamp.py --check` applies that diff test rather than an adjective. While a change is
+uncommitted the record is stale by construction and the check says so ("stale by design") - that is
+the only state where a stale record is not a fault, and it is what lets the landing gate run on the
+change commit. At the tip, with nothing uncommitted, the diff rule is the whole answer, so a record
+rewritten over a clean tree and naming an older commit is refused.
+
+The `<meta name="build">` tag is gone, and it was the reason the record could not land alone: every
+rewrite of the record rewrote the tag, so the record commit's diff always contained the page. The
+rendered line in the footer, read from the record by `docs/build.js`, says the same thing to a
+reader and does not have to move with it.
+
+The record being right is not the page being right. `docs/build.js` renders "build <short>
+generated <when>, <n> files hashed" from that record at load, and `tools/build_reader_check.js`
+loads it against a stub DOM with `fetch` serving this checkout's own files: it fails on a rendered
+`undefined`, `NaN` or `[object Object]`, on a page that never shows the sha, on a line that is not
+the standard shape, and on a script that threw. It runs in CI after the record is written, because
+the writer and the reader agreeing on a key name is not a thing either of them can see - `ganana`
+served `build  generated undefined, undefined files hashed` for its first hour with every other
+check green.
+
+One more thing worth writing down: this was the fourth lane to discover the standard's precise form
+by landing against it rather than by reading it. That is an argument for the hand-off stating the
+two-commit form explicitly, and against any rule phrased as an adjective - "stale", "clean" - when
+what is being tested is a relationship between two commits.
+
+## Prove the gate can refuse
+
+A gate nobody has seen refuse is a gate nobody knows works, and the commonest way to get one is to
+write the checks, watch them pass on a good tree, and never plant a fault. `scripts/land.py` is this
+lane's landing gate: it runs `scripts/check_all.py` with `--failed-file` and `--undecided-file`, so
+the guard names arrive as data rather than as prose to be parsed, and it refuses on any failure, on
+any guard that could not decide, on a generator whose `--check` is stale, and on a `land_skip.json`
+entry that names a guard which is not in the tree.
+
+`scripts/land_selftest.py` plants the faults and removes them in a `finally`, then passes `--dry-run`
+so nothing is pushed. Two things it learned the hard way on 2027-01-01. First, a red suite has to be
+planted by changing a value inside an existing test, not by adding a test file: a new file moves the
+test count, the count guards fail first, and the gate refuses naming them, which is a correct refusal
+that proves the wrong half. Second, a selftest that has only ever passed proves nothing either, so it
+was run once against a stub gate that exits 0 - five named failures, exit 1 - before its pass was
+believed.
+
+Cannot-decide is a refusal here. A guard that exits 3 stops the landing exactly as a failing guard
+does, unless it is named in `scripts/land_skip.json` with the reason it cannot pass before a commit
+exists. The three deferrals there are the index reader, the fault harness and the live-site
+comparison, and the gate refuses a skip entry that no longer names a guard in the tree, so the file
+cannot outlive what it excuses.
+
+Every script offering `--write` is declared in `scripts/land.json` under `generators` with either its
+`--check` command or the reason it cannot be checked offline. That is the checkable form: five
+scripts offer `--write`, and a sixth added without an entry is a gap a reader can find with
+`grep -ln -- '--write' scripts/*.py`.
+
 ## The build record is one spelling, and the page has to meet it
 
 `docs/build.json` carries `commit`, `generated` and `files`: the full sha of the commit whose tree

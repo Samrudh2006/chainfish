@@ -35,6 +35,13 @@ if [ "$staged_name" != "$NAME" ] || [ "$staged_email" != "$EMAIL" ]; then
 fi
 
 # 2. nothing unstaged that a commit would leave behind
+# The lane stages; this line is what makes that staging true. git add skips a file whose stat
+# the index remembers (this box sets core.checkStat=false) and skips an assume-unchanged path
+# whatever its bytes are, so check_staged can refuse work the lane did stage - and a lane that is
+# refused here commits by hand instead, which is how the two unmarked commits this repo now waives
+# came about. index_repair compares the index blob with the hash of the bytes on disk and stages
+# what differs, so a refusal below means the repair failed rather than that the lane should retry.
+python3 scripts/index_repair.py || exit $?
 python3 scripts/check_staged.py --intends-all
 
 # 3. commit, then read it back

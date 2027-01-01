@@ -37,6 +37,7 @@ THRESHOLDS = os.path.join(ROOT, "eval", "thresholds.json")
 CONSOLE_INPUTS = os.path.join(ROOT, "eval", "console-inputs.json")
 BASELINES = os.path.join(ROOT, "eval", "baselines.json")
 PHRESH = os.path.join(ROOT, "eval", "phreshphish.json")
+DRIFT = os.path.join(ROOT, "eval", "corpus-drift.json")
 FACTS = os.path.join(ROOT, "docs", "facts.html")
 CONSOLE = os.path.join(ROOT, "docs", "console.html")
 README = os.path.join(ROOT, "README.md")
@@ -48,6 +49,7 @@ ALLOWED = {
     "256": "SHA-256 in prose",
     "1.0": "the tool's own version, 1.0.0",
     "2026": "the year in the footer and in capture dates",
+    "2027": "the year the corpus drift was measured, in eval/corpus-drift.json",
     "365": "Office 365, the product the sample page impersonates",
     "100": "the Tranco top 100k, the list the tool ships",
 }
@@ -280,8 +282,10 @@ def check_facts(path: str) -> list:
                             % found.group(1))
 
     values = []
+    # eval/corpus-drift.json is a measurement of the corpus rather than of the tool, and the page
+    # states its figures, so it is read with the rest.
     for measurement in (RESULTS, CUSTODY, PER_CORPUS, DEMO, ANCHOR, THRESHOLDS, CONSOLE_INPUTS,
-                        BASELINES, PHRESH):
+                        BASELINES, PHRESH, DRIFT):
         with open(measurement) as fh:
             numbers_in(json.load(fh), values)
     accounted = set()

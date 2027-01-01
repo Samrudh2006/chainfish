@@ -1,0 +1,23 @@
+{
+ "kits": {
+  "changed": 0,
+  "files_on_disk": 29,
+  "identical": 29,
+  "in_snapshot": 29,
+  "missing": 0,
+  "on_disk_and_not_in_snapshot": 0
+ },
+ "legit": {
+  "changed": 27,
+  "files_on_disk": 36,
+  "identical": 0,
+  "in_snapshot": 41,
+  "missing": 14,
+  "on_disk_and_not_in_snapshot": 9
+ },
+ "means": "the corpus is a dated snapshot that is not in this repository, so a clone cannot re-derive the published numbers from its own files; eval/run.py refuses to measure over a corpus that does not match the manifest",
+ "measured": "2027-01-01",
+ "measured_year": 2027,
+ "method": "each page named in eval/corpus-manifest.json, hashed and compared with the hash the manifest records for it; a page on disk that the manifest does not name is counted too",
+ "snapshot": "2026-12-24"
+}

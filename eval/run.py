@@ -22,6 +22,8 @@ from __future__ import annotations
 import glob
 import hashlib
 import json
+import argparse
+import hashlib
 import os
 import re
 import shutil
@@ -38,6 +40,7 @@ KITS = "/workspace/corpus/kitx"
 LEGIT = "/workspace/corpus/legit"
 PASSWORD = re.compile(rb'type\s*=\s*["\']?password', re.I)
 OUT = os.path.dirname(os.path.abspath(__file__))
+MANIFEST = os.path.join(OUT, "corpus-manifest.json")
 
 
 def collect_kits():
@@ -133,7 +136,67 @@ def run_phishkit(path):
     return {"flagged": score >= 30, "score": score}
 
 
-def main():
+def verify_corpus() -> list:
+    """The pages on disk against the hashes of the snapshot these numbers were measured on.
+
+    The corpus is not in this repository: the kits come from a published leaky-kits release and the
+    login pages were fetched once each from the Tranco top 800. Re-running today fetches live pages,
+    which have moved. Measured on 2027-01-01: a re-run over the live corpus produced 36 of the 41
+    login pages and different flags on both halves, and it did not fail - it wrote new numbers that
+    would have reached a published page. A generator that silently produces a different measurement
+    is worse than one that stops, so it stops.
+    """
+    try:
+        with open(MANIFEST, encoding="utf-8") as fh:
+            recorded = json.load(fh)
+    except (OSError, ValueError):
+        return ["eval/corpus-manifest.json is missing or unreadable, so there is no snapshot to check"]
+    problems = []
+    for half, root in (("kits", KITS), ("legit", LEGIT)):
+        rows = recorded.get(half) or []
+        seen = set()
+        for row in rows:
+            path = row.get("path", "")
+            seen.add(path)
+            if not os.path.exists(path):
+                problems.append("%s: %s is in the snapshot and not on disk" % (half, path))
+                continue
+            with open(path, "rb") as fh:
+                digest = hashlib.sha256(fh.read()).hexdigest()
+            if digest != row.get("sha256"):
+                problems.append("%s: %s hashes to %s and the snapshot says %s"
+                                % (half, os.path.basename(path), digest[:12],
+                                   str(row.get("sha256"))[:12]))
+        if os.path.isdir(root):
+            for name in sorted(os.listdir(root)):
+                full = os.path.join(root, name)
+                if os.path.isfile(full) and full not in seen:
+                    problems.append("%s: %s is on disk and not in the snapshot" % (half, name))
+        else:
+            problems.append("%s: %s does not exist, so nothing of the snapshot is here" % (half, root))
+    return problems
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--verify", action="store_true",
+                        help="check the corpus against the snapshot and stop, measuring nothing")
+    args = parser.parse_args(argv)
+    problems = verify_corpus()
+    if problems:
+        print("REFUSED: the corpus on disk is not the snapshot these numbers were measured on",
+              file=sys.stderr)
+        for problem in problems[:8]:
+            print("  " + problem, file=sys.stderr)
+        if len(problems) > 8:
+            print("  ... and %d more" % (len(problems) - 8), file=sys.stderr)
+        print("  Re-measuring over a drifted corpus changes the numbers and fails nothing, which is "
+              "how a published figure stops being true. Restore the snapshot and run again.",
+              file=sys.stderr)
+        return 1
+    if args.verify:
+        print("corpus matches the snapshot in eval/corpus-manifest.json")
+        return 0
     kits = collect_kits()
     legit = collect_legit()
     t0 = time.time()
@@ -212,4 +275,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

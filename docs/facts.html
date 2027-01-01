@@ -93,5 +93,6 @@ code{background:#ececea;padding:1px 5px;border-radius:4px;font-size:13px;overflo
 <li>Speed at scale beyond 70 files in 10.6 seconds.</li>
 <li>Kit-family attribution accuracy. Marker rules are not scored as attributions.</li>
 </ul>
-<p class="small">Reproduce everything: <code>python3 eval/run.py</code> and <code>python3 eval/custody.py</code>. Inputs are listed in <code>eval/corpus-manifest.json</code>.</p>
+<p class="small">The 41 login pages are a snapshot fetched on 24 December 2026, and the corpus is not in this repository. Measured on 1 January 2027: 14 of the 41 are absent from the corpus on disk, 27 have changed bytes and none is byte-identical, so a re-run over what is there covers 36 pages and reports different flags. That is the corpus decaying, measured in <code>eval/corpus-drift.json</code>, and it is why <code>eval/run.py</code> checks every page against the hashes in <code>eval/corpus-manifest.json</code> and refuses to measure over anything else - a drifted corpus stops the run instead of quietly replacing a published figure. The 29 kit pages are unaffected: all 29 still hash to the snapshot.</p>
+<p class="small">Reproduce everything: <code>python3 eval/run.py</code> and <code>python3 eval/custody.py</code>, against the snapshot <code>eval/corpus-manifest.json</code> names. <code>python3 eval/run.py --verify</code> checks the corpus and measures nothing.</p>
 </div></body></html>

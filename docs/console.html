@@ -514,7 +514,7 @@
   var params = new URLSearchParams(location.search);
   var ownFile = document.getElementById("ownfile"), ownPaste = document.getElementById("ownpaste");
   var ownUrl = document.getElementById("ownurl"), ownBtn = document.getElementById("runown");
-  var ownSourceName = "", ownSourceUrl = false;
+  var ownSourceName = "", ownSourceUrl = "";
   var ownHint = document.getElementById("ownhint");
   var dl = document.getElementById("dl"), dlLink = document.getElementById("dllink"), dlHint = document.getElementById("dlhint");
   var cmp = document.getElementById("cmp");
@@ -591,7 +591,7 @@
       var safe = String(name || "input").replace(/[^\w.\-]+/g, "_").slice(-64) || "input";
       var ownPath = "/work/" + safe;
       ownSourceName = name || "pasted source";
-      ownSourceUrl = !!url;
+      ownSourceUrl = url;
       ownHint.textContent = "";
       cmdEl.textContent = "python3 -m chainfish analyze " + name + (url ? " --page-url " + url : "");
       ownBtn.disabled = true;

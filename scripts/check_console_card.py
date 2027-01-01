@@ -59,6 +59,15 @@ def problems(text: str) -> list:
     elif "esc(" not in slot.group(1):
         found.append("the address slot inserts %r without escaping it; the value is a URL the "
                      "visitor typed" % slot.group(1).strip())
+    # The address has to be a string by the time the card draws it. The first fix for the
+    # phrase bug passed `ownSourceUrl`, which was assigned `!!url` - a boolean - so the card
+    # threw "s.replace is not a function" and drew the published result instead of the
+    # visitor's. A variable handed to the card may not be a boolean coercion.
+    for name in set(re.findall(r"address:\s*([A-Za-z_$][\w$]*)", text)):
+        for value in re.findall(r"\b%s\s*=\s*([^;]+);" % re.escape(name), text):
+            if "!!" in value or value.strip() in ("true", "false"):
+                found.append("%s is assigned %r and handed to the card as the address; the card "
+                             "escapes it, so it has to be a string" % (name, value.strip()))
     calls = len(re.findall(r"showVerdict\(", text)) - 1  # the definition itself is not a call
     return found
 
@@ -85,7 +94,12 @@ def main(argv=None) -> int:
             print("self-test: a card that prints a phrase instead of the address passed",
                   file=sys.stderr)
             return 1
-        print("self-test: the broken card is refused (%s)" % found[0])
+        boolean = text.replace("      ownSourceUrl = url;", "      ownSourceUrl = !!url;", 1)
+        if boolean == text or not any("has to be a string" in line for line in problems(boolean)):
+            print("self-test: a boolean handed to the card as the address passed", file=sys.stderr)
+            return 1
+        print("self-test: the broken card is refused (%s), and so is a boolean address"
+              % found[0])
         return 0
     found = problems(text)
     if found:

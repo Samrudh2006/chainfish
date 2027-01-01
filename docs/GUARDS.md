@@ -512,3 +512,31 @@ the next run does not rediscover it and quietly work around it.
 A guard proves the named check exists and runs. It does not prove the check asserts the right
 thing, and a mapping that names a test proves the test exists, not that it holds the claim. That
 is a human read of the assertion, and it should be said out loud rather than implied.
+
+## A label where a value belongs is worse than a blank
+
+The console's verdict card prints what the run was given: the input, the address it was served
+from, the runtime. On 2 Jan 2027 both stranger-path screenshots showed the same field:
+
+    ADDRESS
+    with the page address
+
+The address had reached the engine - the terminal block underneath printed
+`--page-url https://login-microsoft365.example/` - and the card's own template string had never
+been substituted. A blank field reads as a gap the reader can see. A phrase in that slot reads as
+a fact, and nothing on the page says otherwise.
+
+`scripts/check_console_card.py` now reads the page for the class rather than that string: none of
+the three placeholder phrases may appear anywhere in it, every `address:` handed to `showVerdict`
+must be an expression rather than a quoted phrase (a literal there is the bug's shape whatever
+words it uses), and the slot has to escape the value, because the value is now a URL the visitor
+typed. Its fault in `scripts/guard_faults.json` puts the phrase back and requires the refusal.
+
+## What was measured here and deliberately left alone
+
+The console has no CSS grid and no WebGL: `grep -c` over `docs/console.html` returns 0 for
+`grid-template-columns`, 0 for `canvas` and 0 for `webgl`. It is a flex layout with a paste box and
+a terminal block. The span-12-inside-`minmax(0,1fr)` track hazard and the track-count-at-390
+reading therefore do not apply to it, and no grid was added to make them apply. Measured at a
+390x844 viewport with a mobile user agent on 2 Jan 2027: the verdict card, the case-pack download
+link and the terminal block all sit inside the viewport, nothing overflows.

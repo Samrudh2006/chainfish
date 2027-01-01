@@ -460,7 +460,7 @@
       '<div><span class="lab">score</span><b>' + m[2] + "/100</b></div>" +
       '<div><span class="lab">findings</span><b>' + findings + "</b></div>" +
       '<div><span class="lab">input</span><b>' + esc(source) + "</b></div>" +
-      '<div><span class="lab">address</span><b>' + host + "</b></div>" +
+      '<div><span class="lab">address</span><b>' + esc(host) + "</b></div>" +
       '<div><span class="lab">runtime</span><b>' + (timing.textContent || "-") + "</b></div>";
     // A result that arrives off-screen reads as nothing happening. Measured on the live page at
     // 1280x800: after "Analyse this page" the verdict sat at y=862 with the page still at scroll
@@ -497,7 +497,7 @@
         timing.textContent = "computed in this tab, just now · " + Math.round(performance.now() - started) + " ms";
         out.innerHTML = colour(text);
         showVerdict(text, {label: "verdict, computed here", source: s.file,
-                           address: s.url ? "with the sample's page address" : "without a page address"});
+                           address: s.url || ""});
         cmp.hidden = false;
         cmp.textContent = "This is computed in this tab, just now, from the bytes this page just read - not the published result.";
         statusEl.textContent = "analysis finished";
@@ -641,7 +641,7 @@
           var shown = String(result).split("/work/").join("");
           out.innerHTML = colour(shown);
           showVerdict(result, {label: "your verdict", source: ownSourceName || "your page",
-                               address: ownSourceUrl ? "with the page address" : "without a page address"});
+                               address: ownSourceUrl || ""});
           var wroteCase = result.indexOf("exit 0") >= 0;
           // The tool warns in the text when a page address could not be read. The status line
           // carries it too, because a reader who pasted something and got a score has no other

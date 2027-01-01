@@ -1,594 +1,601 @@
 {
-  "faults": {
-    "scripts/build_stamp.py": {
-      "kind": "cmd",
-      "cmd": [
-        "{python}",
-        "-c",
-        "import pathlib, subprocess\np = pathlib.Path('docs/index.html')\ntext = p.read_text(encoding='utf-8')\np.write_text(text.replace('<h1', '<h1 data-planted=\"1\"', 1), encoding='utf-8')\nsubprocess.run(['git', '-c', 'user.name=Venkata Satya Samrudh Dwivedula', '-c', 'user.email=samrudhdwivedula12@gmail.com', 'commit', '-qam', 'planted page fault'], check=True)\n"
-      ],
-      "why": "a served page that no longer matches the record, committed so the guard judges the tip state: an uncommitted page edit is the landing-in-progress state the guard allows by design (it says \"stale by design\"), so an uncommitted fault here would prove nothing about what the guard catches"
-    },
-    "scripts/check_assets.py": {
-      "file": "docs/index.html",
-      "kind": "edit",
-      "new": "href=\"favicon-missing.svg\"",
-      "old": "href=\"favicon.svg\"",
-      "why": "a page that asks for a file the repository does not carry"
-    },
-    "scripts/check_benchmark_numbers.py": {
-      "file": "docs/BENCHMARK.md",
-      "kind": "edit",
-      "new": "| bare file | 11 | 9 | 19 | 32 |",
-      "old": "| bare file | 10 | 13 | 19 | 23 |",
-      "why": "a matrix cell that the committed run does not produce"
-    },
-    "scripts/check_checkout_bytes.py": {
-      "file": ".gitattributes",
-      "kind": "edit",
-      "new": "\n* text\n",
-      "old": "\n* -text\n",
-      "why": "the line that pins the checkout bytes changed to the setting that lets git convert line endings on checkout, which is the fault every byte comparison in this repository would then inherit from whichever platform made the tree"
-    },
-    "scripts/check_ci_parity.py": {
-      "kind": "multi",
-      "steps": [
-        {
-          "file": "scripts/verify_planted.py",
-          "kind": "create",
-          "text": "#!/usr/bin/env python3\n\"\"\"Planted: a check the build runs and the local runner never enumerates.\"\"\"\n\nimport sys\n\n\nif \"--check\" in sys.argv[1:]:\n    sys.exit(0)\n"
-        },
-        {
-          "file": ".github/workflows/tests.yml",
-          "kind": "edit",
-          "new": "run: python3 scripts/check_corpus_counts.py\n          python3 scripts/verify_planted.py --check",
-          "old": "run: python3 scripts/check_corpus_counts.py"
-        }
-      ],
-      "why": "a check the build runs that nothing local runs"
-    },
-    "scripts/check_ci_profile.py": {
-      "file": "scripts/check_all.json",
-      "kind": "edit",
-      "new": "\"route\": \"\"",
-      "old": "\"route\": \"nightly and after every deploy, by hand or by a scheduled run of the full gate\"",
-      "why": "a guard excluded from the build with no route it runs by instead"
-    },
-    "scripts/check_cited_sources.py": {
-      "file": "docs/index.html",
-      "kind": "edit",
-      "new": "<td data-l=\"file\">eval/results-gone.json &rarr; kits</td>",
-      "old": "<td data-l=\"file\">results.json &rarr; kits</td>",
-      "why": "a page citing a result file the repository does not carry"
-    },
-    "scripts/check_commit_identity.py": {
-      "cmd": [
-        "git",
-        "-c",
-        "user.name=Claude",
-        "-c",
-        "user.email=noreply@anthropic.com",
-        "commit",
-        "--allow-empty",
-        "-q",
-        "-m",
-        "planted: a commit with an agent name on it"
-      ],
-      "kind": "cmd",
-      "proof": "an empty commit authored and committed by Claude",
-      "why": "a commit with an agent name in the author field, which is the one thing that cannot be undone without rewriting public history"
-    },
-    "scripts/check_commit_identity_depth.py": {
-      "file": "scripts/check_commit_identity.py",
-      "kind": "edit",
-      "new": "    if True:",
-      "old": "    if result.stdout.strip() != \"true\":",
-      "why": "an identity guard that stops refusing a truncated history, which the depth check exists to notice"
-    },
-    "scripts/check_comparison_rows.py": {
-      "file": "docs/COMPARISON.md",
-      "kind": "edit",
-      "new": "of the six tools compared here",
-      "old": "of the five tools compared here",
-      "why": "a sentence that states a table size the table does not have"
-    },
-    "scripts/check_competitor_links.py": {
-      "file": "docs/COMPARISON.md",
-      "kind": "edit",
-      "new": "phishkit-analyzer",
-      "old": "[phishkit-analyzer](https://github.com/B0bTheSkull/phishkit-analyzer)",
-      "why": "a competitor named without a link to its own page"
-    },
-    "scripts/check_console_local.py": {
-      "file": "docs/console.html",
-      "kind": "edit",
-      "new": "Nothing is kept: the page is read in the browser",
-      "old": "Nothing is uploaded: the page is read in the browser",
-      "why": "the promise the console makes about the visitor's file, withdrawn in the page's own words"
-    },
-    "scripts/check_console_payload.py": {
-      "file": "docs/console.html",
-      "kind": "edit",
-      "new": "(~4.3 MB)",
-      "old": "(~5.3 MB)",
-      "why": "a runtime size the page quotes and the measurement does not"
-    },
-    "scripts/check_console_refusal.py": {
-      "file": "eval/console-refusal.json",
-      "kind": "edit",
-      "new": "\"internal_paths_shown\": 1",
-      "old": "\"internal_paths_shown\": 0",
-      "why": "a record whose cases show the console handing a visitor a path under /work/"
-    },
-    "scripts/check_console_timings.py": {
-      "file": "docs/console.html",
-      "kind": "edit",
-      "new": "in 89 ms",
-      "old": "in 99 ms",
-      "why": "a timing the page quotes and the measurement does not"
-    },
-    "scripts/check_corpus_counts.py": {
-      "kind": "multi",
-      "steps": [
-        {
-          "cmd": [
-            "{python}",
-            "-c",
-            "import json,re,sys;d=json.load(open('eval/corpus-manifest.json'));nums=set();walk=lambda x: [walk(v) for v in (x.values() if isinstance(x,dict) else x)] if isinstance(x,(dict,list)) else nums.update({str(x)} if isinstance(x,(int,float)) else ({x} if isinstance(x,str) and re.fullmatch(r'-?\\d+(?:\\.\\d+)?',x) else set()));walk(d);sys.exit('the manifest carries 40 as a value, so this mutation would be valid and the case would prove nothing') if '40' in nums else None;print('the manifest resolved and does not carry 40 as a value:', sorted(nums)[:10])"
-          ],
-          "kind": "cmd",
-          "proof": "the manifest resolved and does not carry 40 as a value"
-        },
-        {
-          "file": "README.md",
-          "kind": "edit",
-          "new": "29/29 kits and 40/40 login pages",
-          "old": "29/29 kits and 36/36 login pages"
-        }
-      ],
-      "why": "a corpus count the manifest does not carry, with the mutated value asserted absent from the manifest itself (which carries 29 and 41 and not 40) before it is planted"
-    },
-    "scripts/check_demo_reproducible.py": {
-      "file": "eval/demo-run.json",
-      "kind": "edit",
-      "new": "\"verdict\": \"clean\"",
-      "old": "\"verdict\": \"malicious\"",
-      "why": "a committed demo run whose verdict the current engine does not produce"
-    },
-    "scripts/check_engine_parity.py": {
-      "file": "docs/engine/chainfish/cli.py",
-      "kind": "edit",
-      "new": "BANNER = \"chainfish %s  -  phishing kit analysis with chain of custody\" % __version__",
-      "old": "BANNER = \"chainfish %s  \u00b7  phishing kit analysis with chain of custody\" % __version__",
-      "why": "the engine the page loads changed by a byte while the parity record still names the engine it measured five days ago - the fault that made the record a claim about a tool that no longer exists"
-    },
-    "scripts/check_engine_sync.py": {
-      "file": "docs/engine/chainfish/_planted.py",
-      "kind": "create",
-      "text": "# a module the console never loads\n",
-      "why": "an engine module in the console's copy that the console does not load"
-    },
-    "scripts/check_guards_fail.py": {
-      "is_self": true,
-      "kind": "skip",
-      "why": "this harness does not fault itself: its --self-test proves it reports an unproved guard and refuses a fault that changes nothing"
-    },
-    "scripts/check_header_svg.py": {
-      "file": "docs/img/chainfish-header.svg",
-      "kind": "edit",
-      "new": ">11 of 29<",
-      "old": ">10 of 29<",
-      "why": "a figure drawn in the README header that the eval does not state"
-    },
-    "scripts/check_headings.py": {
-      "file": "docs/facts.html",
-      "kind": "edit",
-      "new": "<h2>Facts page</h2>",
-      "old": "<h1>Facts page</h1>",
-      "why": "a page with no h1"
-    },
-    "scripts/check_limits_backed.py": {
-      "file": "README.md",
-      "kind": "edit",
-      "new": "`scripts/check_suffix_list_gone.py` counts the file the README quotes",
-      "old": "`scripts/check_suffix_list.py` counts the file the README quotes",
-      "why": "a stated limit that names a check the repository does not have"
-    },
-    "scripts/check_live.py": {
-      "kind": "skip",
-      "verify": {
-        "contains": [
-          "urlopen",
-          "requests",
-          "http"
-        ],
-        "file": "scripts/check_live.py"
-      },
-      "why": "fetches the live site over the network; check_all.json excludes it from the build for that reason and names its nightly route"
-    },
-    "scripts/check_motion_net.py": {
-      "kind": "multi",
-      "steps": [
-        {
-          "file": "docs/system.js",
-          "kind": "edit",
-          "new": "   A 1.2 s safety timer reveals everything. Hiding is opt-in:",
-          "old": "   Hiding is opt-in:"
-        },
-        {
-          "file": "docs/system.js",
-          "kind": "edit",
-          "new": "  setTimeout(netReveal, NET_MS);\n  setTimeout(finishAll, 450);",
-          "old": "  setTimeout(netReveal, NET_MS);"
-        }
-      ],
-      "why": "the two faults the net had before today, together: the header stating a delay the code does not use, and a second timer that finishes the whole page - a stagger the code claims and no reader below the fold ever sees"
-    },
-    "scripts/check_overflow.py": {
-      "file": "eval/overflow.json",
-      "kind": "edit",
-      "new": "\"docOverflow\": 1,\n      \"page\": \"index.html\",\n      \"pastEdge\": 0,\n      \"preHidden\": 0,\n      \"tableHidden\": 0,\n      \"width\": 1440",
-      "old": "\"docOverflow\": 0,\n      \"page\": \"index.html\",\n      \"pastEdge\": 0,\n      \"preHidden\": 0,\n      \"tableHidden\": 0,\n      \"width\": 1440",
-      "why": "a recorded page that scrolls sideways at a width a visitor uses"
-    },
-    "scripts/check_pack_layout.py": {
-      "file": "eval/pack-layout.json",
-      "kind": "edit",
-      "new": "\"pages_that_scroll_sideways\": 1",
-      "old": "\"pages_that_scroll_sideways\": 0",
-      "why": "a record showing a pack that scrolls sideways at a width a reader uses"
-    },
-    "scripts/check_pack_paths.py": {
-      "file": "chainfish/report.py",
-      "kind": "edit",
-      "new": "    out.append('<p class=\"small\">Re-check the whole pack with <code>chainfish verify %s</code>. It '\n               'recomputes every hash, walks the chain and re-derives every evidence excerpt above.</p></div>' % e(os.path.abspath(root)))",
-      "old": "    out.append('<p class=\"small\">Re-check the whole pack with <code>chainfish verify .</code> from inside it. It '\n               'recomputes every hash, walks the chain and re-derives every evidence excerpt above.</p></div>')",
-      "why": "a pack whose instructions name the directory it was built in, which no reader of a downloaded pack can reach"
-    },
-    "scripts/check_page.py": {
-      "file": "docs/index.html",
-      "kind": "edit",
-      "new": "<td data-l=\"result\">11 of 29</td>",
-      "old": "<td data-l=\"result\">10 of 29</td>",
-      "why": "a harvest number on the page that the committed eval does not produce"
-    },
-    "scripts/check_page_complete.py": {
-      "file": "docs/facts.html",
-      "keep": 0.6,
-      "kind": "truncate",
-      "why": "a page left half-written by a run killed between the truncate and the last write"
-    },
-    "scripts/check_palette.py": {
-      "file": "docs/facts.html",
-      "kind": "edit",
-      "new": "<style>:root{--bg:#0b3d2e}</style><h1>Facts page</h1>",
-      "old": "<h1>Facts page</h1>",
-      "why": "a second :root block that silently overrides the palette"
-    },
-    "scripts/check_pipe_status.py": {
-      "file": "scripts/planted-pipe.sh",
-      "kind": "create",
-      "text": "#!/bin/sh\n# Planted: the shape this guard exists for - $? read after a pipe.\npython3 scripts/check_page.py 2>&1 | tail -3; echo \"exit=$?\"\n",
-      "why": "a shell line that pipes a guard's output through tail and then reads $?, which is tail's status and almost always 0: the failure reads as a pass, in the direction that hides a fault"
-    },
-    "scripts/check_published_embed.py": {
-      "file": "docs/console.html",
-      "kind": "edit",
-      "new": "\"page_url\": \"https://login-office365.example/\",\n   \"verdict\": \"clean\",",
-      "old": "\"page_url\": \"https://login-office365.example/\",\n   \"verdict\": \"malicious\",",
-      "why": "the copy of the demo run embedded in the console drifting from the committed run"
-    },
-    "scripts/check_readme_numbers.py": {
-      "kind": "multi",
-      "steps": [
-        {
-          "cmd": [
-            "{python}",
-            "-c",
-            "import json,sys;d=json.load(open('eval/thresholds.json'));rows=d.get('rows');sys.exit('eval/thresholds.json has no rows list, so the row this fault edits has no source') if not rows else None;row=rows[1];nums={str(v) for v in row.values()};sys.exit('rows[1] carries 30, so this mutation would be a valid value and the case would prove nothing') if '30' in nums else None;print('rows[1] resolved and does not carry 30:', sorted(nums))"
-          ],
-          "kind": "cmd",
-          "proof": "the row's source resolved and does not carry 30"
-        },
-        {
-          "file": "README.md",
-          "kind": "edit",
-          "new": "| 25 | 21/29 (72.4%) | 30/41 (70.7%) |",
-          "old": "| 25 | 21/29 (72.4%) | 29/36 (80.6%) |"
-        }
-      ],
-      "why": "a threshold row whose count disagrees with the curve the file records, with the mutated value asserted absent from the exact row the README names (eval/thresholds.json rows[1], which carries 21, 25, 29, 41, 70.7 and 72.4 and not 30). A whole-tree grep would not have told anyone this: eval/results.json carries 30, and 26 of this repository's 26 numeric faults name a value that appears somewhere in the tree, so the tree is the wrong scope and the pointer is the right one."
-    },
-    "scripts/check_readme_render.py": {
-      "kind": "skip",
-      "verify": {
-        "contains": [
-          "urlopen",
-          "requests",
-          "HEAD",
-          "http"
-        ],
-        "file": "scripts/check_readme_render.py"
-      },
-      "why": "HEADs every URL the README cites, so it needs a third-party network; check_all.json excludes it from the build for that reason and names its nightly route"
-    },
-    "scripts/check_readme_row_numbers.py": {
-      "kind": "multi",
-      "steps": [
-        {
-          "cmd": [
-            "{python}",
-            "-c",
-            "import json,sys;d=json.load(open('eval/thresholds.json'));rows=d['rows'] if isinstance(d,dict) and 'rows' in d else None;sys.exit('the source did not resolve: eval/thresholds.json has no rows list') if rows is None else None;nums={str(v) for cell in rows[2] for v in ([cell] if not isinstance(cell,(list,dict)) else list(cell))} if isinstance(rows[2],dict) else {str(v) for v in rows[2].values()};nums={n.replace(',','').rstrip('.0') if isinstance(n,str) else str(n) for n in nums};sys.exit('the source resolved but carries 8, so this mutation would be valid and the case would prove nothing') if '8' in nums else None;print('source resolved, 8 is absent:', sorted(nums)[:12])"
-          ],
-          "kind": "cmd",
-          "proof": "the source resolved and does not carry 8"
-        },
-        {
-          "file": "README.md",
-          "kind": "edit",
-          "new": "8/36 (36.1%)",
-          "old": "13/36 (36.1%)"
-        },
-        {
-          "cmd": [
-            "git",
-            "-c",
-            "user.name=Venkata Satya Samrudh Dwivedula",
-            "-c",
-            "user.email=samrudhdwivedula12@gmail.com",
-            "commit",
-            "-qam",
-            "planted"
-          ],
-          "kind": "cmd"
-        }
-      ],
-      "why": "a one-digit figure in a README row drifting from the record at the pin. The first step is the part that keeps this a case rather than a coincidence: it asserts the row's source resolved and that it does not carry 8, so if a future thresholds row ever carries 8 the harness refuses instead of going quietly vacuous. The fault used to be a decimal, which the guard's old length filter still compared - a case that proved the guard on the one shape it could already catch. This guard reads HEAD, so the change is committed."
-    },
-    "scripts/check_results_consistency.py": {
-      "file": "eval/results.json",
-      "kind": "edit",
-      "new": "\"chainfish_harvest_detected\": 11",
-      "old": "\"chainfish_harvest_detected\": 10",
-      "why": "a summary count that disagrees with the per-file rows beneath it"
-    },
-    "scripts/check_sample_report.py": {
-      "file": "docs/sample-report.html",
-      "kind": "edit",
-      "new": ">33/100<",
-      "old": ">32/100<",
-      "why": "a published sample report whose score is not the run recorded beside it"
-    },
-    "scripts/check_scores.py": {
-      "file": "docs/SCORES.md",
-      "kind": "edit",
-      "new": "| index.html | 99 | 100 | 100 | 100 | 0 |",
-      "old": "| index.html | 100 | 100 | 100 | 100 | 0 |",
-      "why": "a Lighthouse score the recorded run does not carry"
-    },
-    "scripts/check_staged.py": {
-      "cleanup": [
-        [
-          "git",
-          "update-index",
-          "--no-assume-unchanged",
-          "docs/facts.html"
-        ]
-      ],
-      "kind": "multi",
-      "steps": [
-        {
-          "cmd": [
-            "git",
-            "update-index",
-            "--assume-unchanged",
-            "docs/facts.html"
-          ],
-          "kind": "cmd"
-        },
-        {
-          "file": "docs/facts.html",
-          "kind": "edit",
-          "new": "<H1>Facts page</H1>",
-          "old": "<h1>Facts page</h1>"
-        },
-        {
-          "cmd": [
-            "git",
-            "add",
-            "docs/facts.html"
-          ],
-          "kind": "cmd"
-        }
-      ],
-      "why": "a change git will not actually stage"
-    },
-    "scripts/check_suffix_list.py": {
-      "file": "README.md",
-      "kind": "edit",
-      "new": "the 80 ccTLD second levels",
-      "old": "the 81 ccTLD second levels",
-      "why": "a count of second levels that the bundled list does not have"
-    },
-    "scripts/check_svg_bounds.py": {
-      "file": "docs/img/chainfish-header.svg",
-      "kind": "edit",
-      "new": "<rect x=\"0\" y=\"0\" width=\"940\" height=\"900\" fill=\"#B3261E\"/>",
-      "old": "<rect x=\"0\" y=\"0\" width=\"940\" height=\"3\" fill=\"#B3261E\"/>",
-      "why": "a drawn element outside the chart's own viewBox"
-    },
-    "scripts/check_svg_claims.py": {
-      "kind": "multi",
-      "steps": [
-        {
-          "file": "docs/img/chainfish-header.svg",
-          "kind": "edit",
-          "new": ">28 of 29<",
-          "old": ">29 of 29<"
-        },
-        {
-          "cmd": [
-            "git",
-            "-c",
-            "user.name=Venkata Satya Samrudh Dwivedula",
-            "-c",
-            "user.email=samrudhdwivedula12@gmail.com",
-            "commit",
-            "-qam",
-            "planted"
-          ],
-          "kind": "cmd"
-        }
-      ],
-      "why": "a number drawn in an SVG that its figures record does not state (this guard reads HEAD, so the fault has to be committed)"
-    },
-    "scripts/check_test_count.py": {
-      "cmd": [
-        "{python}",
-        "-c",
-        "import re;p='README.md';s=open(p,encoding='utf-8').read();t=re.sub(r'(?<=# )\\d+(?= tests)',lambda m:str(int(m.group(0))-1),s,count=1);assert t!=s,'the README states no test count';open(p,'w',encoding='utf-8').write(t)"
-      ],
-      "kind": "cmd",
-      "proof": "README.md: the stated test count decremented by one",
-      "why": "a stated test count the suite does not collect. Written as a program rather than an edit of today's digits: this fault has been re-pinned three times as the count grew, and a fault pinned to a value that regenerates stops landing while still looking planted"
-    },
-    "scripts/check_test_count_delta.py": {
-      "file": "tests/test_planted_delta.py",
-      "kind": "create",
-      "text": "\"\"\"Planted: one more test, with no entry explaining the count moving.\"\"\"\n\nimport unittest\n\n\nclass Planted(unittest.TestCase):\n    def test_planted(self):\n        self.assertTrue(True)\n",
-      "why": "a test added without an entry in scripts/test_count_changes.json, which is exactly the movement a lane makes by accident: the count rises, the suite passes, and nothing says what the number is now or why"
-    },
-    "scripts/check_test_parity.py": {
-      "file": "tests/test_planted_pytest_only.py",
-      "kind": "create",
-      "text": "\"\"\"Planted: a test only pytest collects, so the two runners disagree.\"\"\"\n\n\ndef test_only_pytest_collects_this():\n    assert True\n",
-      "why": "a test file unittest does not collect and pytest does"
-    },
-    "scripts/check_theme_control.py": {
-      "file": "docs/index.html",
-      "kind": "edit",
-      "new": "class=\"sys-theme-off\"",
-      "old": "class=\"sys-theme\"",
-      "why": "a page that ships a dark palette with no theme control"
-    },
-    "scripts/check_user_facing_names.py": {
-      "file": "docs/facts.html",
-      "kind": "edit",
-      "new": "<p>Claude wrote this.</p></body>",
-      "old": "</body>",
-      "why": "an agent name in the copy a visitor reads"
-    },
-    "scripts/check_worktree_matches_index.py": {
-      "cleanup": [
-        [
-          "git",
-          "update-index",
-          "--no-assume-unchanged",
-          "docs/facts.html"
-        ]
-      ],
-      "kind": "multi",
-      "steps": [
-        {
-          "cmd": [
-            "git",
-            "update-index",
-            "--assume-unchanged",
-            "docs/facts.html"
-          ],
-          "kind": "cmd"
-        },
-        {
-          "file": "docs/facts.html",
-          "kind": "edit",
-          "new": "<H1>Facts page</H1>",
-          "old": "<h1>Facts page</h1>"
-        }
-      ],
-      "why": "a file whose bytes differ from the index while git reports it clean"
-    },
-    "scripts/render_charts.py": {
-      "file": "docs/img/curve-kit-legit.svg",
-      "kind": "edit",
-      "new": ">51%<",
-      "old": ">50%<",
-      "why": "a drawn chart value that the chart's source data no longer produces"
-    },
-    "scripts/render_figures.py": {
-      "file": "results/figures.json",
-      "kind": "edit",
-      "new": "\"value\": \"28 of 29\"",
-      "old": "\"value\": \"29 of 29\"",
-      "why": "a published figure whose value its own source file no longer produces"
-    },
-    "scripts/check_report_dom.py": {
-      "file": "chainfish/report.py",
-      "kind": "edit",
-      "new": "    document = \"\\n\".join(out).replace(\"<table>\", '<div class=\"tw\"><table>')",
-      "old": "    document = re.sub(r\"<table(?=[\\s>])\", '<div class=\"tw\"><table', \"\\n\".join(out))",
-      "why": "the table wrapper matching only a bare <table>, so the findings table's close is wrapped and its open is not: the spare </div> ends the page container and every section after the findings table renders outside it"
-    },
-    "scripts/check_commit_hygiene.py": {
-      "cmd": [
-        "git",
-        "-c",
-        "user.name=Venkata Satya Samrudh Dwivedula",
-        "-c",
-        "user.email=samrudhdwivedula12@gmail.com",
-        "commit",
-        "--allow-empty",
-        "-q",
-        "-m",
-        "planted: a commit that credits an agent",
-        "-m",
-        "Co-Authored-By: Claude <noreply@anthropic.com>"
-      ],
-      "kind": "cmd",
-      "proof": "an empty commit carrying his identity on both fields and a Co-Authored-By trailer that names an agent",
-      "why": "the trailer case the identity guard cannot see: the commit itself is his, so nothing but a read of the message catches it"
-    },
-    "scripts/check_cli_width.py": {
-      "file": "chainfish/cli.py",
-      "kind": "edit",
-      "new": "    return 200",
-      "old": "    return max(40, min(120, shutil.get_terminal_size((80, 24)).columns))",
-      "why": "the summary laid out at a fixed 200 columns whatever terminal it is printed in, which is the fault the guard exists to catch: the finding line came out 185 characters wide at COLUMNS=80"
-    },
-    "scripts/check_cli_json.py": {
-      "file": "chainfish/cli.py",
-      "kind": "edit",
-      "new": "                         indent=2, sort_keys=True))\n        return 0",
-      "old": "                         indent=2, sort_keys=True))\n        return 0 if ok else 1",
-      "why": "`verify --json` reporting a tampered pack in the object but exiting 0: every caller that reads the status, which is most of them, would see a pass"
-    },
-    "scripts/check_console_verdict_parse.py": {
-      "file": "docs/console.html",
-      "kind": "edit",
-      "new": "text.match(/^verdict\\s+([A-Z-]+)\\s+\\((\\d+)\\/100\\)/m)",
-      "old": "text.match(/^\\s*verdict\\s+([A-Z-]+)\\s+\\((\\d+)\\/100\\)/m)",
-      "why": "the page's pattern anchored to column zero again, which is the fault that hid a visitor's own verdict: the tool's summary indents its labels by two spaces, so the pattern matched nothing and the panel was hidden with the demo's numbers still in it"
-    },
-    "scripts/check_served_files.py": {
-      "kind": "skip",
-      "verify": {
-        "file": "scripts/check_served_files.py",
-        "contains": [
-          "urlopen",
-          "http"
-        ]
-      },
-      "why": "fetches the deployed site over the network; check_all.json excludes it from the build for that reason and names its nightly route. Its refusal is proved by hand instead: a doctored copy served locally gives exit 1 naming the changed byte and the missing file, and a base with no record gives exit 3"
-    },
-    "scripts/check_record_fingerprints.py": {
-      "kind": "cmd",
-      "cmd": [
-        "{python}",
-        "-c",
-        "import json\np = 'eval/results.json'\nd = json.load(open(p))\nd['measured_by']['engine_sha256'] = '0' * 64\njson.dump(d, open(p, 'w'), indent=2)\n"
-      ],
-      "why": "a record that names an engine which is not the tree's: the guard must refuse it and name the record, which is the whole point of a fingerprint - a number with nothing behind it is a claim about a tool that may no longer exist"
-    }
+ "faults": {
+  "scripts/build_stamp.py": {
+   "kind": "cmd",
+   "cmd": [
+    "{python}",
+    "-c",
+    "import pathlib, subprocess\np = pathlib.Path('docs/index.html')\ntext = p.read_text(encoding='utf-8')\np.write_text(text.replace('<h1', '<h1 data-planted=\"1\"', 1), encoding='utf-8')\nsubprocess.run(['git', '-c', 'user.name=Venkata Satya Samrudh Dwivedula', '-c', 'user.email=samrudhdwivedula12@gmail.com', 'commit', '-qam', 'planted page fault'], check=True)\n"
+   ],
+   "why": "a served page that no longer matches the record, committed so the guard judges the tip state: an uncommitted page edit is the landing-in-progress state the guard allows by design (it says \"stale by design\"), so an uncommitted fault here would prove nothing about what the guard catches"
   },
-  "note": "One fault per guard, planted by scripts/check_guards_fail.py in a throwaway copy of the tree. Each entry names the file, the exact text to break, and why that break is the thing the guard exists to catch: a fault nobody can read the purpose of proves only that a guard can crash. The text must occur exactly once, or the harness refuses it, because a mutation that lands in five places cannot say which one the guard caught. kind is edit (text), create (a file that should not exist), truncate (a file left half-written) or cmd (a state git has to be put into, with cleanup saying how to put it back). kind skip carries the reason a guard cannot be faulted here. Every fault is expressed without a shell: cmd steps are argv lists and text changes are edit steps, because check_all --profile ci runs this on windows-latest too, where 'sh -c' is not there to run."
+  "scripts/check_assets.py": {
+   "file": "docs/index.html",
+   "kind": "edit",
+   "new": "href=\"favicon-missing.svg\"",
+   "old": "href=\"favicon.svg\"",
+   "why": "a page that asks for a file the repository does not carry"
+  },
+  "scripts/check_benchmark_numbers.py": {
+   "file": "docs/BENCHMARK.md",
+   "kind": "edit",
+   "new": "| bare file | 11 | 9 | 19 | 32 |",
+   "old": "| bare file | 10 | 13 | 19 | 23 |",
+   "why": "a matrix cell that the committed run does not produce"
+  },
+  "scripts/check_checkout_bytes.py": {
+   "file": ".gitattributes",
+   "kind": "edit",
+   "new": "\n* text\n",
+   "old": "\n* -text\n",
+   "why": "the line that pins the checkout bytes changed to the setting that lets git convert line endings on checkout, which is the fault every byte comparison in this repository would then inherit from whichever platform made the tree"
+  },
+  "scripts/check_ci_parity.py": {
+   "kind": "multi",
+   "steps": [
+    {
+     "file": "scripts/verify_planted.py",
+     "kind": "create",
+     "text": "#!/usr/bin/env python3\n\"\"\"Planted: a check the build runs and the local runner never enumerates.\"\"\"\n\nimport sys\n\n\nif \"--check\" in sys.argv[1:]:\n    sys.exit(0)\n"
+    },
+    {
+     "file": ".github/workflows/tests.yml",
+     "kind": "edit",
+     "new": "run: python3 scripts/check_corpus_counts.py\n          python3 scripts/verify_planted.py --check",
+     "old": "run: python3 scripts/check_corpus_counts.py"
+    }
+   ],
+   "why": "a check the build runs that nothing local runs"
+  },
+  "scripts/check_ci_profile.py": {
+   "file": "scripts/check_all.json",
+   "kind": "edit",
+   "new": "\"route\": \"\"",
+   "old": "\"route\": \"nightly and after every deploy, by hand or by a scheduled run of the full gate\"",
+   "why": "a guard excluded from the build with no route it runs by instead"
+  },
+  "scripts/check_cited_sources.py": {
+   "file": "docs/index.html",
+   "kind": "edit",
+   "new": "<td data-l=\"file\">eval/results-gone.json &rarr; kits</td>",
+   "old": "<td data-l=\"file\">results.json &rarr; kits</td>",
+   "why": "a page citing a result file the repository does not carry"
+  },
+  "scripts/check_commit_identity.py": {
+   "cmd": [
+    "git",
+    "-c",
+    "user.name=Claude",
+    "-c",
+    "user.email=noreply@anthropic.com",
+    "commit",
+    "--allow-empty",
+    "-q",
+    "-m",
+    "planted: a commit with an agent name on it"
+   ],
+   "kind": "cmd",
+   "proof": "an empty commit authored and committed by Claude",
+   "why": "a commit with an agent name in the author field, which is the one thing that cannot be undone without rewriting public history"
+  },
+  "scripts/check_commit_identity_depth.py": {
+   "file": "scripts/check_commit_identity.py",
+   "kind": "edit",
+   "new": "    if True:",
+   "old": "    if result.stdout.strip() != \"true\":",
+   "why": "an identity guard that stops refusing a truncated history, which the depth check exists to notice"
+  },
+  "scripts/check_comparison_rows.py": {
+   "file": "docs/COMPARISON.md",
+   "kind": "edit",
+   "new": "of the six tools compared here",
+   "old": "of the five tools compared here",
+   "why": "a sentence that states a table size the table does not have"
+  },
+  "scripts/check_competitor_links.py": {
+   "file": "docs/COMPARISON.md",
+   "kind": "edit",
+   "new": "phishkit-analyzer",
+   "old": "[phishkit-analyzer](https://github.com/B0bTheSkull/phishkit-analyzer)",
+   "why": "a competitor named without a link to its own page"
+  },
+  "scripts/check_console_local.py": {
+   "file": "docs/console.html",
+   "kind": "edit",
+   "new": "Nothing is kept: the page is read in the browser",
+   "old": "Nothing is uploaded: the page is read in the browser",
+   "why": "the promise the console makes about the visitor's file, withdrawn in the page's own words"
+  },
+  "scripts/check_console_payload.py": {
+   "file": "docs/console.html",
+   "kind": "edit",
+   "new": "(~4.3 MB)",
+   "old": "(~5.3 MB)",
+   "why": "a runtime size the page quotes and the measurement does not"
+  },
+  "scripts/check_console_refusal.py": {
+   "file": "eval/console-refusal.json",
+   "kind": "edit",
+   "new": "\"internal_paths_shown\": 1",
+   "old": "\"internal_paths_shown\": 0",
+   "why": "a record whose cases show the console handing a visitor a path under /work/"
+  },
+  "scripts/check_console_timings.py": {
+   "file": "docs/console.html",
+   "kind": "edit",
+   "new": "in 89 ms",
+   "old": "in 99 ms",
+   "why": "a timing the page quotes and the measurement does not"
+  },
+  "scripts/check_corpus_counts.py": {
+   "kind": "multi",
+   "steps": [
+    {
+     "cmd": [
+      "{python}",
+      "-c",
+      "import json,re,sys;d=json.load(open('eval/corpus-manifest.json'));nums=set();walk=lambda x: [walk(v) for v in (x.values() if isinstance(x,dict) else x)] if isinstance(x,(dict,list)) else nums.update({str(x)} if isinstance(x,(int,float)) else ({x} if isinstance(x,str) and re.fullmatch(r'-?\\d+(?:\\.\\d+)?',x) else set()));walk(d);sys.exit('the manifest carries 40 as a value, so this mutation would be valid and the case would prove nothing') if '40' in nums else None;print('the manifest resolved and does not carry 40 as a value:', sorted(nums)[:10])"
+     ],
+     "kind": "cmd",
+     "proof": "the manifest resolved and does not carry 40 as a value"
+    },
+    {
+     "file": "README.md",
+     "kind": "edit",
+     "new": "29/29 kits and 40/40 login pages",
+     "old": "29/29 kits and 36/36 login pages"
+    }
+   ],
+   "why": "a corpus count the manifest does not carry, with the mutated value asserted absent from the manifest itself (which carries 29 and 41 and not 40) before it is planted"
+  },
+  "scripts/check_demo_reproducible.py": {
+   "file": "eval/demo-run.json",
+   "kind": "edit",
+   "new": "\"verdict\": \"clean\"",
+   "old": "\"verdict\": \"malicious\"",
+   "why": "a committed demo run whose verdict the current engine does not produce"
+  },
+  "scripts/check_engine_parity.py": {
+   "file": "docs/engine/chainfish/cli.py",
+   "kind": "edit",
+   "new": "BANNER = \"chainfish %s  -  phishing kit analysis with chain of custody\" % __version__",
+   "old": "BANNER = \"chainfish %s  ·  phishing kit analysis with chain of custody\" % __version__",
+   "why": "the engine the page loads changed by a byte while the parity record still names the engine it measured five days ago - the fault that made the record a claim about a tool that no longer exists"
+  },
+  "scripts/check_engine_sync.py": {
+   "file": "docs/engine/chainfish/_planted.py",
+   "kind": "create",
+   "text": "# a module the console never loads\n",
+   "why": "an engine module in the console's copy that the console does not load"
+  },
+  "scripts/check_guards_fail.py": {
+   "is_self": true,
+   "kind": "skip",
+   "why": "this harness does not fault itself: its --self-test proves it reports an unproved guard and refuses a fault that changes nothing"
+  },
+  "scripts/check_header_svg.py": {
+   "file": "docs/img/chainfish-header.svg",
+   "kind": "edit",
+   "new": ">11 of 29<",
+   "old": ">10 of 29<",
+   "why": "a figure drawn in the README header that the eval does not state"
+  },
+  "scripts/check_headings.py": {
+   "file": "docs/facts.html",
+   "kind": "edit",
+   "new": "<h2>Facts page</h2>",
+   "old": "<h1>Facts page</h1>",
+   "why": "a page with no h1"
+  },
+  "scripts/check_limits_backed.py": {
+   "file": "README.md",
+   "kind": "edit",
+   "new": "`scripts/check_suffix_list_gone.py` counts the file the README quotes",
+   "old": "`scripts/check_suffix_list.py` counts the file the README quotes",
+   "why": "a stated limit that names a check the repository does not have"
+  },
+  "scripts/check_live.py": {
+   "kind": "skip",
+   "verify": {
+    "contains": [
+     "urlopen",
+     "requests",
+     "http"
+    ],
+    "file": "scripts/check_live.py"
+   },
+   "why": "fetches the live site over the network; check_all.json excludes it from the build for that reason and names its nightly route"
+  },
+  "scripts/check_motion_net.py": {
+   "kind": "multi",
+   "steps": [
+    {
+     "file": "docs/system.js",
+     "kind": "edit",
+     "new": "   A 1.2 s safety timer reveals everything. Hiding is opt-in:",
+     "old": "   Hiding is opt-in:"
+    },
+    {
+     "file": "docs/system.js",
+     "kind": "edit",
+     "new": "  setTimeout(netReveal, NET_MS);\n  setTimeout(finishAll, 450);",
+     "old": "  setTimeout(netReveal, NET_MS);"
+    }
+   ],
+   "why": "the two faults the net had before today, together: the header stating a delay the code does not use, and a second timer that finishes the whole page - a stagger the code claims and no reader below the fold ever sees"
+  },
+  "scripts/check_overflow.py": {
+   "file": "eval/overflow.json",
+   "kind": "edit",
+   "new": "\"docOverflow\": 1,\n      \"page\": \"index.html\",\n      \"pastEdge\": 0,\n      \"preHidden\": 0,\n      \"tableHidden\": 0,\n      \"width\": 1440",
+   "old": "\"docOverflow\": 0,\n      \"page\": \"index.html\",\n      \"pastEdge\": 0,\n      \"preHidden\": 0,\n      \"tableHidden\": 0,\n      \"width\": 1440",
+   "why": "a recorded page that scrolls sideways at a width a visitor uses"
+  },
+  "scripts/check_pack_layout.py": {
+   "file": "eval/pack-layout.json",
+   "kind": "edit",
+   "new": "\"pages_that_scroll_sideways\": 1",
+   "old": "\"pages_that_scroll_sideways\": 0",
+   "why": "a record showing a pack that scrolls sideways at a width a reader uses"
+  },
+  "scripts/check_pack_paths.py": {
+   "file": "chainfish/report.py",
+   "kind": "edit",
+   "new": "    out.append('<p class=\"small\">Re-check the whole pack with <code>chainfish verify %s</code>. It '\n               'recomputes every hash, walks the chain and re-derives every evidence excerpt above.</p></div>' % e(os.path.abspath(root)))",
+   "old": "    out.append('<p class=\"small\">Re-check the whole pack with <code>chainfish verify .</code> from inside it. It '\n               'recomputes every hash, walks the chain and re-derives every evidence excerpt above.</p></div>')",
+   "why": "a pack whose instructions name the directory it was built in, which no reader of a downloaded pack can reach"
+  },
+  "scripts/check_page.py": {
+   "file": "docs/index.html",
+   "kind": "edit",
+   "new": "<td data-l=\"result\">11 of 29</td>",
+   "old": "<td data-l=\"result\">10 of 29</td>",
+   "why": "a harvest number on the page that the committed eval does not produce"
+  },
+  "scripts/check_page_complete.py": {
+   "file": "docs/facts.html",
+   "keep": 0.6,
+   "kind": "truncate",
+   "why": "a page left half-written by a run killed between the truncate and the last write"
+  },
+  "scripts/check_palette.py": {
+   "file": "docs/facts.html",
+   "kind": "edit",
+   "new": "<style>:root{--bg:#0b3d2e}</style><h1>Facts page</h1>",
+   "old": "<h1>Facts page</h1>",
+   "why": "a second :root block that silently overrides the palette"
+  },
+  "scripts/check_pipe_status.py": {
+   "file": "scripts/planted-pipe.sh",
+   "kind": "create",
+   "text": "#!/bin/sh\n# Planted: the shape this guard exists for - $? read after a pipe.\npython3 scripts/check_page.py 2>&1 | tail -3; echo \"exit=$?\"\n",
+   "why": "a shell line that pipes a guard's output through tail and then reads $?, which is tail's status and almost always 0: the failure reads as a pass, in the direction that hides a fault"
+  },
+  "scripts/check_published_embed.py": {
+   "file": "docs/console.html",
+   "kind": "edit",
+   "new": "\"page_url\": \"https://login-office365.example/\",\n   \"verdict\": \"clean\",",
+   "old": "\"page_url\": \"https://login-office365.example/\",\n   \"verdict\": \"malicious\",",
+   "why": "the copy of the demo run embedded in the console drifting from the committed run"
+  },
+  "scripts/check_readme_numbers.py": {
+   "kind": "multi",
+   "steps": [
+    {
+     "cmd": [
+      "{python}",
+      "-c",
+      "import json,sys;d=json.load(open('eval/thresholds.json'));rows=d.get('rows');sys.exit('eval/thresholds.json has no rows list, so the row this fault edits has no source') if not rows else None;row=rows[1];nums={str(v) for v in row.values()};sys.exit('rows[1] carries 30, so this mutation would be a valid value and the case would prove nothing') if '30' in nums else None;print('rows[1] resolved and does not carry 30:', sorted(nums))"
+     ],
+     "kind": "cmd",
+     "proof": "the row's source resolved and does not carry 30"
+    },
+    {
+     "file": "README.md",
+     "kind": "edit",
+     "new": "| 25 | 21/29 (72.4%) | 30/41 (70.7%) |",
+     "old": "| 25 | 21/29 (72.4%) | 29/36 (80.6%) |"
+    }
+   ],
+   "why": "a threshold row whose count disagrees with the curve the file records, with the mutated value asserted absent from the exact row the README names (eval/thresholds.json rows[1], which carries 21, 25, 29, 41, 70.7 and 72.4 and not 30). A whole-tree grep would not have told anyone this: eval/results.json carries 30, and 26 of this repository's 26 numeric faults name a value that appears somewhere in the tree, so the tree is the wrong scope and the pointer is the right one."
+  },
+  "scripts/check_readme_render.py": {
+   "kind": "skip",
+   "verify": {
+    "contains": [
+     "urlopen",
+     "requests",
+     "HEAD",
+     "http"
+    ],
+    "file": "scripts/check_readme_render.py"
+   },
+   "why": "HEADs every URL the README cites, so it needs a third-party network; check_all.json excludes it from the build for that reason and names its nightly route"
+  },
+  "scripts/check_readme_row_numbers.py": {
+   "kind": "multi",
+   "steps": [
+    {
+     "cmd": [
+      "{python}",
+      "-c",
+      "import json,sys;d=json.load(open('eval/thresholds.json'));rows=d['rows'] if isinstance(d,dict) and 'rows' in d else None;sys.exit('the source did not resolve: eval/thresholds.json has no rows list') if rows is None else None;nums={str(v) for cell in rows[2] for v in ([cell] if not isinstance(cell,(list,dict)) else list(cell))} if isinstance(rows[2],dict) else {str(v) for v in rows[2].values()};nums={n.replace(',','').rstrip('.0') if isinstance(n,str) else str(n) for n in nums};sys.exit('the source resolved but carries 8, so this mutation would be valid and the case would prove nothing') if '8' in nums else None;print('source resolved, 8 is absent:', sorted(nums)[:12])"
+     ],
+     "kind": "cmd",
+     "proof": "the source resolved and does not carry 8"
+    },
+    {
+     "file": "README.md",
+     "kind": "edit",
+     "new": "8/36 (36.1%)",
+     "old": "13/36 (36.1%)"
+    },
+    {
+     "cmd": [
+      "git",
+      "-c",
+      "user.name=Venkata Satya Samrudh Dwivedula",
+      "-c",
+      "user.email=samrudhdwivedula12@gmail.com",
+      "commit",
+      "-qam",
+      "planted"
+     ],
+     "kind": "cmd"
+    }
+   ],
+   "why": "a one-digit figure in a README row drifting from the record at the pin. The first step is the part that keeps this a case rather than a coincidence: it asserts the row's source resolved and that it does not carry 8, so if a future thresholds row ever carries 8 the harness refuses instead of going quietly vacuous. The fault used to be a decimal, which the guard's old length filter still compared - a case that proved the guard on the one shape it could already catch. This guard reads HEAD, so the change is committed."
+  },
+  "scripts/check_results_consistency.py": {
+   "file": "eval/results.json",
+   "kind": "edit",
+   "new": "\"chainfish_harvest_detected\": 11",
+   "old": "\"chainfish_harvest_detected\": 10",
+   "why": "a summary count that disagrees with the per-file rows beneath it"
+  },
+  "scripts/check_sample_report.py": {
+   "file": "docs/sample-report.html",
+   "kind": "edit",
+   "new": ">33/100<",
+   "old": ">32/100<",
+   "why": "a published sample report whose score is not the run recorded beside it"
+  },
+  "scripts/check_scores.py": {
+   "file": "docs/SCORES.md",
+   "kind": "edit",
+   "new": "| index.html | 99 | 100 | 100 | 100 | 0 |",
+   "old": "| index.html | 100 | 100 | 100 | 100 | 0 |",
+   "why": "a Lighthouse score the recorded run does not carry"
+  },
+  "scripts/check_staged.py": {
+   "cleanup": [
+    [
+     "git",
+     "update-index",
+     "--no-assume-unchanged",
+     "docs/facts.html"
+    ]
+   ],
+   "kind": "multi",
+   "steps": [
+    {
+     "cmd": [
+      "git",
+      "update-index",
+      "--assume-unchanged",
+      "docs/facts.html"
+     ],
+     "kind": "cmd"
+    },
+    {
+     "file": "docs/facts.html",
+     "kind": "edit",
+     "new": "<H1>Facts page</H1>",
+     "old": "<h1>Facts page</h1>"
+    },
+    {
+     "cmd": [
+      "git",
+      "add",
+      "docs/facts.html"
+     ],
+     "kind": "cmd"
+    }
+   ],
+   "why": "a change git will not actually stage"
+  },
+  "scripts/check_suffix_list.py": {
+   "file": "README.md",
+   "kind": "edit",
+   "new": "the 80 ccTLD second levels",
+   "old": "the 81 ccTLD second levels",
+   "why": "a count of second levels that the bundled list does not have"
+  },
+  "scripts/check_svg_bounds.py": {
+   "file": "docs/img/chainfish-header.svg",
+   "kind": "edit",
+   "new": "<rect x=\"0\" y=\"0\" width=\"940\" height=\"900\" fill=\"#B3261E\"/>",
+   "old": "<rect x=\"0\" y=\"0\" width=\"940\" height=\"3\" fill=\"#B3261E\"/>",
+   "why": "a drawn element outside the chart's own viewBox"
+  },
+  "scripts/check_svg_claims.py": {
+   "kind": "multi",
+   "steps": [
+    {
+     "file": "docs/img/chainfish-header.svg",
+     "kind": "edit",
+     "new": ">28 of 29<",
+     "old": ">29 of 29<"
+    },
+    {
+     "cmd": [
+      "git",
+      "-c",
+      "user.name=Venkata Satya Samrudh Dwivedula",
+      "-c",
+      "user.email=samrudhdwivedula12@gmail.com",
+      "commit",
+      "-qam",
+      "planted"
+     ],
+     "kind": "cmd"
+    }
+   ],
+   "why": "a number drawn in an SVG that its figures record does not state (this guard reads HEAD, so the fault has to be committed)"
+  },
+  "scripts/check_test_count.py": {
+   "cmd": [
+    "{python}",
+    "-c",
+    "import re;p='README.md';s=open(p,encoding='utf-8').read();t=re.sub(r'(?<=# )\\d+(?= tests)',lambda m:str(int(m.group(0))-1),s,count=1);assert t!=s,'the README states no test count';open(p,'w',encoding='utf-8').write(t)"
+   ],
+   "kind": "cmd",
+   "proof": "README.md: the stated test count decremented by one",
+   "why": "a stated test count the suite does not collect. Written as a program rather than an edit of today's digits: this fault has been re-pinned three times as the count grew, and a fault pinned to a value that regenerates stops landing while still looking planted"
+  },
+  "scripts/check_test_count_delta.py": {
+   "file": "tests/test_planted_delta.py",
+   "kind": "create",
+   "text": "\"\"\"Planted: one more test, with no entry explaining the count moving.\"\"\"\n\nimport unittest\n\n\nclass Planted(unittest.TestCase):\n    def test_planted(self):\n        self.assertTrue(True)\n",
+   "why": "a test added without an entry in scripts/test_count_changes.json, which is exactly the movement a lane makes by accident: the count rises, the suite passes, and nothing says what the number is now or why"
+  },
+  "scripts/check_test_parity.py": {
+   "file": "tests/test_planted_pytest_only.py",
+   "kind": "create",
+   "text": "\"\"\"Planted: a test only pytest collects, so the two runners disagree.\"\"\"\n\n\ndef test_only_pytest_collects_this():\n    assert True\n",
+   "why": "a test file unittest does not collect and pytest does"
+  },
+  "scripts/check_theme_control.py": {
+   "file": "docs/index.html",
+   "kind": "edit",
+   "new": "class=\"sys-theme-off\"",
+   "old": "class=\"sys-theme\"",
+   "why": "a page that ships a dark palette with no theme control"
+  },
+  "scripts/check_user_facing_names.py": {
+   "file": "docs/facts.html",
+   "kind": "edit",
+   "new": "<p>Claude wrote this.</p></body>",
+   "old": "</body>",
+   "why": "an agent name in the copy a visitor reads"
+  },
+  "scripts/check_worktree_matches_index.py": {
+   "cleanup": [
+    [
+     "git",
+     "update-index",
+     "--no-assume-unchanged",
+     "docs/facts.html"
+    ]
+   ],
+   "kind": "multi",
+   "steps": [
+    {
+     "cmd": [
+      "git",
+      "update-index",
+      "--assume-unchanged",
+      "docs/facts.html"
+     ],
+     "kind": "cmd"
+    },
+    {
+     "file": "docs/facts.html",
+     "kind": "edit",
+     "new": "<H1>Facts page</H1>",
+     "old": "<h1>Facts page</h1>"
+    }
+   ],
+   "why": "a file whose bytes differ from the index while git reports it clean"
+  },
+  "scripts/render_charts.py": {
+   "file": "docs/img/curve-kit-legit.svg",
+   "kind": "edit",
+   "new": ">51%<",
+   "old": ">50%<",
+   "why": "a drawn chart value that the chart's source data no longer produces"
+  },
+  "scripts/render_figures.py": {
+   "file": "results/figures.json",
+   "kind": "edit",
+   "new": "\"value\": \"28 of 29\"",
+   "old": "\"value\": \"29 of 29\"",
+   "why": "a published figure whose value its own source file no longer produces"
+  },
+  "scripts/check_report_dom.py": {
+   "file": "chainfish/report.py",
+   "kind": "edit",
+   "new": "    document = \"\\n\".join(out).replace(\"<table>\", '<div class=\"tw\"><table>')",
+   "old": "    document = re.sub(r\"<table(?=[\\s>])\", '<div class=\"tw\"><table', \"\\n\".join(out))",
+   "why": "the table wrapper matching only a bare <table>, so the findings table's close is wrapped and its open is not: the spare </div> ends the page container and every section after the findings table renders outside it"
+  },
+  "scripts/check_commit_hygiene.py": {
+   "cmd": [
+    "git",
+    "-c",
+    "user.name=Venkata Satya Samrudh Dwivedula",
+    "-c",
+    "user.email=samrudhdwivedula12@gmail.com",
+    "commit",
+    "--allow-empty",
+    "-q",
+    "-m",
+    "planted: a commit that credits an agent",
+    "-m",
+    "Co-Authored-By: Claude <noreply@anthropic.com>"
+   ],
+   "kind": "cmd",
+   "proof": "an empty commit carrying his identity on both fields and a Co-Authored-By trailer that names an agent",
+   "why": "the trailer case the identity guard cannot see: the commit itself is his, so nothing but a read of the message catches it"
+  },
+  "scripts/check_cli_width.py": {
+   "file": "chainfish/cli.py",
+   "kind": "edit",
+   "new": "    return 200",
+   "old": "    return max(40, min(120, shutil.get_terminal_size((80, 24)).columns))",
+   "why": "the summary laid out at a fixed 200 columns whatever terminal it is printed in, which is the fault the guard exists to catch: the finding line came out 185 characters wide at COLUMNS=80"
+  },
+  "scripts/check_cli_json.py": {
+   "file": "chainfish/cli.py",
+   "kind": "edit",
+   "new": "                         indent=2, sort_keys=True))\n        return 0",
+   "old": "                         indent=2, sort_keys=True))\n        return 0 if ok else 1",
+   "why": "`verify --json` reporting a tampered pack in the object but exiting 0: every caller that reads the status, which is most of them, would see a pass"
+  },
+  "scripts/check_console_verdict_parse.py": {
+   "file": "docs/console.html",
+   "kind": "edit",
+   "new": "text.match(/^verdict\\s+([A-Z-]+)\\s+\\((\\d+)\\/100\\)/m)",
+   "old": "text.match(/^\\s*verdict\\s+([A-Z-]+)\\s+\\((\\d+)\\/100\\)/m)",
+   "why": "the page's pattern anchored to column zero again, which is the fault that hid a visitor's own verdict: the tool's summary indents its labels by two spaces, so the pattern matched nothing and the panel was hidden with the demo's numbers still in it"
+  },
+  "scripts/check_served_files.py": {
+   "kind": "skip",
+   "verify": {
+    "file": "scripts/check_served_files.py",
+    "contains": [
+     "urlopen",
+     "http"
+    ]
+   },
+   "why": "fetches the deployed site over the network; check_all.json excludes it from the build for that reason and names its nightly route. Its refusal is proved by hand instead: a doctored copy served locally gives exit 1 naming the changed byte and the missing file, and a base with no record gives exit 3"
+  },
+  "scripts/check_record_fingerprints.py": {
+   "kind": "cmd",
+   "cmd": [
+    "{python}",
+    "-c",
+    "import json\np = 'eval/results.json'\nd = json.load(open(p))\nd['measured_by']['engine_sha256'] = '0' * 64\njson.dump(d, open(p, 'w'), indent=2)\n"
+   ],
+   "why": "a record that names an engine which is not the tree's: the guard must refuse it and name the record, which is the whole point of a fingerprint - a number with nothing behind it is a claim about a tool that may no longer exist"
+  },
+  "scripts/check_console_card.py": {
+   "kind": "edit",
+   "file": "docs/console.html",
+   "old": "address: ownSourceUrl || \"\"",
+   "new": "address: \"with the page address\"",
+   "why": "the card printing a phrase in the slot where the address belongs, which is the bug this guard was written for: the address reached the engine and the card said 'with the page address' instead of the URL"
+  }
+ },
+ "note": "One fault per guard, planted by scripts/check_guards_fail.py in a throwaway copy of the tree. Each entry names the file, the exact text to break, and why that break is the thing the guard exists to catch: a fault nobody can read the purpose of proves only that a guard can crash. The text must occur exactly once, or the harness refuses it, because a mutation that lands in five places cannot say which one the guard caught. kind is edit (text), create (a file that should not exist), truncate (a file left half-written) or cmd (a state git has to be put into, with cleanup saying how to put it back). kind skip carries the reason a guard cannot be faulted here. Every fault is expressed without a shell: cmd steps are argv lists and text changes are edit steps, because check_all --profile ci runs this on windows-latest too, where 'sh -c' is not there to run."
 }

@@ -181,6 +181,15 @@ def restore(cwd: str, spec: dict, base: str, touched: list, dirty: list) -> None
             raise FaultError("%s did not come back as the real tree has it" % path)
 
 
+# A fault is pinned to text, and text moves. Three faults here have stopped landing because the
+# number or sentence they edited was rewritten by a real change - the corpus re-snapshot moved a
+# matrix row, a counts sentence and a threshold row, and this harness refused all three with "occurs
+# 0 times ... a fault that does not land exactly once cannot say what it broke". That refusal is the
+# point: it is the only kind of check that can tell you a test has quietly stopped testing anything.
+# When a landing moves a number, expect the faults pinned to it to fail, and repoint them in the
+# same landing rather than after it.
+
+
 def plant(cwd: str, spec: dict) -> str:
     """Apply the fault. Returns a one-line proof that the bytes changed.
 

@@ -23,6 +23,13 @@ What it checks, for every path in the record's files map:
     python3 scripts/check_served_files.py --base https://samrudh2006.github.io/chainfish/
     python3 scripts/check_served_files.py --base https://example.github.io/site/ --record build.json
 
+A record's paths are repository-relative and a site's are not, and which one a lane serves changes
+what every path means. This lane's record says `docs/index.html` and its site root is `docs/`, so
+the check runs with `--strip docs/`. A lane whose site is the repository root passes nothing there.
+A lane serving a subdirectory must name it - and if it does not, the check does not fail loudly, it
+fetches the wrong paths and reports on them, which is the .nojekyll problem in another form: a
+check that assumes one layout silently passes or fails on the other.
+
 Exit 0 every listed path served its recorded bytes, 1 a path did not, 3 nothing to check (no record,
 or a record with no files map). It needs the network, so it is excluded from the build profile and
 runs on the nightly route and by hand after a deploy.
@@ -61,6 +68,8 @@ def main(argv=None) -> int:
                              "lane's site, so the full gate can run this guard with no arguments; "
                              "another lane passes its own)")
     parser.add_argument("--record", default="build.json", help="the build record, relative to --base")
+    parser.add_argument("--map-key", default="files",
+                        help="the record's file map: files in this lane, pages in some others")
     parser.add_argument("--strip", default="docs/",
                         help="a prefix to remove from the record's paths before fetching, for a site "
                              "served from a subdirectory of the repository (this lane serves docs/)")
@@ -78,10 +87,11 @@ def main(argv=None) -> int:
     except ValueError as exc:
         print("NOTHING TO CHECK: %s is not JSON (%s)" % (base + args.record, exc), file=sys.stderr)
         return 3
-    files = record.get("files")
+    files = record.get(args.map_key)
     if not isinstance(files, dict) or not files:
-        print("NOTHING TO CHECK: %s carries no files map, so there is nothing to fetch"
-              % (base + args.record), file=sys.stderr)
+        present = ", ".join(sorted(k for k, v in record.items() if isinstance(v, dict))) or "none"
+        print("NOTHING TO CHECK: %s carries no %r map (the maps it does carry: %s), so there is "
+              "nothing to fetch" % (base + args.record, args.map_key, present), file=sys.stderr)
         return 3
 
     problems = []
@@ -95,10 +105,24 @@ def main(argv=None) -> int:
             problems.append("%s answered %s" % (served, code if code else "no response"))
             continue
         digest = hashlib.sha256(data).hexdigest()
-        if digest != files[path]:
-            problems.append("%s served %s and the record says %s (%d bytes served)"
-                            % (served, digest[:12], str(files[path])[:12], len(data)))
+        want = str(files[path]).strip().lower()
+        # A record may store a truncated digest - loghawk's stores 16 hex characters - and comparing
+        # a full sha256 against it reports a mismatch while printing the same prefix on both sides.
+        # A line that says mismatch and shows two identical values is a line nobody should trust.
+        # So the comparison happens at the record's own length, and the line says which length it
+        # was; a record whose digest is not hex, or longer than sha256, is a record this cannot read.
+        if not want or len(want) > 64 or any(c not in "0123456789abcdef" for c in want):
+            problems.append("%s: the record's digest %r is not a sha256 prefix this can compare"
+                            % (served, str(files[path])[:20]))
             continue
+        if digest[:len(want)] != want:
+            problems.append("%s served %s and the record says %s (%d bytes served)"
+                            % (served, digest[:len(want)], want, len(data)))
+            continue
+        if len(want) < 64:
+            note = "matched the record's first %d characters" % len(want)
+            if args.verbose:
+                print("ok   %s (%s)" % (served, note))
         if landed.rstrip("/") != url.rstrip("/"):
             problems.append("%s answered 200 after redirecting to %s, which is not the path the "
                             "record names" % (served, landed))

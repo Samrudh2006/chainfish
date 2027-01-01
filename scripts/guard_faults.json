@@ -559,6 +559,13 @@
       "new": "                         indent=2, sort_keys=True))\n        return 0",
       "old": "                         indent=2, sort_keys=True))\n        return 0 if ok else 1",
       "why": "`verify --json` reporting a tampered pack in the object but exiting 0: every caller that reads the status, which is most of them, would see a pass"
+    },
+    "scripts/check_console_verdict_parse.py": {
+      "file": "docs/console.html",
+      "kind": "edit",
+      "new": "text.match(/^verdict\\s+([A-Z-]+)\\s+\\((\\d+)\\/100\\)/m)",
+      "old": "text.match(/^\\s*verdict\\s+([A-Z-]+)\\s+\\((\\d+)\\/100\\)/m)",
+      "why": "the page's pattern anchored to column zero again, which is the fault that hid a visitor's own verdict: the tool's summary indents its labels by two spaces, so the pattern matched nothing and the panel was hidden with the demo's numbers still in it"
     }
   },
   "note": "One fault per guard, planted by scripts/check_guards_fail.py in a throwaway copy of the tree. Each entry names the file, the exact text to break, and why that break is the thing the guard exists to catch: a fault nobody can read the purpose of proves only that a guard can crash. The text must occur exactly once, or the harness refuses it, because a mutation that lands in five places cannot say which one the guard caught. kind is edit (text), create (a file that should not exist), truncate (a file left half-written) or cmd (a state git has to be put into, with cleanup saying how to put it back). kind skip carries the reason a guard cannot be faulted here. Every fault is expressed without a shell: cmd steps are argv lists and text changes are edit steps, because check_all --profile ci runs this on windows-latest too, where 'sh -c' is not there to run."

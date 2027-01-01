@@ -200,6 +200,23 @@ The same shape covers two more from the fleet: a guard run in `--write` mode say
 its `--check` mode, and a test that compares a recorded value against one computed now agrees
 only before the commit that writes it.
 
+## A page that reads the tool's text is coupled to it
+
+The console promotes a visitor's own verdict by matching the tool's printed summary with a
+regular expression. That makes the printed format an interface between two files, and nothing
+checked it. When the summary began indenting its labels by two spaces, the page's pattern -
+anchored to a "verdict" at column zero - stopped matching, so `showVerdict` hid the panel instead
+of filling it: the reader's own score appeared only inside the terminal transcript, under a larger
+"published verdict MALICIOUS 100/100" for a different page. The panel kept the demo's numbers in
+the DOM the whole time, which is why nothing looked broken.
+
+`scripts/check_console_verdict_parse.py` runs the command line, takes the patterns the page
+actually carries, and requires them to match; its self-test requires a column-zero pattern to be
+refused against the indented summary. The wider rule: when one artefact parses another's text,
+that format is an interface, and an interface nobody exercises is one that breaks quietly. The
+verdict that gets promoted is the reader's own, labelled "your verdict" and carrying the input it
+came from and whether a page address was used, so promoting it does not promote a bare number.
+
 ## Measure the smallest phone, and know what you are counting
 
 The overflow measurement ran at 1440, 1100, 390 and 360 - never at 320, the width of the smallest

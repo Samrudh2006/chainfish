@@ -429,7 +429,14 @@
   }
 
   function showVerdict(text) {
-    var m = text.match(/^verdict\s+([A-Z-]+)\s+\((\d+)\/100\)/m);
+    // The tool's summary indents its labels by two spaces. This pattern was anchored to a
+    // column-0 "verdict", so when the command line started laying its labels out with an
+    // indent the reader's own verdict stopped being promoted at all: the panel kept the
+    // demo's numbers in the DOM and was hidden, and the reader's score appeared only inside
+    // the terminal transcript. Measured 2026-01-01 on the live page: #verdict was
+    // "verdict on" with "published verdict MALICIOUS 100/100" before a run, and plain
+    // "verdict" (hidden) with the same stale text after one.
+    var m = text.match(/^\s*verdict\s+([A-Z-]+)\s+\((\d+)\/100\)/m);
     if (!m) { verdictEl.className = "verdict"; return; }
     var findings = (text.match(/^\s+\[\d+\]/gm) || []).length;
     // four bands, four colours: a 22/100 weak-signal shown in the same green as a
@@ -438,10 +445,17 @@
       : m[1] === "SUSPICIOUS" ? "sus"
       : m[1] === "WEAK-SIGNAL" ? "weak" : "quiet";
     verdictEl.className = "verdict on";
+    // The reader's verdict takes the demo's place, so it carries the same provenance the demo
+    // does: what it was run on, and how long it took. A promoted score with nothing beside it
+    // is a number the reader cannot place.
+    var source = ownSourceName || "your page";
+    var host = ownSourceUrl ? "with the page address" : "without a page address";
     verdictEl.innerHTML =
-      '<div class="' + cls + '"><span class="lab">verdict</span><b>' + esc(m[1]) + "</b></div>" +
+      '<div class="' + cls + '"><span class="lab">your verdict</span><b>' + esc(m[1]) + "</b></div>" +
       '<div><span class="lab">score</span><b>' + m[2] + "/100</b></div>" +
       '<div><span class="lab">findings</span><b>' + findings + "</b></div>" +
+      '<div><span class="lab">input</span><b>' + esc(source) + "</b></div>" +
+      '<div><span class="lab">address</span><b>' + host + "</b></div>" +
       '<div><span class="lab">runtime</span><b>' + (timing.textContent || "-") + "</b></div>";
     // A result that arrives off-screen reads as nothing happening. Measured on the live page at
     // 1280x800: after "Analyse this page" the verdict sat at y=862 with the page still at scroll
@@ -494,6 +508,7 @@
   var params = new URLSearchParams(location.search);
   var ownFile = document.getElementById("ownfile"), ownPaste = document.getElementById("ownpaste");
   var ownUrl = document.getElementById("ownurl"), ownBtn = document.getElementById("runown");
+  var ownSourceName = "", ownSourceUrl = false;
   var ownHint = document.getElementById("ownhint");
   var dl = document.getElementById("dl"), dlLink = document.getElementById("dllink"), dlHint = document.getElementById("dlhint");
   var cmp = document.getElementById("cmp");
@@ -569,6 +584,8 @@
       // file they chose instead of an internal path
       var safe = String(name || "input").replace(/[^\w.\-]+/g, "_").slice(-64) || "input";
       var ownPath = "/work/" + safe;
+      ownSourceName = name || "pasted source";
+      ownSourceUrl = !!url;
       ownHint.textContent = "";
       cmdEl.textContent = "python3 -m chainfish analyze " + name + (url ? " --page-url " + url : "");
       ownBtn.disabled = true;
@@ -643,8 +660,8 @@
               "    code2 = cli.main(['analyze', own_path2, '--out', '/work/case-bare'])",
               "buf2.getvalue()"
             ].join("\n"));
-            var withUrl = String(result).match(/^verdict\s+([A-Z-]+)\s+\((\d+)\/100\)/m);
-            var without = String(bare).match(/^verdict\s+([A-Z-]+)\s+\((\d+)\/100\)/m);
+            var withUrl = String(result).match(/^\s*verdict\s+([A-Z-]+)\s+\((\d+)\/100\)/m);
+            var without = String(bare).match(/^\s*verdict\s+([A-Z-]+)\s+\((\d+)\/100\)/m);
             if (withUrl && without) {
               cmp.textContent = "with the host: " + withUrl[1] + " " + withUrl[2] + "/100" +
                 "  \u00b7  same bytes without it: " + without[1] + " " + without[2] + "/100";

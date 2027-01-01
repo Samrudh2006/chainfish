@@ -56,7 +56,9 @@ class ServedFiles(unittest.TestCase):
         # record, and a test that copied the stale record would fail for a reason that has nothing
         # to do with the check.
         self.record["files"] = {
-            "docs/" + os.path.relpath(os.path.join(dirpath, name), self.site): hashlib.sha256(
+            # The record's paths use forward slashes; os.path.relpath gives backslashes on Windows,
+            # which made this fixture fail on windows-latest only.
+            "docs/" + os.path.relpath(os.path.join(dirpath, name), self.site).replace(os.sep, "/"): hashlib.sha256(
                 open(os.path.join(dirpath, name), "rb").read()).hexdigest()
             for dirpath, _dirnames, names in os.walk(self.site) for name in names
             if name != "build.json"

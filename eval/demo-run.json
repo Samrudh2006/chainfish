@@ -95,6 +95,11 @@
       "verify_checks": 5
     }
   ],
-  "generated": "2026-12-28T18:15:46Z",
+  "generated": "2027-01-01T22:50:08Z",
+  "measured_by": {
+    "chainfish": "1.0.0",
+    "engine_sha256": "a17123d7331e606d7e31730dd804e6db77ec9f56c0ca5c61f7bfe96fd1328258",
+    "script": "eval/demo_run.py"
+  },
   "tool": "chainfish"
 }

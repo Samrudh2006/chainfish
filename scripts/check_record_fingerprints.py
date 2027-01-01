@@ -44,8 +44,7 @@ QUOTED = {
 # Records measured before the fingerprint existed, with the reason each has not been regenerated.
 # Every entry is a debt: the guard fails if one of these gains a fingerprint and stays listed.
 UNRECORDED = {
-    "eval/custody.json": "regenerating it writes a new measurement; not re-run since the fingerprint landed",
-    "eval/demo-run.json": "regenerating it writes a new measurement; not re-run since the fingerprint landed",
+    "eval/custody.json": "regenerating it on the pinned corpus moves the totals (findings 103 to 104, evidence items 87 to 93) and the custody numbers on the page have to be re-read with that change; not landed yet",
     "eval/phreshphish.json": "needs the PhreshPhish corpus, which is not in this environment",
     "eval/thresholds-refetch.json": "needs the refetched login corpus, which is not in this environment",
     "eval/timing.json": "a wall-clock measurement; re-running it on this machine would change the numbers the page quotes",

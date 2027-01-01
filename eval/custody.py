@@ -21,6 +21,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from chainfish import analyze, ingest, report, verify  # noqa: E402
 from chainfish.case import Case, sha256_file  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fingerprint  # noqa: E402
+
 OUT = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -127,7 +130,8 @@ def main():
         },
         "rows": rows,
     }
-    json.dump(summary, open(os.path.join(OUT, "custody.json"), "w"), indent=2)
+    json.dump(fingerprint.stamp(summary, "eval/custody.py"),
+              open(os.path.join(OUT, "custody.json"), "w", encoding="utf-8"), indent=2)
     print(json.dumps({k: v for k, v in summary.items() if k != "rows"}, indent=2))
 
 

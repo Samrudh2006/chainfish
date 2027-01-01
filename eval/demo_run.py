@@ -30,6 +30,9 @@ CASES = [
 ]
 
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fingerprint  # noqa: E402
+
 def run_case(case):
     case_dir = tempfile.mkdtemp(prefix="chainfish-demo-")
     try:
@@ -75,7 +78,7 @@ def main():
            "cases": [run_case(c) for c in CASES]}
     path = os.path.join(ROOT, "eval", "demo-run.json")
     with open(path, "w", encoding="utf-8") as fh:
-        json.dump(out, fh, indent=2, sort_keys=True)
+        json.dump(fingerprint.stamp(out, "eval/demo_run.py"), fh, indent=2, sort_keys=True)
         fh.write("\n")
     for c in out["cases"]:
         print("%-10s %-22s %3d/100  %d findings  verify %s"

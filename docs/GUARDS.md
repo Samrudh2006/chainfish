@@ -102,13 +102,15 @@ exists to detect or a guard that is not fault-injectable at all, and those are d
 
 * `check_guards_fail.py`, this harness: it does not fault itself. Its `--self-test` proves it
   reports an unproved guard and refuses a fault that changes nothing.
-* `check_live.py`, `check_readme_render.py` and `check_served_files.py`: they need a third-party
-  network, so `check_all.json` excludes them from the build and names their nightly route.
+* `check_live.py` and `check_readme_render.py`: they need a third-party network, so
+  `check_all.json` excludes them from the build and names their nightly route.
 
-Of those, `check_served_files.py` is the one carrying a proof by hand rather than by machine: a
-doctored copy served locally gives exit 1 naming the changed byte and the missing file, and a base
-with no record gives exit 3, and that was done once, by a person. It is the next one to bring into
-the sweep.
+`check_served_files.py` used to be the third of those, and the one carrying a proof by hand rather
+than by machine. It takes `--local <dir>` now: the same comparison, read from a directory instead
+of fetched. So the sweep proves it like any other guard - the fault adds one byte to
+`docs/index.html` in the throwaway copy and runs it with `--local docs`, and the guard exits 1 with
+`SERVED: 1 of 54 path(s) in build.json are not served as the record describes`. Measured 2 Jan 2027:
+2.3 s, and the census went from four guards not faulted to three.
 
 The census's own proximity rule is checked too. Requiring a check "within a few lines" is
 satisfied by accident, because the next case's check sits there. A break now has to be followed by

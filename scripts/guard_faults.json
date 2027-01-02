@@ -470,15 +470,15 @@
    "why": "a self-test whose planted replace no longer says whether it changed anything: the guard that reads every guard's self-test for that proof has to see it and refuse"
   },
   "scripts/check_served_files.py": {
-   "kind": "skip",
-   "verify": {
-    "contains": [
-     "urlopen",
-     "http"
-    ],
-    "file": "scripts/check_served_files.py"
-   },
-   "why": "fetches the deployed site over the network; check_all.json excludes it from the build for that reason and names its nightly route. Its refusal is proved by hand instead: a doctored copy served locally gives exit 1 naming the changed byte and the missing file, and a base with no record gives exit 3"
+   "args": [
+    "--local",
+    "docs"
+   ],
+   "file": "docs/index.html",
+   "kind": "edit",
+   "new": "<meta charset=\"utf-8\"> <!-- a byte the record does not hash -->",
+   "old": "<meta charset=\"utf-8\">",
+   "why": "a page served with one byte the build record does not hash: the guard reads the site from the copy with --local instead of fetching the deployment, so the sweep can prove its refusal like any other guard's instead of leaving it proved by hand once"
   },
   "scripts/check_staged.py": {
    "cleanup": [

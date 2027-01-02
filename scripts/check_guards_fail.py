@@ -349,14 +349,15 @@ def prove(cwd: str, base: str, pristine: str, name: str, extra: list, spec: dict
           timeout: float = TIMEOUT) -> tuple:
     """Clean pass, planted fault, rejection. Returns (proved, message)."""
     touched = [(path, os.path.exists(os.path.join(cwd, path))) for path in _touched(spec)]
-    clean = run_guard(cwd, name, extra, timeout)
+    argv = list(extra) + list(spec.get("args") or [])
+    clean = run_guard(cwd, name, argv, timeout)
     if clean.returncode != 0:
         restore(cwd, spec, base, touched, pristine)
         return False, ("the pass case does not pass: exit %d on an unmodified copy (%s)"
                        % (clean.returncode, _last(clean)))
     proof = plant(cwd, spec)
     try:
-        broken = run_guard(cwd, name, extra)
+        broken = run_guard(cwd, name, argv)
     finally:
         restore(cwd, spec, base, touched, pristine)
     if broken.returncode == 0:

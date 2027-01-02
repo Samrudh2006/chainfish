@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import json
 import sys
 import time
@@ -73,11 +74,24 @@ def main(argv=None) -> int:
     parser.add_argument("--strip", default="docs/",
                         help="a prefix to remove from the record's paths before fetching, for a site "
                              "served from a subdirectory of the repository (this lane serves docs/)")
+    parser.add_argument("--local", default="",
+                        help="read the site from this directory instead of fetching it: the same "
+                             "comparison, without a deployment. This is what lets the fault sweep "
+                             "prove this guard like any other - it edits a page in a throwaway copy "
+                             "and runs this with --local docs")
     parser.add_argument("--verbose", action="store_true", help="name every path checked")
     args = parser.parse_args(argv)
 
     base = args.base if args.base.endswith("/") else args.base + "/"
-    body, status, final = fetch(base + args.record)
+    if args.local:
+        local_record = os.path.join(args.local, args.record)
+        try:
+            with open(local_record, "rb") as fh:
+                body, status, final = fh.read(), 200, local_record
+        except OSError as exc:
+            body, status, final = b"", 0, "%s (%s)" % (local_record, exc)
+    else:
+        body, status, final = fetch(base + args.record)
     if status != 200:
         print("NOTHING TO CHECK: %s answered %s, so there is no record to check the site against"
               % (base + args.record, status), file=sys.stderr)
@@ -99,7 +113,14 @@ def main(argv=None) -> int:
     for path in sorted(files):
         served = path[len(args.strip):] if args.strip and path.startswith(args.strip) else path
         url = base + served
-        data, code, landed = fetch(url)
+        if args.local:
+            try:
+                with open(os.path.join(args.local, served), "rb") as fh:
+                    data, code, landed = fh.read(), 200, url
+            except OSError:
+                data, code, landed = b"", 404, url
+        else:
+            data, code, landed = fetch(url)
         checked += 1
         if code != 200:
             problems.append("%s answered %s" % (served, code if code else "no response"))

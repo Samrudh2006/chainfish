@@ -22,7 +22,7 @@ page, and its "What it reads" column says so rather than leaving a reader to fin
 
 | Tool | Licence | What it reads | Tested how | Result on the same bytes | Names the collection endpoint | Produces a verifiable pack |
 |---|---|---|---|---|---|---|
-| [chainfish](https://github.com/Samrudh2006/chainfish) (this repository) | MIT | the page bytes, optionally with the URL it came from | `eval/run.py` and `eval/phreshphish.py`, both in this repository | kit corpus: 10 of 29 detected bare, 20 of 29 with the URL, 9 of 41 real login pages flagged on the 2026-12-24 corpus and 10 of 36 on the 2026-12-29 refetch. PhreshPhish: 1 of 40 detected bare, 4 of 40 benign flagged | yes - the form action, whether it is cross-origin, and the method, recorded as a harvest target | yes - hash-chained ledger, sealed manifest, anchor outside the pack, re-verifiable with `chainfish verify` |
+| [chainfish](https://github.com/Samrudh2006/chainfish) (this repository) | MIT | the page bytes, optionally with the URL it came from | `eval/run.py` and `eval/phreshphish.py`, both in this repository | kit corpus: 10 of 29 detected bare, 20 of 29 with the URL; real login pages on the same pinned snapshot: 13 of 36 flagged bare, 11 of 36 with the URL (`eval/results.json`). PhreshPhish: 1 of 40 detected bare, 4 of 40 benign flagged | yes - the form action, whether it is cross-origin, and the method, recorded as a harvest target | yes - hash-chained ledger, sealed manifest, anchor outside the pack, re-verifiable with `chainfish verify` |
 | [phishkit-analyzer](https://github.com/B0bTheSkull/phishkit-analyzer) (B0bTheSkull) | see its `LICENSE` | the page bytes | cloned at HEAD and run here: on `samples/office365-demo.html`, and over the 29 kit pages restored by sha256 from the public release, re-run on the pinned snapshot by `eval/baselines_remeasure.py` -> `eval/baselines.json`, both halves | kit corpus: 12 of 29 kits flagged; 13 of 36 real login pages flagged. On the sample page: score 55, severity medium, two risk factors (a Telegram exfil pattern, a password form) | it lists the URL among its IOCs, next to the page's own logo URL, so the answer is there and not separated from ordinary links | no - a report, with no record that can be re-verified after the fact |
 | password-input grep | not a tool, a one-line detector | the page bytes | `eval/run.py`'s own `run_password_grep` over every page of the pinned snapshot (`eval/baselines.json`) | kit corpus: 29 of 29 kits flagged, 36 of 36 real login pages flagged - a detector with no information in it | no | no |
 | [Kit Hunter](https://github.com/SteveD3/kit_hunter) (SteveD3, v2.6.5) | GPL-3.0 | a directory of files, against tag files of phishing markers | cloned at HEAD and run here in its native directory mode over the 29 kit pages of the pinned snapshot, re-measured on 2027-01-02 from the release asset with the same numbers as the 2026-12-29 run (`eval/kit_hunter_remeasure.py` -> `eval/kit-hunter-live.json`), and over both sample pages after setting the `/path/to/tag_files/` placeholder it raises `FileNotFoundError` on | 24 of 29 kits flagged, by 14 of its tag files, in 4.3s. On the sample pages: `office365-demo.html` flagged on two tags, `legit-login-demo.html` not flagged. On the 36 real login pages of the same pinned snapshot, re-measured on 2027-01-02 (`eval/kit-hunter-live.json` -> `legit_flagged`): **23 of 36 flagged**, so 24 of 29 on kits is not a separation - it flags most real login pages too. The number is unchanged from the 2026-12-29 refetch; what changed is that it is now measured on the same bytes as every other cell in this table | no - it reports the lines that matched a marker. Across the corpus the only form-action lines it printed are a biglobe search form (twice) and a `paypal.com` login form, so a harvest URL appears only if a marker happens to sit on its line | no - it writes a text log of matches; nothing is hashed or kept |
@@ -36,8 +36,8 @@ bare files, no page URL:
 
 | Tool | Kits flagged | Real login pages flagged |
 |---|---|---|
-| chainfish | 10 of 29 (20 of 29 with a page URL) | 10 of 36 |
-| phishkit-analyzer | 12 of 29 | 14 of 36 |
+| chainfish | 10 of 29 (20 of 29 with a page URL) | 13 of 36 |
+| phishkit-analyzer | 12 of 29 | 13 of 36 |
 | Kit Hunter | 24 of 29 | 23 of 36 |
 | Icewater YARA rules | 1 of 29 | 3 of 36 |
 | password-input grep | 29 of 29 | 36 of 36 |
@@ -46,9 +46,9 @@ Read down the second column: phishkit-analyzer flags more real login pages than 
 Icewater does too. A tool in that state has no separation on this corpus - its flag is not
 evidence of a kit - and reading only its detection number would hide that. Kit Hunter is the
 opposite case: it finds 24 of 29 kits and also flags 23 of 36 real login pages, so its
-detection is real and its false-positive rate is nearly as high. This tool's 10 of 36 against
+detection is real and its false-positive rate is nearly as high. This tool's 13 of 36 against
 20 of 29 with a URL is the only row here where the two columns differ by more than a few
-pages, and 10 of 36 is still a quarter of real login pages.
+pages, and 13 of 36 is still more than a third of real login pages.
 
 The kit column and the login column are different sets, so the two numbers are not a rate
 comparison; what they show is the shape of each tool's answer. Files:
@@ -77,7 +77,7 @@ first named, so a reader can check the tool instead of taking the row's word for
   Icewater's ruleset 3.
   Kit Hunter's 24 of 29 on kits therefore sits next to 23 of 36 on real login pages - it detects a
   saved kit and it also flags most real login pages, which is the shape of a detector with a wide
-  net rather than a separation. This tool's 20 of 29 with a URL sits next to 10 of 36.
+  net rather than a separation. This tool's 20 of 29 with a URL sits next to 13 of 36.
 - **Icewater's full ruleset was run**: the earlier version of this file compiled only its
   first 200 rule files, on the assumption that all 16,432 would be a longer measurement.
   They compile in about a second, so the row now states what the whole set does - 1 of 29

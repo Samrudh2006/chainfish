@@ -161,7 +161,7 @@
    "file": "docs/engine/chainfish/cli.py",
    "kind": "edit",
    "new": "BANNER = \"chainfish %s  -  phishing kit analysis with chain of custody\" % __version__",
-   "old": "BANNER = \"chainfish %s  \u00b7  phishing kit analysis with chain of custody\" % __version__",
+   "old": "BANNER = \"chainfish %s  ·  phishing kit analysis with chain of custody\" % __version__",
    "why": "the engine the page loads changed by a byte while the parity record still names the engine it measured five days ago - the fault that made the record a claim about a tool that no longer exists"
   },
   "scripts/check_engine_sync.py": {
@@ -622,6 +622,13 @@
     "import pathlib\np = pathlib.Path('tests/test_chainfish.py')\ntext = p.read_text(encoding='utf-8')\np.write_text(text.replace('mkcase(', 'tempfile.mkdtemp(', 1), encoding='utf-8')\n"
    ],
    "why": "a test module that makes its own temporary directory instead of one case under the run root: the leak the guard exists to stop, one directory per case per run, which is what filled /tmp until a lane could not run on 2027-01-02"
+  },
+  "scripts/check_comparison_table.py": {
+   "kind": "edit",
+   "file": "docs/COMPARISON.md",
+   "old": "| chainfish | 10 of 29 (20 of 29 with a page URL) | 13 of 36 |",
+   "new": "| chainfish | 11 of 29 (20 of 29 with a page URL) | 13 of 36 |",
+   "why": "a cell in the side-by-side table that no record produces - the exact drift the guard was written for, where two cells had been stale for weeks and the prose around them repeated the stale figures"
   }
  },
  "note": "One fault per guard, planted by scripts/check_guards_fail.py in a throwaway copy of the tree. Each entry names the file, the exact text to break, and why that break is the thing the guard exists to catch: a fault nobody can read the purpose of proves only that a guard can crash. The text must occur exactly once, or the harness refuses it, because a mutation that lands in five places cannot say which one the guard caught. kind is edit (text), create (a file that should not exist), truncate (a file left half-written) or cmd (a state git has to be put into, with cleanup saying how to put it back). kind skip carries the reason a guard cannot be faulted here. Every fault is expressed without a shell: cmd steps are argv lists and text changes are edit steps, because check_all --profile ci runs this on windows-latest too, where 'sh -c' is not there to run."

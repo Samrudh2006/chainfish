@@ -139,6 +139,14 @@ distinction is the reason the case exists - a guard that reported 1 for a fetch 
 send a reader looking for a fault that is not there. A doctored page was tried first by adding a
 comment to the head, and the guard passed it, correctly: check_page compares claims, not bytes.
 
+`check_readme_render.py` gets the same treatment and it turned up a worse fault than a missing
+fault. Its remote checks were skipped when the network was unavailable and the run still returned 0:
+a README whose live link answered 500 on a Tuesday read green. It takes `--fixture` now
+(`{url: status}`, 0 meaning no answer), its `--self-test` proves every cited link answering 404
+exits 1 and every link unreachable exits 3 in one run, and a run that skipped a remote check
+returns 3 with the count rather than a pass. Links that cannot be pointed at a fixture are declared
+in `guard_faults.json` with their reason rather than treated as one all-or-nothing guard.
+
 `check_served_files.py` used to be the third of those, and the one carrying a proof by hand rather
 than by machine. It takes `--local <dir>` now: the same comparison, read from a directory instead
 of fetched. So the sweep proves it like any other guard - the fault adds one byte to

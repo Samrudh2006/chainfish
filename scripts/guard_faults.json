@@ -389,7 +389,7 @@
     ],
     "file": "scripts/check_readme_render.py"
    },
-   "why": "HEADs every URL the README cites, so it needs a third-party network; check_all.json excludes it from the build for that reason and names its nightly route"
+   "why": "HEADs every URL the README cites, so the sweep cannot plant a fault in it without a third party. It takes --fixture now ({url: status}, 0 meaning no answer) and its --self-test proves both outcomes in one run: every cited link answering 404 exits 1, and every link unreachable exits 3. Measured 2 Jan 2027."
   },
   "scripts/check_readme_row_numbers.py": {
    "kind": "multi",

@@ -27,7 +27,7 @@
  "expected_guards": 65,
  "expected_self_tests": {
   "ci": 48,
-  "full": 50
+  "full": 51
  },
  "guards_fail_floor": 59,
  "guards_fail_note": "guards_fail_floor is the number of guards scripts/check_guards_fail.py proves by planting their fault and watching them reject it: 53 of 56, with three declared skips (this harness does not fault itself, and the two guards that need a third-party network cannot be faulted offline). Raise it in the commit that adds a fault; lowering it is a red build and needs a reason.",

@@ -4,6 +4,16 @@
 The rules below are what makes that line mean something, each learned by a guard that looked
 right and was not.
 
+## A pass is not a broken guard until the fault touched what the guard reads
+
+Fleet note, kept here because FLEET-NOTES is not reachable from this lane's box: it belongs beside
+"a crash is not a refusal". On 2 Jan 2027 `check_live.py`'s new self-test added a comment to the
+head of the page and the guard passed it. That was the guard being right - `check_page.py` compares
+claims, not bytes, and a comment is not a claim - so the break had to be a page cut to 60% of itself
+before it proved anything. Taking that pass for a broken guard would have led to weakening a correct
+check. When a planted fault passes, the first question is whether the fault touched what the guard
+reads, not whether the guard can fail.
+
 ## A guard that cannot fail is a script that prints ok
 
 Every guard carries `--self-test`, and the self-test breaks its own input and requires the

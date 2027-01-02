@@ -411,10 +411,18 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
         # loaded box cannot fire it and a run that does fire it says what the box was doing.
         reference = _reference_calibration()
         measured = _calibration()
-        normalised = round(took * (reference / measured), 1) if reference and measured else took
-        ceiling_note = (", nightly %s s of a %d s ceiling (%s s normalised, calibration %s s "
-                        "against %s s quiet)" % (took, ceiling, normalised, measured, reference))
-        if normalised > ceiling:
+        if reference <= 0 or measured <= 0:
+            # A calibration of zero divides into a factor of infinity, and a factor of infinity
+            # passes every ceiling: the check would be gone without a word. It is cannot-decide.
+            undecided.append("the calibration for the nightly ceiling")
+            ceiling_note = (", nightly %s s of a %d s ceiling (calibration %s s against %s s quiet: "
+                            "cannot normalise, so the ceiling was not applied)"
+                            % (took, ceiling, measured, reference))
+        else:
+            normalised = round(took * (reference / measured), 1)
+            ceiling_note = (", nightly %s s of a %d s ceiling (%s s normalised, calibration %s s "
+                            "against %s s quiet)" % (took, ceiling, normalised, measured, reference))
+        if reference > 0 and measured > 0 and normalised > ceiling:
             failures += 1
             print("FAIL the full profile took %s s (%s s normalised for this box's calibration of "
                   "%s s against %s s quiet) and its ceiling is %d s: raise the ceiling in the "

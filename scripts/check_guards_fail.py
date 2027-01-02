@@ -321,10 +321,20 @@ def plant(cwd: str, spec: dict) -> str:
         # is written as a program rather than pinned to the text of the day. A pinned value
         # stops landing the moment the number changes, which has happened three times here.
         argv = [sys.executable if arg == "{python}" else arg for arg in spec["cmd"]]
+        # A command fault names no file it edits, so the premise check cannot look for its text.
+        # What it can do is look at the copy before and after: a command that exits 0 and leaves
+        # the tree identical is a fault that proved nothing, and the sweep would report the guard
+        # as not catching a fault that was never planted.
+        before = _git(cwd, "status", "--porcelain", "--untracked-files=all").stdout
         result = subprocess.run(argv, cwd=cwd, capture_output=True, text=True)
         if result.returncode != 0:
             raise FaultError("the fault command failed: %s"
                              % ((result.stderr or result.stdout).strip().splitlines() or ["?"])[-1])
+        after = _git(cwd, "status", "--porcelain", "--untracked-files=all").stdout
+        if before == after:
+            raise FaultError("the fault command changed nothing in the copy (%s): a command that "
+                             "leaves the tree identical proves nothing about the guard"
+                             % " ".join(argv)[:70])
         return spec.get("proof") or " ".join(argv)[:70]
     raise FaultError("unknown fault kind %r" % kind)
 

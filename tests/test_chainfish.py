@@ -784,7 +784,7 @@ class WorktreeIndexTests(unittest.TestCase):
             fh.write(b"one\ntwo\nthref\n")  # one character, same length
         result = self._guard()
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn("notes.txt", result.stderr)
+        self.assertIn("notes.txt", result.stdout + result.stderr)
 
     def test_restoring_it_passes_again(self):
         self._git("update-index", "--assume-unchanged", "notes.txt")

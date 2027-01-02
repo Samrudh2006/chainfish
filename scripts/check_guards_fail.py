@@ -275,6 +275,26 @@ def plant(cwd: str, spec: dict) -> str:
         if sha_before == sha_after:
             raise FaultError("%s has the same sha256 after the fault was written" % spec["file"])
         return "%s %s -> %s" % (spec["file"], sha_before[:8], sha_after[:8])
+    if kind == "index_stale":
+        # the fault this guard exists for: the index holds a blob that is not the bytes on disk.
+        # Planted with hash-object and update-index, not `git add`: git add consults the stat cache
+        # per path and skips the file it believes is unchanged.
+        path = spec["file"]
+        empty = subprocess.run(["git", "-C", cwd, "hash-object", "-t", "blob", "--stdin"],
+                               input=b"", capture_output=True)
+        sha = empty.stdout.decode().strip()
+        if not sha:
+            raise FaultError("the empty blob could not be written")
+        done = subprocess.run(["git", "-C", cwd, "update-index", "--cacheinfo",
+                               "100644,%s,%s" % (sha, path)], capture_output=True, text=True)
+        if done.returncode != 0:
+            raise FaultError("update-index refused the stale blob: %s"
+                             % (done.stderr or done.stdout).strip()[:160])
+        listed = subprocess.run(["git", "-C", cwd, "ls-files", "-s", "--", path],
+                                capture_output=True, text=True).stdout.split()
+        if not listed or listed[1] != sha:
+            raise FaultError("the index does not name the stale blob after update-index")
+        return "index blob for %s -> %s" % (path, sha[:8])
     if kind == "create":
         path = os.path.join(cwd, spec["file"])
         if os.path.exists(path):

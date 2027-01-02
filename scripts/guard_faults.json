@@ -626,9 +626,13 @@
      "kind": "edit",
      "new": "<H1>Facts page</H1>",
      "old": "<h1>Facts page</h1>"
+    },
+    {
+     "kind": "index_stale",
+     "file": "docs/facts.html"
     }
    ],
-   "why": "a file whose bytes differ from the index while git reports it clean"
+   "why": "a file whose bytes differ from the index while git reports it clean, and an index blob that is not the bytes on disk"
   },
   "scripts/render_charts.py": {
    "file": "docs/img/curve-kit-legit.svg",

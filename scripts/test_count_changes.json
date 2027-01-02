@@ -19,6 +19,11 @@
       "from": 159,
       "to": 163,
       "why": "four cases for the served-files check, run against a doctored copy served locally: a truncated digest compared at its own length, a changed byte named with both values, a missing file and an unreadable digest, and a file map under another key with exit 3 when neither key is present"
+    },
+    {
+      "from": 163,
+      "to": 164,
+      "why": "one test added: the deployment record disagreeing with a matching page is now a pass with the record named, and both disagreeing is the undecided case"
     }
   ],
   "note": "Every movement of the static test count, from the count at the previous commit to the count at this one, with the reason. scripts/check_test_count_delta.py refuses a movement that is not explained here. Adding cases is an entry; losing them is a red build with a number attached. Entries are read as exact (from, to) pairs, so a stale entry does not cover a different movement."

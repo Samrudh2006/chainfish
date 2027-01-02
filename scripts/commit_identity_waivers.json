@@ -10,6 +10,11 @@
       "sha": "3f6bc1a68469862458b73ea8511b3d18da9a5cb4",
       "dated": "2027-01-02",
       "reason": "Committed by hand in the same landing, for the same reason: its parent 0834e89 could not be pushed while land.py's push invocation was broken, so the build record that must land alone was committed by hand beside it. Identity verified on both author and committer as above. It covers this commit only."
+    },
+    {
+      "sha": "3307e7a7ed6717e505d6b0a2e5eca8679780e166",
+      "dated": "2027-01-02",
+      "reason": "Committed through /workspace/push.sh rather than scripts/commit.sh, which is the mistake this waiver records: the change (check_live deciding from the served bytes) is correct and its identity is his on both author and committer, but the trailer is absent because the landing path used was the shared one. It covers this commit only."
     }
   ]
 }

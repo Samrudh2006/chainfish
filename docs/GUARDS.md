@@ -116,6 +116,33 @@ a comparison that names the variable the replace produced, and the guard's `--se
 three sources: one that proves its break landed, one with no check at all, and one whose only
 nearby check names another variable. The last two must be refused.
 
+## A fault sweep has three outcomes, and each has its own counter
+
+`scripts/check_guards_fail.py` used to have one counter for everything that was not a proof, and one
+floor over the sum. On 2 Jan 2027 that hid two different facts. A fault whose text had expired
+(premise gone) landed in the same list as a guard that did not catch its fault, and the floor
+absorbed it; and one number for the whole sweep, 240 s per subprocess, meant a guard that hung
+stalled the run for four minutes and the run died as a whole without saying which one.
+
+Three outcomes now, counted apart:
+
+* **the fault could not be planted** - every premise is checked against this tree before a copy is
+  made, and a missing one prints `FAIL premise ...` and fails the run whatever the floor says.
+* **the guard did not catch it** - the fault landed and the guard still exited 0. This is the one
+  the floor is for.
+* **the guard did not answer** - it exceeded its own bound, is named with that bound, and the sweep
+  carries on. Any of these makes the run exit 3 (cannot decide) rather than 1, because a slow box
+  is not a wrong tree, and the floor is applied to proved plus did-not-answer so a slow box cannot
+  read as a fault that has been removed.
+
+The bound is derived rather than chosen: twenty times that guard's median from
+`eval/gate-duration.json`, never below 30 s, never above the old 240 s. Measured 2 Jan 2027: the
+slowest guard in the record takes 23.8 s and most take under 2 s, so a guard that used to be given
+240 s is now given 30 s, and the whole sweep is bounded by the sum of its guards rather than by
+65 times the worst case. `CHAINFISH_FAULT_TIMEOUT` overrides the bound, which is how the hang path
+is proved: at 0.05 s the sweep reports 22 guards that did not answer, names each with its bound,
+and exits 3.
+
 ## Prove every guard, not one of them
 
 `scripts/check_all.py --self-test` breaks numbers in the index page and requires *some* guard to

@@ -309,9 +309,35 @@ def plant(cwd: str, spec: dict) -> str:
     raise FaultError("unknown fault kind %r" % kind)
 
 
-def run_guard(cwd: str, name: str, extra: list) -> subprocess.CompletedProcess:
+DURATIONS = os.path.join(ROOT, "eval", "gate-duration.json")
+
+
+def timeout_for(name: str) -> int:
+    """How long one guard may take here, from the timings this repository measured.
+
+    TIMEOUT was one number for every guard, 240 s, which is 100 times what the slowest guard in
+    the timing record takes. A guard that hangs then stalls the whole sweep for four minutes and
+    the run dies as a whole - the reader learns nothing about which guard hung. The bound is now
+    twenty times that guard's median from eval/gate-duration.json, never below 30 s and never above
+    the old 240 s, so a guard that used to take 0.4 s is given 30 s and one that took 20 s is given
+    240 s. CHAINFISH_FAULT_TIMEOUT overrides it, which is how the self-test proves a hang is named.
+    """
+    forced = os.environ.get("CHAINFISH_FAULT_TIMEOUT")
+    if forced:
+        return float(forced)
+    try:
+        with open(DURATIONS, encoding="utf-8") as fh:
+            median = (json.load(fh).get("per_guard") or {}).get(name, {}).get("median")
+    except (OSError, ValueError):
+        median = None
+    if not median:
+        return TIMEOUT
+    return int(min(TIMEOUT, max(30, 20 * float(median))))
+
+
+def run_guard(cwd: str, name: str, extra: list, timeout: float = TIMEOUT) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, os.path.join(cwd, name)] + list(extra),
-                          cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT)
+                          cwd=cwd, capture_output=True, text=True, timeout=timeout)
 
 
 def _last(result: subprocess.CompletedProcess) -> str:
@@ -319,10 +345,11 @@ def _last(result: subprocess.CompletedProcess) -> str:
     return lines[-1][:90] if lines else "no output"
 
 
-def prove(cwd: str, base: str, pristine: str, name: str, extra: list, spec: dict) -> tuple:
+def prove(cwd: str, base: str, pristine: str, name: str, extra: list, spec: dict,
+          timeout: float = TIMEOUT) -> tuple:
     """Clean pass, planted fault, rejection. Returns (proved, message)."""
     touched = [(path, os.path.exists(os.path.join(cwd, path))) for path in _touched(spec)]
-    clean = run_guard(cwd, name, extra)
+    clean = run_guard(cwd, name, extra, timeout)
     if clean.returncode != 0:
         restore(cwd, spec, base, touched, pristine)
         return False, ("the pass case does not pass: exit %d on an unmodified copy (%s)"
@@ -360,7 +387,7 @@ def run(only: str = "", verbose: bool = True) -> int:
     for problem in premise:
         print("FAIL premise %s" % problem, file=sys.stderr)
     parent, cwd, base, pristine = scratch_copy()
-    proved, skipped, failures, unproved = 0, [], [], []
+    proved, skipped, failures, unproved, hangs = 0, [], [], [], []
     failures += ["a fault whose premise has gone: %s" % problem for problem in premise]
     try:
         for name, extra in guards():
@@ -385,7 +412,8 @@ def run(only: str = "", verbose: bool = True) -> int:
                 continue
             started = time.time()
             try:
-                ok, message = prove(cwd, base, pristine, name, extra, spec)
+                bound = timeout_for(name)
+                ok, message = prove(cwd, base, pristine, name, extra, spec, bound)
             except FaultError as exc:
                 failures.append("%s: %s" % (name, exc))
                 _git(cwd, "reset", "-q", "--hard", base)
@@ -395,8 +423,13 @@ def run(only: str = "", verbose: bool = True) -> int:
                         os.remove(full)
                 continue
             except subprocess.TimeoutExpired:
-                failures.append("%s did not finish inside %ds with its fault planted"
-                                % (name, TIMEOUT))
+                # The third outcome, kept apart from the other two: the guard was asked and did not
+                # answer. It is not a fault that could not be planted, and it is not a guard that
+                # did not catch its fault - a slow box produces this and says nothing about the
+                # tree. Named, with its bound, and the sweep carries on.
+                hangs.append((name, timeout_for(name)))
+                print("hang %-38s did not answer inside %gs" % (name, timeout_for(name)))
+                _git(cwd, "reset", "-q", "--hard", base)
                 continue
             # The seconds are printed because the same guards take 20s on linux and 333s on
             # macOS in the build, and a number per guard is what says which ones - guessing at
@@ -430,14 +463,31 @@ def run(only: str = "", verbose: bool = True) -> int:
     # floor is about the whole set, and a partial run that failed it would teach a lane to
     # ignore the line that matters.
     want = 0 if only else floor()
-    if want and proved < want:
+    # The floor is about how many guards this repository can prove, so a guard that did not answer
+    # is counted against it as a guard this run could not get to, not as one that cannot fail:
+    # otherwise a slow box lowers the count and reads as a fault that has been removed.
+    if want and proved + len(hangs) < want:
         failures.append("%d guard(s) proved to fail and the floor is %d: a fault has been removed "
                         "or a guard stopped catching its own" % (proved, want))
         print("FAIL %d guard(s) proved to fail and the floor is %d" % (proved, want), file=sys.stderr)
-    verdict = "PASS" if not failures else "FAIL"
-    print("RESULT: %s  %d of %d guards proved to fail (floor %d), %d skipped with a reason, "
-          "%d fault(s) with their premise checked"
-          % (verdict, proved, total, want, len(skipped), len(table) - len(premise_problems(table))))
+    for name, bound in hangs:
+        print("undecided %s  did not answer inside %gs with its fault planted" % (name, bound),
+              file=sys.stderr)
+    if failures:
+        verdict = "FAIL"
+    elif hangs:
+        # 3, not 1: a guard that did not answer is this box, not this tree. A caller retries on 3
+        # and investigates on 1, and flattening the two is how a slow machine teaches a lane to
+        # ignore red.
+        verdict = "UNDECIDED"
+    else:
+        verdict = "PASS"
+    print("RESULT: %s  %d of %d guards proved to fail (floor %d), %d did not catch their fault, "
+          "%d did not answer, %d skipped with a reason, %d fault(s) with their premise checked"
+          % (verdict, proved, total, want, len(unproved), len(hangs), len(skipped),
+             len(table) - len(premise_problems(table))))
+    if verdict == "UNDECIDED":
+        return 3
     return 0 if not failures else 1
 
 

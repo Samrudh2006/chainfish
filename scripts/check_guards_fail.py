@@ -69,6 +69,40 @@ def faults() -> dict:
         return json.load(fh).get("faults", {})
 
 
+def premise_problems(table: dict) -> list:
+    """Every fault's premise, checked against this tree before any copy is made.
+
+    A fault is a claim that this text is in this file, and the claim expires silently: on
+    2 Jan 2027 the fault for check_gate_duration.py was pinned to a sentence in docs/GUARDS.md,
+    the sentence was re-measured, and the fault stopped landing. The sweep still exited 1, but it
+    read as "one guard did not catch its fault" rather than "one guard was never tested", and the
+    floor of 59 would have absorbed it. Those are different facts and this names the second.
+    """
+    problems = []
+    for name, spec in sorted(table.items()):
+        kind = spec.get("kind", "edit")
+        path = os.path.join(ROOT, spec.get("file", ""))
+        if kind == "edit":
+            if not os.path.exists(path):
+                problems.append("%s: %s does not exist" % (name, spec.get("file")))
+                continue
+            with open(path, encoding="utf-8", newline="") as fh:
+                body = fh.read()
+            seen = body.count(spec.get("old", ""))
+            if seen != 1:
+                problems.append("%s: the text it replaces occurs %d times in %s, so the fault "
+                                "cannot land" % (name, seen, spec.get("file")))
+        elif kind == "create":
+            if os.path.exists(path):
+                problems.append("%s: %s already exists, so creating it proves nothing"
+                                % (name, spec.get("file")))
+        elif kind == "truncate":
+            if not os.path.exists(path) or os.path.getsize(path) == 0:
+                problems.append("%s: %s is missing or empty, so there is nothing to truncate"
+                                % (name, spec.get("file")))
+    return problems
+
+
 def floor() -> int:
     try:
         with open(CONFIG, encoding="utf-8") as fh:
@@ -321,8 +355,13 @@ def prove(cwd: str, base: str, pristine: str, name: str, extra: list, spec: dict
 
 def run(only: str = "", verbose: bool = True) -> int:
     table = faults()
+    # Before a single copy is made: does every fault's text still exist where it says it does?
+    premise = premise_problems(table)
+    for problem in premise:
+        print("FAIL premise %s" % problem, file=sys.stderr)
     parent, cwd, base, pristine = scratch_copy()
     proved, skipped, failures, unproved = 0, [], [], []
+    failures += ["a fault whose premise has gone: %s" % problem for problem in premise]
     try:
         for name, extra in guards():
             spec = table.get(name)
@@ -396,8 +435,9 @@ def run(only: str = "", verbose: bool = True) -> int:
                         "or a guard stopped catching its own" % (proved, want))
         print("FAIL %d guard(s) proved to fail and the floor is %d" % (proved, want), file=sys.stderr)
     verdict = "PASS" if not failures else "FAIL"
-    print("RESULT: %s  %d of %d guards proved to fail (floor %d), %d skipped with a reason"
-          % (verdict, proved, total, want, len(skipped)))
+    print("RESULT: %s  %d of %d guards proved to fail (floor %d), %d skipped with a reason, "
+          "%d fault(s) with their premise checked"
+          % (verdict, proved, total, want, len(skipped), len(table) - len(premise_problems(table))))
     return 0 if not failures else 1
 
 

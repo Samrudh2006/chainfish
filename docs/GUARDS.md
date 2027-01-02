@@ -624,3 +624,27 @@ ask is what the other four are. They are named here rather than left as arithmet
 Three of the four cannot be faulted inside a build because they need the network or a deployment;
 the fourth is the harness. That is the whole reason the count is 57 and not 61, and a new guard
 added to that list needs a row here saying why it cannot be faulted.
+
+## A landing of N commits has N-1 commits that cannot be green
+
+The two-commit landing - the change, then `docs/build.json` alone on top of it - means the change
+commit is red at the record step by construction: its record still names the previous landing, so
+`build_stamp` refuses it. Measured on 2 Jan 2027 at b683f24, the sweep's change commit on its own:
+tests red, `pages` cancelled, and the only failing guard `build_stamp` with "the record names
+ad3c74e35 and the tree differs from it by 4 file(s)". Nothing the change touched was implicated.
+keyhawk's sweep commit failed the same step the same night, and its lane nearly reported it as a
+defect.
+
+Two rules follow, and they are the same rule seen from both ends:
+
+* **Never leave a landing stopped between the change and its record.** A lane that stops there has
+  published a commit that cannot be green, and the next person to read the branch finds a red that
+  looks like a defect in the change.
+* **A red at the record step on a middle commit is a question about the record, not the change.**
+  Before touching anything, look above the failing sha: if the record landed there, the red is the
+  landing's shape and there is nothing to fix. If it did not, the landing is incomplete - and then
+  the fix is the record, not the change.
+
+The way to answer it without reasoning about it: check the failing sha out in a worktree and run
+the gate there. That names the guard and the files, which is what turned this from a suspicion into
+a sentence on 2 Jan.

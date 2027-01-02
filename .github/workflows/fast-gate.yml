@@ -24,6 +24,10 @@ jobs:
           # check_commit_identity reads the last fifty commits; a depth-1 checkout makes it
           # cannot-decide. Give the guards what they need rather than trimming the set.
           fetch-depth: 0
+      - name: the clone commits as him, so the identity guard has something to read
+        run: |
+          git config user.name "Venkata Satya Samrudh Dwivedula"
+          git config user.email "samrudhdwivedula12@gmail.com"
       - uses: Samrudh2006/soc-suite/.github/actions/fast-gate@v1.4
         with:
           version: "1.4"

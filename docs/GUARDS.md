@@ -69,6 +69,20 @@ arguments and prints "unknown argument" has no self-test to run.
 Write a break that derives from the record it breaks. A self-test that replaces a literal is a
 self-test with an expiry date, and the date is whenever the figure is next measured.
 
+Two more were converted on 2 Jan 2027 and the measurement is worth keeping, because it is the
+worse shape of the same fault. `check_scores.py --self-test` replaced the literal
+`| facts.html | 100 | 100 | 100 | 100 | 0 |` with a 99. With that row moved to 97, as a fresh
+Lighthouse run would move it, the replace matched nothing, the page came back unchanged, and the
+case printed `ok   a wrong score was rejected` and exited 0: the mismatch it "caught" was the
+table's own, already there before the break. A dead break that still reports ok is worse than one
+that reports red, because nothing at all is asking to look. `check_comparison_table.py` had the
+same literal for its chainfish cell and reported `the chainfish row is gone, so the break changed
+nothing`, which is the honest failure.
+
+Both now read the cell off the row as it stands and refuse if the row was not changed. Measured
+with the same moved cells: the derived breaks still land (`12 of 29 where the record says 10 of
+29`, `96 stated where the record says 97`) and the old code still reports what it reported.
+
 ## Prove every guard, not one of them
 
 `scripts/check_all.py --self-test` breaks numbers in the index page and requires *some* guard to

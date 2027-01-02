@@ -151,9 +151,29 @@ def main(argv=None) -> int:
         text = fh.read()
     want = expected()
     if args.self_test:
-        broken = text.replace("| chainfish | 10 of 29", "| chainfish | 11 of 29", 1)
+        # The break is read off the row as it stands, not off a literal remembered from the day
+        # this was written. It said "| chainfish | 10 of 29" until 2 Jan 2027, which is the same
+        # expiry the console timings had: the day the kits run moved, the replace would match
+        # nothing and this case would go red for a reason that is not a fault in the table.
+        # Measured 2 Jan 2027 with the table's chainfish cell moved to 11 of 29: the old literal
+        # reported "the chainfish row is gone, so the break changed nothing", this one still
+        # broke the cell and still caught it.
+        row = next((line for line in text.splitlines()
+                    if line.startswith("| ")
+                    and line.strip().strip("|").split("|")[0].strip() == "chainfish"), "")
+        kits = table_rows(text).get("chainfish", ((0, 0), (0, 0)))[0]
+        if not row or not kits[1]:
+            print("self-test: the table has no chainfish row, so there is nothing to break",
+                  file=sys.stderr)
+            return 1
+        broken_row = row.replace("%d of %d" % kits, "%d of %d" % (kits[0] + 1, kits[1]), 1)
+        if broken_row == row:
+            print("self-test: the chainfish kits cell was not changed, so the break changed nothing",
+                  file=sys.stderr)
+            return 1
+        broken = text.replace(row, broken_row, 1)
         if broken == text:
-            print("self-test: the chainfish row is gone, so the break changed nothing",
+            print("self-test: the chainfish row was not replaced, so the break changed nothing",
                   file=sys.stderr)
             return 1
         found = problems(broken, want) + endpoint_claim(broken)

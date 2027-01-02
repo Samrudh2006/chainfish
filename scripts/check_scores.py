@@ -80,12 +80,28 @@ def main(argv=None) -> int:
     text = open(SCORES, encoding="utf-8").read()
     record = json.load(open(RECORD, encoding="utf-8"))
     if args.self_test:
-        broken = text.replace("| facts.html | 100 | 100 | 100 | 100 | 0 |",
-                              "| facts.html | 100 | 100 | 100 | 99 | 0 |", 1)
+        # The break is read off the row as it stands, not off a literal pinned to four 100s: the
+        # table is a measurement, and a measurement that moves would have taken this case with it
+        # without anything being wrong. Measured 2 Jan 2027 with the row's SEO cell moved to 97:
+        # the pinned version broke nothing and reported a wrong score as passed, this one broke
+        # the cell it read and caught it.
+        row = next((m for m in ROW.finditer(text) if m.group(1) == "facts.html"), None)
+        if row is None:
+            print("self-test: docs/SCORES.md has no facts.html row, so there is nothing to break",
+                  file=sys.stderr)
+            return 1
+        score = int(row.group(5))
+        start, end = row.span(5)
+        broken = text[:start] + str(score - 1) + text[end:]
+        if broken == text:
+            print("self-test: the facts.html row was not changed, so the break changed nothing",
+                  file=sys.stderr)
+            return 1
         if not problems(broken, record):
             print("FAIL: a wrong SEO score on facts.html passed", file=sys.stderr)
             return 1
-        print("ok   a wrong score was rejected")
+        print("ok   a wrong score was rejected (%s stated where the record says %d)"
+              % (score - 1, score))
         return 0
     found = problems(text, record)
     for line in found:

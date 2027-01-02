@@ -143,6 +143,16 @@ def _touched(spec: dict) -> list:
     return [spec["file"]] if spec.get("file") else []
 
 
+def _pin_index(cwd: str, path: str) -> None:
+    """Write this file's bytes into the copy's index, so the copy is not dirty to a guard."""
+    blob = _git(cwd, "hash-object", "-w", "--", path).stdout.strip()
+    if not blob:
+        return
+    listed = _git(cwd, "ls-files", "-s", "--", path).stdout.split()
+    mode = listed[0] if listed else "100644"
+    _git(cwd, "update-index", "--cacheinfo", "%s,%s,%s" % (mode, blob, path))
+
+
 def restore(cwd: str, spec: dict, base: str, touched: list, dirty: list) -> None:
     """Put the copy back as the real tree has it, and prove it for every file it touched.
 
@@ -167,6 +177,14 @@ def restore(cwd: str, spec: dict, base: str, touched: list, dirty: list) -> None
             # (tools/, added 2027-01-01) left this copy without a parent to write into.
             os.makedirs(os.path.dirname(os.path.join(cwd, path)) or cwd, exist_ok=True)
             shutil.copyfile(source, os.path.join(cwd, path))
+            # The copy carries the real tree's index, whose stat data describes the bytes the
+            # file had before this landing. Copying the bytes over it leaves git there calling
+            # the file unchanged, so a guard that compares the index (check_staged) refuses a
+            # copy that is an exact copy of the tree. Pin the copy's index to the bytes just
+            # written: measured 2027-01-02, when a landing adding one test file made
+            # check_staged report "2 of 248 tracked file(s) differ from the index" in the copy
+            # and the harness reported it as a guard that could not be proved.
+            _pin_index(cwd, path)
     for path, existed in touched:
         full = os.path.join(cwd, path)
         if not existed:

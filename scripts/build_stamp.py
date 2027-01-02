@@ -197,6 +197,7 @@ def check() -> int:
     # The tip is judged strictly: once the change is committed and the record is the only thing
     # left, the diff rule below is the whole answer.
     pending = sorted(set(uncommitted()) - {RECORD_PATH})
+    pending = sorted(set(uncommitted()) - {RECORD_PATH})
     pre_change = bool(pending)
     if not re.fullmatch(r"[0-9a-f]{40}", named):
         problems.append("the commit field is %r: it must be the full 40-hex sha of the commit "
@@ -210,7 +211,17 @@ def check() -> int:
         problems.append("generated %r is not an ISO-8601 timestamp" % generated)
     files = record.get("files")
     if pre_change:
-        pass
+        # The allowance is "the record is rewritten after this lands", and it covers exactly the files
+        # that are about to land - not everything the tree differs from the named commit by. Measured
+        # 2027-01-02: any pending file at all used to switch the whole comparison off, so one untracked
+        # test in the tree reported a page that had been edited and committed as "stale by design" and
+        # the guard exited 0. A file no uncommitted change explains is a fault even mid-landing.
+        unexplained = sorted(set(changed_since(named)) - set(pending) - {RECORD_PATH})
+        if unexplained:
+            problems.append("the tree differs from %s by %d file(s) no uncommitted change explains "
+                            "(%s): the record must land alone, in its own commit, on top of the "
+                            "change it names"
+                            % (named[:9], len(unexplained), ", ".join(unexplained[:5])))
     elif not isinstance(files, dict) or not files:
         problems.append("the record carries no files map: a reader cannot check any file against "
                         "the build it claims to be")

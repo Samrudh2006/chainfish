@@ -24,6 +24,11 @@
       "from": 163,
       "to": 164,
       "why": "one test added: the deployment record disagreeing with a matching page is now a pass with the record named, and both disagreeing is the undecided case"
+    },
+    {
+      "from": 164,
+      "to": 167,
+      "why": "tests/test_push_contract.py: three cases that run scripts/push.sh in its own modes and assert the argument shape scripts/land.py calls it with, so replacing the landing script with a different one fails in CI instead of in a lane's last minute"
     }
   ],
   "note": "Every movement of the static test count, from the count at the previous commit to the count at this one, with the reason. scripts/check_test_count_delta.py refuses a movement that is not explained here. Adding cases is an entry; losing them is a red build with a number attached. Entries are read as exact (from, to) pairs, so a stale entry does not cover a different movement."

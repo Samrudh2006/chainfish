@@ -64,18 +64,47 @@ def problems(page: str, results: dict, messages: dict) -> list:
         "exfil_channel": (p["with_exfil_channel"], p["n"]),
         "ham_flagged": (h["flagged"], h["n"]),
     }
+    # Read each figure from the row that states it, not from anywhere in the page. A membership
+    # test passes a right number in the wrong row: on 2 Jan 2027 swapping "147 of 157" with
+    # "145 of 157" - both real figures, for different rows - left this guard green, which is the
+    # same hole the facts page and the comparison table each had.
+    labels = {
+        "with_url": "yield at least one URL",
+        "originating_ip": "yield the originating IP",
+        "landing_candidate": "yield a landing candidate",
+        "exfil_channel": "name an exfiltration channel",
+        "ham_flagged": "Ham messages flagged",
+    }
+    rows_by_label = {}
+    for line in page.splitlines():
+        if line.startswith("| ") and line.count("|") >= 3:
+            rows_by_label[line] = line
     for name, (count, total) in figures.items():
-        if ("%d of %d" % (count, total)) not in page:
-            out.append("the page does not state %d of %d for %s" % (count, total, name))
-    # The page prints whole percentages as "93.6%" and a whole number as "(100%)", so the
-    # check is on the figure it actually prints rather than on a fixed decimal place.
-    for pct in (p["pct_with_url"], p["pct_with_landing_candidate"]):
-        if ("%s%%" % pct) not in page:
-            out.append("the page does not state the percentage %s%%" % pct)
-    if "(%d%%)" % round(p["pct_with_originating_ip"]) not in page:
-        out.append("the page does not state the percentage %d%%" % round(p["pct_with_originating_ip"]))
-    if "%d of %d" % (p["verify_ok"] + h["verify_ok"], p["n"] + h["n"]) not in page:
-        out.append("the page does not state the evidence-pack figure")
+        needle = labels[name]
+        row = next((line for line in rows_by_label if needle in line), "")
+        if not row:
+            out.append("the page has no row for %s (looked for %r)" % (name, needle))
+            continue
+        if ("%d of %d" % (count, total)) not in row:
+            out.append("the %s row does not state %d of %d: %r"
+                       % (name, count, total, row.strip()[:120]))
+    # The percentages sit in the same rows as the counts they describe.
+    for name, pct in (("with_url", p["pct_with_url"]),
+                      ("landing_candidate", p["pct_with_landing_candidate"])):
+        row = next((line for line in rows_by_label if labels[name] in line), "")
+        if row and ("%s%%" % pct) not in row:
+            out.append("the %s row does not state the percentage %s%%: %r"
+                       % (name, pct, row.strip()[:120]))
+    row = next((line for line in rows_by_label if labels["originating_ip"] in line), "")
+    if row and ("(%d%%)" % round(p["pct_with_originating_ip"])) not in row:
+        out.append("the originating-IP row does not state the percentage %d%%"
+                   % round(p["pct_with_originating_ip"]))
+    row = next((line for line in rows_by_label if "Evidence packs that verify" in line), "")
+    pack = "%d of %d" % (p["verify_ok"] + h["verify_ok"], p["n"] + h["n"])
+    if not row:
+        out.append("the page has no evidence-pack row")
+    elif pack not in row:
+        out.append("the evidence-pack row does not state %s: %r" % (pack, row.strip()[:120]))
     return out
 
 
@@ -124,7 +153,24 @@ def main() -> int:
         if not problems(bad2, results, messages):
             print("self-test: a changed message count was accepted")
             return 1
-        stale = readme.replace("| bare file | 10 | 9 | 19 | 32 |", "| bare file | 9 | 9 | 20 | 32 |")
+        # Derived from the README's own row, not pinned to the figures it carried in December:
+        # the pinned version stopped landing when the matrix was corrected, and a self-test that
+        # changes nothing always "passes". Measured 2 Jan 2027: this case had been broken since
+        # the README moved to 10/13/19/23 and nothing noticed, because the gate runs the guard
+        # without --self-test.
+        row = re.search(r"^\| bare file \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|$", readme, re.M)
+        if not row:
+            print("self-test: the README has no bare-file matrix row to break", file=sys.stderr)
+            return 1
+        cells = [int(x) for x in row.groups()]
+        cells[0] -= 1
+        cells[2] += 1
+        stale_row = "| bare file | %d | %d | %d | %d |" % tuple(cells)
+        stale = readme.replace(row.group(0), stale_row, 1)
+        if stale == readme:
+            print("self-test: the README row was not replaced, so the break changed nothing",
+                  file=sys.stderr)
+            return 1
         if not readme_problems(stale, results):
             print("self-test: the README's superseded matrix was accepted")
             return 1

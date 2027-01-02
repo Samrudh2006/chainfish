@@ -1,13 +1,13 @@
 {
- "commit": "2cdbc57ca8fb4454de490893ace276dd0f1fbc76",
+ "commit": "702701257fb9d34ac6b01c4853ba41bc42ac843e",
  "files": {
   "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "docs/404.html": "d5ade0e867e8e6357cb645db315fd29ee2402842b39f5c9cadaafc237777764c",
   "docs/BENCHMARK.md": "5c5c0c07e8c02be9dba9ac950cf73ded1116779093f3cfff8a45b6d88e757200",
   "docs/COMPARISON.md": "b9b9acbbafde9bf22ed0a21586da10a19b271dcd175e507a0382262491311354",
-  "docs/GUARDS.md": "3cde798d6785f73cfd41e1c5bea434327e4a93b7b9bb613f7658f1d73815368a",
+  "docs/GUARDS.md": "0eb9f4ac8f0a2f2d8df01d94dab10e718d1a301c7d476eb6a5f35539bed26e69",
   "docs/INCIDENTS.md": "80207ff2bdcaf227d8544755bf5b876619f163e941d34c272a67bd80e793d8e7",
-  "docs/NUMBERS.md": "4a74a5755c8c6f619a1cc5b5c3327aa9d20fce40282803916fe017f470739705",
+  "docs/NUMBERS.md": "fc5c3dca44270f4a07932a09de98ab66ca1bbbe1fdc449f2fdf76be3379c1aec",
   "docs/SCORES.md": "deb488dd43843a0c29aee4b92b01f2bbf56f1bd0d628c93b631c1fe8a2e2d3a0",
   "docs/build.js": "596202beee053c4378396b616e602fbc65b492dd1c3d9d9ebc686f8d5ccc811f",
   "docs/console.html": "a67f6c59d3b25609e363057cb4171064ed4bbf0d3800fbda1fe11a58afbd84f2",
@@ -56,8 +56,8 @@
   "docs/system.js": "51ebac310035b1dbd56114b5e7733b35d75b1bdf2dec86820d5abae38149e2d8",
   "docs/terms.html": "624c59a444d104e33ad26d76c0e417126c37fcb46318113edadcc3b547a8ded5"
  },
- "generated": "2027-01-02T11:16:30Z",
+ "generated": "2027-01-02T12:01:03Z",
  "means": "the commit whose files this record describes: the record lands in its own commit on top of it, so the diff between this commit and the build is the record file alone, which is what a reader can check without trusting this repository",
  "page": "docs/index.html",
- "short": "2cdbc57ca"
+ "short": "702701257"
 }

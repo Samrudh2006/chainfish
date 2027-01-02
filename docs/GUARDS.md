@@ -608,3 +608,19 @@ created and never removed that the next command cannot start at all. The suite a
 one temporary root per run (`tests/temp_root.py`, `_RUN_ROOT`) and one numbered directory per case
 under it, removed once when the process exits - so a case that calls `tempfile.mkdtemp()` directly
 is the thing to fix, not the machine.
+
+## The four guards that are not proved to fail, and why
+
+`check_guards_fail.py` prints "57 of 61 guards proved to fail", and the question a reader should
+ask is what the other four are. They are named here rather than left as arithmetic.
+
+| guard | why it has no planted fault |
+| --- | --- |
+| `scripts/check_guards_fail.py` | it is the harness. Faulting itself would be it proving itself; its `--self-test` is what covers it - it proves the harness reports an unproved guard and refuses a fault that changes nothing. |
+| `scripts/check_live.py` | it fetches the deployed site over the network. `check_all.json` excludes it from the build for that reason and names its nightly route; a fault would have to break the live site to be observable, which is not a fault, it is an outage. |
+| `scripts/check_readme_render.py` | it HEADs every URL the README cites, so it depends on third-party hosts staying up. Same exclusion, same nightly route. |
+| `scripts/check_served_files.py` | it fetches every path in the served build record. Its refusal is proved by hand instead of by the harness: a doctored copy served locally gives exit 1 naming the changed byte and the missing file, and a base with no record gives exit 3. |
+
+Three of the four cannot be faulted inside a build because they need the network or a deployment;
+the fourth is the harness. That is the whole reason the count is 57 and not 61, and a new guard
+added to that list needs a row here saying why it cannot be faulted.

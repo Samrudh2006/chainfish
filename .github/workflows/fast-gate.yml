@@ -1,0 +1,31 @@
+name: fast gate
+
+# This job is not the gate and must never be cited as a reason to drop one. The full gate in this
+# repository is scripts/check_all.py, 65 guards and 26.1 seconds on this box, and the slow half is
+# check_guards_fail (12.7s) and check_served_files (5.7s, which needs the deployed site). This
+# runs the declared fast set and nothing else.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fast-gate:
+    name: fast gate (not the full gate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # check_commit_identity reads the last fifty commits; a depth-1 checkout makes it
+          # cannot-decide. Give the guards what they need rather than trimming the set.
+          fetch-depth: 0
+      - uses: Samrudh2006/soc-suite/.github/actions/fast-gate@v1.4
+        with:
+          version: "1.4"
+          ref: v1.4
+          declaration: gate-declaration.json

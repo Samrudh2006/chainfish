@@ -8,6 +8,10 @@ tomorrow is picked up without touching this file.
     python3 scripts/check_all.py            # run everything, exit non-zero on drift
     python3 scripts/check_all.py --self-test  # prove each guard fails on a broken number
 
+Every guard that takes --self-test is also called with it, and a red self-test fails the run:
+a guard whose break no longer lands still passes on the page it was written against, so the
+proof of the guard has to run where the guard runs.
+
 Exit codes follow the repository's standard: 0 verified, 1 something is wrong, 3 cannot decide.
 A run whose only problem is a guard that could not decide (a shallow clone, a deployment that is
 behind) exits 3, so the distinction survives the aggregate instead of flattening into FAIL.
@@ -52,6 +56,15 @@ def _python_files(pattern: str) -> list:
 def _run(path: str, *extra: str) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, path] + list(extra), cwd=ROOT,
                           capture_output=True, text=True)
+
+
+def _run_bounded(path: str, flag: str, seconds: int):
+    """Run one guard with a flag, and give up rather than hang the gate on it."""
+    try:
+        return subprocess.run([sys.executable, path, flag], cwd=ROOT, capture_output=True,
+                              text=True, timeout=seconds)
+    except subprocess.TimeoutExpired:
+        return None
 
 
 def _supports(path: str, flag: str) -> bool:
@@ -105,6 +118,33 @@ def _floor() -> int:
         return 1
 
 
+def _expected_self_tests() -> int:
+    """How many guards this repository is supposed to prove with their own self-test.
+
+    A self-test is the only thing that says a guard can still fail on the figure it reads. It
+    goes quiet in two ways: the break stops landing (a literal that the page moved away from),
+    or nobody runs it. The floor makes the second visible; running it here makes the first
+    visible at every landing instead of the day someone remembers.
+    """
+    path = os.path.join(ROOT, "scripts", "check_all.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return int(json.load(fh).get("expected_self_tests", 0))
+    except (OSError, ValueError):
+        return 0
+
+
+def self_test_skips() -> dict:
+    """Guards whose self-test this run does not call, each with why and where it runs instead."""
+    path = os.path.join(ROOT, "scripts", "check_all.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            entries = json.load(fh).get("self_test_skips", [])
+    except (OSError, ValueError):
+        return {}
+    return {str(entry.get("guard", "")): entry for entry in entries}
+
+
 def _tree_state() -> str:
     try:
         return subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
@@ -150,6 +190,9 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
     failures = 0
     undecided = []
     failed_names = []
+    self_tests = []
+    self_test_failed = []
+    self_test_undecided = []
     before = _tree_state()
     excluded = {}
     if profile == "ci":
@@ -192,6 +235,51 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
         elif verbose:
             tail = (result.stdout or result.stderr).strip().splitlines()
             print("ok   %s%s" % (name, ("  " + tail[-1]) if tail else ""))
+        if result.returncode != 0:
+            continue
+        if extra:
+            # A builder or renderer is a guard because it answers --check, and that comparison
+            # is its proof. Its other flags write: render_figures.py --self-test rewrote
+            # results/figures.json on 2 Jan 2027, which the write check below caught as a tree
+            # the run had mutated. The self-test stage is for guards that only read.
+            if verbose:
+                print("     self-test %s  not called: a builder's proof is its --check comparison, "
+                      "and its other flags write" % name)
+            continue
+        skip = self_test_skips().get(name)
+        if skip:
+            if verbose:
+                print("     self-test %s  not called: %s (runs: %s)"
+                      % (name, skip.get("why", "no reason given"), skip.get("route", "no route given")))
+            continue
+        proof = _run_bounded(path, "--self-test", 120)
+        if proof is None:
+            self_test_failed.append(name)
+            print("FAIL %s (self-test): did not finish in 120 s, so it proves nothing here" % name,
+                  file=sys.stderr)
+            continue
+        refused = (proof.stderr + proof.stdout).lower()
+        if proof.returncode != 0 and ("unrecognized arguments" in refused
+                                      or "unknown argument" in refused):
+            # the flag is named in the guard's prose, or the guard parses its own arguments and
+            # does not take it: either way there is no self-test here to run
+            if verbose:
+                print("     self-test %s  not called: the guard does not take --self-test" % name)
+            continue
+        if proof.returncode == 0:
+            self_tests.append(name)
+            if verbose:
+                tail = (proof.stdout or proof.stderr).strip().splitlines()
+                print("     self-test %s%s" % (name, ("  " + tail[-1]) if tail else ""))
+        elif proof.returncode == 3:
+            self_test_undecided.append(name)
+            print("undecided %s (self-test)  %s" % (name, _last_line(proof)), file=sys.stderr)
+        else:
+            self_test_failed.append(name)
+            print("FAIL %s (self-test): the guard's own proof of its figures is red" % name,
+                  file=sys.stderr)
+            for line in (proof.stdout + proof.stderr).strip().splitlines()[-6:]:
+                print("     " + line, file=sys.stderr)
     tests = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"],
                            cwd=ROOT, capture_output=True, text=True)
     if tests.returncode != 0:
@@ -244,26 +332,35 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
             for one in names:
                 fh.write(one + "\n")
     passed = guards_run - len(undecided) - failures
-    if failures:
+    self_test_floor = _expected_self_tests()
+    self_test_note = ", %d self-tests (floor %d)" % (len(self_tests), self_test_floor)
+    if self_test_floor and len(self_tests) < self_test_floor:
+        self_test_failed.append("the self-test set")
+        print("\nFAIL %d guard self-test(s) ran and this repository is supposed to prove at least "
+              "%d: a self-test has been dropped or a guard stopped accepting --self-test"
+              % (len(self_tests), self_test_floor), file=sys.stderr)
+    if failures or self_test_failed:
         # A known fault outranks an unknown one: if something is definitely wrong, that is the
         # answer, whatever else could not be decided.
-        print("\n%d guard(s) failed, %d undecided, %d passed"
-              % (failures, len(undecided), passed), file=sys.stderr)
-        print("RESULT: FAIL  %d failed, %d undecided, %d passed of %d guards (floor %d)%s, %s tests"
-              % (failures, len(undecided), passed, guards_run, floor,
-                 (", " + profile_note) if profile_note else "", tests_run))
+        print("\n%d guard(s) failed, %d guard self-test(s) failed, %d undecided, %d passed"
+              % (failures, len(self_test_failed), len(undecided), passed), file=sys.stderr)
+        print("RESULT: FAIL  %d failed, %d self-test(s) failed, %d undecided, %d passed of %d "
+              "guards (floor %d)%s, %s tests%s"
+              % (failures, len(self_test_failed), len(undecided), passed, guards_run, floor,
+                 (", " + profile_note) if profile_note else "", tests_run, self_test_note))
         return 1
-    if undecided:
+    if undecided or self_test_undecided:
         print("\n%d undecided, %d passed, 0 failed: %s"
               % (len(undecided), passed, ", ".join(undecided)))
         print("RESULT: UNDECIDED  %d undecided, %d passed, 0 failed of %d guards (floor %d)%s, "
-              "%s tests"
+              "%s tests%s"
               % (len(undecided), passed, guards_run, floor,
-                 (", " + profile_note) if profile_note else "", tests_run))
+                 (", " + profile_note) if profile_note else "", tests_run, self_test_note))
         return 3
     print("\nall guards pass")
-    print("RESULT: PASS  %d guards (floor %d)%s, %s tests"
-          % (guards_run, floor, (", " + profile_note) if profile_note else "", tests_run))
+    print("RESULT: PASS  %d guards (floor %d)%s, %s tests%s"
+          % (guards_run, floor, (", " + profile_note) if profile_note else "", tests_run,
+             self_test_note))
     return 0
 
 

@@ -65,11 +65,29 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     page = open(CONSOLE, encoding="utf-8").read()
     if args.self_test:
-        broken = page.replace("in 99 ms and a 1 MB page", "in 199 ms and a 1 MB page", 1)
+        # The break is taken from the sentence in the page, not from a literal remembered from
+        # the day this was written. It used to replace "in 99 ms and a 1 MB page"; the sample was
+        # re-measured at 89 ms on 2 Jan 2027, the replace matched nothing, the page came back
+        # unchanged, and this case had been red ever since - unread, because the gate ran guards
+        # without --self-test. Found by running every guard's self-test in one sweep.
+        found = SENTENCE.search(page)
+        if not found:
+            print("self-test: the console no longer states its timings, so there is nothing to break",
+                  file=sys.stderr)
+            return 1
+        stated = found.group(3)
+        wrong = "{:,}".format(int(stated.replace(",", "")) + 100)
+        start, end = found.span(3)
+        broken = page[:start] + wrong + page[end:]
+        if broken == page:
+            print("self-test: the timing sentence was not changed, so the break changed nothing",
+                  file=sys.stderr)
+            return 1
         if not problems(broken):
             print("FAIL: a wrong sample timing passed", file=sys.stderr)
             return 1
-        print("ok   a wrong sample timing was rejected")
+        print("ok   a wrong sample timing was rejected (%s ms stated where the page says %s ms)"
+              % (wrong, stated))
         return 0
     found = problems(page)
     for line in found:

@@ -47,6 +47,28 @@ scan for plain writes, a `scripts/_plant.py` writing `docs/index.html` with a pl
 planted, the guard was watched to exit 1 and name the line, and the file was removed. Do that
 rather than reasoning about whether the guard would catch it.
 
+## A guard's self-test runs where the guard runs
+
+A guard's `--self-test` is its own proof that it can still fail, and it goes quiet in two ways:
+the break stops landing, or nobody runs it. Both happened here. `check_console_timings.py` broke
+the console's speed sentence by replacing the literal "in 99 ms and a 1 MB page"; the sample was
+re-measured at 89 ms on 2 Jan 2027, the replace matched nothing, the page came back unchanged and
+the case was red from then on. `check_benchmark_numbers.py` did the same with a README matrix row
+pinned to December's figures. Neither was noticed, because the gate ran the guards without
+`--self-test`.
+
+So `scripts/check_all.py` now calls every guard that takes `--self-test` with it, right after the
+guard itself passes, and a red self-test fails the run and names the guard. Measured 2 Jan 2027:
+47 self-tests, floor 47 in `scripts/check_all.json`, 64 s for the whole ci profile against 47 s
+before. Three things are not called and each says why where it is declared: `check_guards_fail.py`
+plants every guard's fault, which is the sweep this run already makes; builders and renderers are
+guards by their `--check` comparison and their other flags write (`render_figures.py --self-test`
+rewrote `results/figures.json`, which the write check caught); and a guard that parses its own
+arguments and prints "unknown argument" has no self-test to run.
+
+Write a break that derives from the record it breaks. A self-test that replaces a literal is a
+self-test with an expiry date, and the date is whenever the figure is next measured.
+
 ## Prove every guard, not one of them
 
 `scripts/check_all.py --self-test` breaks numbers in the index page and requires *some* guard to

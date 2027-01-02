@@ -20,8 +20,17 @@
  "ci_parity_note": "No declarations today: every check CI runs is already run by the runner, and this block exists so the next check added cannot be invisible. An entry here means a check CI runs that this runner cannot, and it has to carry the reason.",
  "ci_profile_note": "The ci profile runs every guard except the two above, which need the network to a third party. Each exclusion names the guard, why it cannot run in the build, and the route it runs by instead; an exclusion naming a guard that does not exist fails the run, so the table cannot quietly grow past the set it excludes. Guard names in this table are compared with forward slashes on every platform: os.path.relpath hands back a backslash on Windows, and a key written with one would match nothing there, so the excluded guard would quietly run in the build. If a name here ever stops matching, look at the separator before you look at the table.",
  "expected_guards": 63,
+ "expected_self_tests": 47,
  "guards_fail_floor": 59,
  "guards_fail_note": "guards_fail_floor is the number of guards scripts/check_guards_fail.py proves by planting their fault and watching them reject it: 53 of 56, with three declared skips (this harness does not fault itself, and the two guards that need a third-party network cannot be faulted offline). Raise it in the commit that adds a fault; lowering it is a red build and needs a reason.",
  "note": "self_test_floor is the number of broken figures the self-test proves today; it is 8 of 8 because the self-test breaks figures in visible text only, and the page carries a check for its own version. expected_guards is set to the number of guards this repository has, not below it: a floor with slack lets guards be deleted, renamed out of the enumeration or silently skipped without anything going red. Raise it in the same commit that adds a guard; lowering it is a red build and needs a reason.",
- "self_test_floor": 8
+ "self_test_floor": 8,
+ "self_test_floor_note": "expected_self_tests is the number of guard self-tests the ci profile calls: 47 on 2 Jan 2027, with check_guards_fail.py skipped (its self-test plants every guard's fault, which the guards_fail stage already does) and the builders and renderers left out (their proof is --check, and their other flags write). Raise it in the commit that adds a self-test; a drop means a guard stopped taking --self-test or was removed.",
+ "self_test_skips": [
+  {
+   "guard": "scripts/check_guards_fail.py",
+   "route": "the guards_fail stage of this same run, which prints 'N of M guards proved to fail'",
+   "why": "its self-test plants every guard's fault, which is the same sweep this run already makes in its guards_fail stage; called twice it would double the gate, and measured 2 Jan 2027 it was still running at 25 s on its own"
+  }
+ ]
 }

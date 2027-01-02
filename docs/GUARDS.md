@@ -6,6 +6,17 @@
 The rules below are what makes that line mean something, each learned by a guard that looked
 right and was not.
 
+## A check that is new cannot be its own evidence
+
+Fleet note, 2 Jan 2027, and the incident is mine: a change that added a premise check to the fault
+sweep was pushed with the gate green, and the change was wrong. It reported eight correct faults as
+"changed nothing", because the fingerprint it compared did not see a commit, an index flag or an
+already-modified file. The gate could not have caught that - a check cannot validate itself with the
+premise it introduces. The evidence has to come from outside it: a hand-run against a known-wrong
+case, or a case written before the change that now behaves differently. Here it was replacing
+`check_test_count.py`'s fault command with `pass` and reading the refusal, and it happened after the
+push rather than before it. Run that case first.
+
 ## A pass is not a broken guard until the fault touched what the guard reads
 
 Fleet note, kept here because FLEET-NOTES is not reachable from this lane's box: it belongs beside

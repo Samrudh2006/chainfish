@@ -455,7 +455,7 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
     print("\nall guards pass")
     print("RESULT: PASS  %d guards (floor %d)%s, %s tests%s"
           % (guards_run, floor, (", " + profile_note) if profile_note else "", tests_run,
-             self_test_note))
+             self_test_note + ceiling_note))
     return 0
 
 

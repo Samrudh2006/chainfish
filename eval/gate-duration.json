@@ -2,12 +2,25 @@
  "ceiling": {
   "calibration_workload": "sum of i*i for i in range(300000), three runs, median",
   "decision": "the nightly ceiling is compared against a normalised figure, not raw wall clock. Every run measures a fixed reference workload three times and takes the median; the run's total is scaled by reference/measured before the ceiling is applied, and both numbers are printed in the RESULT line. The other option - a wall-clock ceiling with the load recorded beside it - was rejected because a red would still need a person to decide whether it was the box or the gate, and a nightly nobody trusts is worse than no nightly",
+  "derivation": "2.4x the measured full-profile run of 73.8 s on 2 Jan 2027. The 900 s it carried for an hour was chosen when the same work measured 95 s on a loaded box; the work did not change, the box did, and a ceiling 50x the real cost never fires.",
   "reference_calibration_seconds": 0.013,
-  "seconds": 900,
+  "seconds": 180,
   "why_it_matters": "the same ci profile measured 33 s and 107 s on this box within an hour, on the same tree, so a raw wall-clock ceiling would have fired on the box rather than on the gate"
  },
  "command": "python3 scripts/check_all.py --profile ci --quiet --timings-file <jsonl>",
  "composition": {
+  "full_profile_runs": [
+   {
+    "exit": 0,
+    "guards": 65,
+    "load": "0.54 0.45 0.36 on one vCPU",
+    "measured_at": "2027-01-02T18:13+05:30",
+    "note": "one process, no profile, with --timings-file: the number the nightly should be judged against",
+    "seconds": 73.8,
+    "self_tests": 51,
+    "tests": 170
+   }
+  ],
   "runs": [
    {
     "seconds": 53.2,

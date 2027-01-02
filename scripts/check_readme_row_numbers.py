@@ -468,8 +468,12 @@ def main(argv: list[str] | None = None) -> int:
     try:
         problems, rows, checked, outside = check(repo, args.ref)
     except SystemExit as exc:
-        print("skip  %s: %s" % (name, exc))
-        return 0
+        # A repo with no such table is a comparison this guard did not make, not one it made and
+        # found clean. Returning 0 here meant a repository with no table at all read as a pass -
+        # the same shape as check_readme_render's skipped network checks, which also returned 0
+        # until 2 Jan 2027.
+        print("undecided %s: %s" % (name, exc))
+        return 3
     # A unit note is not a defect: the row states the right number in the unit a reader wants,
     # and the file stores it in another. It is worth printing and not worth failing.
     problems = list(problems) + arithmetic_problems(repo, args.ref, git(repo, "show", "%s:README.md" % args.ref), {})

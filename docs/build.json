@@ -1,11 +1,11 @@
 {
- "commit": "ec3acd68df0eb99cd50bae918b70c2568c5d83c9",
+ "commit": "935fb6fdc077cd8f9463195da5387caf5548d7f9",
  "files": {
   "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "docs/404.html": "d5ade0e867e8e6357cb645db315fd29ee2402842b39f5c9cadaafc237777764c",
   "docs/BENCHMARK.md": "5c5c0c07e8c02be9dba9ac950cf73ded1116779093f3cfff8a45b6d88e757200",
   "docs/COMPARISON.md": "b9b9acbbafde9bf22ed0a21586da10a19b271dcd175e507a0382262491311354",
-  "docs/GUARDS.md": "ffc2cd96946a04cdc090fac1bf317df5dfecefda8185232d96062e2f241aef4d",
+  "docs/GUARDS.md": "dd7cc8d10dd4a03754839c5678f36739798df092ed9c7d294742ed483a5a5469",
   "docs/INCIDENTS.md": "80207ff2bdcaf227d8544755bf5b876619f163e941d34c272a67bd80e793d8e7",
   "docs/NUMBERS.md": "4a74a5755c8c6f619a1cc5b5c3327aa9d20fce40282803916fe017f470739705",
   "docs/SCORES.md": "deb488dd43843a0c29aee4b92b01f2bbf56f1bd0d628c93b631c1fe8a2e2d3a0",
@@ -56,8 +56,8 @@
   "docs/system.js": "51ebac310035b1dbd56114b5e7733b35d75b1bdf2dec86820d5abae38149e2d8",
   "docs/terms.html": "624c59a444d104e33ad26d76c0e417126c37fcb46318113edadcc3b547a8ded5"
  },
- "generated": "2027-01-02T09:23:35Z",
+ "generated": "2027-01-02T09:52:46Z",
  "means": "the commit whose files this record describes: the record lands in its own commit on top of it, so the diff between this commit and the build is the record file alone, which is what a reader can check without trusting this repository",
  "page": "docs/index.html",
- "short": "ec3acd68d"
+ "short": "935fb6fdc"
 }

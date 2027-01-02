@@ -5,13 +5,14 @@ import json
 import os
 import shutil
 import sys
-import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from chainfish import fetch, analyze, deobf, extract, ingest, report, verify
 from chainfish.case import Case, sha256_file
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from temp_root import mkcase  # noqa: E402
 
 KIT = """<html><head><title>Microsoft Sign in</title></head><body>
 <form action="https://collect.example/send.php" method="post">
@@ -23,7 +24,7 @@ KIT = """<html><head><title>Microsoft Sign in</title></head><body>
 
 class CaseTests(unittest.TestCase):
     def setUp(self):
-        self.root = tempfile.mkdtemp(prefix="cf-test-")
+        self.root = mkcase(prefix="cf-test-")
         self.case = Case(self.root)
         self.art = self.case.add_bytes(KIT.encode(), source="memory", method="test", label="page")
         self.res = analyze.score_and_verdict(analyze.analyse_document(self.case, self.art, KIT))
@@ -86,7 +87,7 @@ class CaseTests(unittest.TestCase):
 
 class AnalysisTests(unittest.TestCase):
     def setUp(self):
-        self.root = tempfile.mkdtemp(prefix="cf-test-")
+        self.root = mkcase(prefix="cf-test-")
         self.case = Case(self.root)
 
     def tearDown(self):
@@ -427,7 +428,7 @@ class AnchorTests(unittest.TestCase):
     def setUp(self):
         from chainfish import anchor
         self.anchor = anchor
-        self.root = tempfile.mkdtemp(prefix="cf-anchor-test-")
+        self.root = mkcase(prefix="cf-anchor-test-")
         self.case = Case(self.root)
         art = self.case.add_bytes(KIT.encode(), source="memory", method="test", label="page")
         res = analyze.score_and_verdict(analyze.analyse_document(self.case, art, KIT))
@@ -503,7 +504,7 @@ class AnchorGuardTests(unittest.TestCase):
     """The ways an anchor can be made meaningless, refused before it happens."""
 
     def setUp(self):
-        self.root = tempfile.mkdtemp(prefix="cf-anchor-guard-")
+        self.root = mkcase(prefix="cf-anchor-guard-")
         self.sample = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                                    "samples", "office365-demo.html")
 
@@ -575,7 +576,7 @@ class BrandFoldingTests(unittest.TestCase):
                 "<form method='post' action='%s'><input type='email' name='e'>"
                 "<input type='password' name='p'><button>Log In</button></form></body></html>")
         for host in ("https://www.paypal.co.uk/signin", "https://accounts.google.co.in/signin"):
-            d = tempfile.mkdtemp(); case = Case(d)
+            d = mkcase(); case = Case(d)
             art = case.add_bytes((html % host).encode(), source=host, method="test", label="page")
             res = analyze.analyse_document(case, art, html % host, page_url=host)
             self.assertNotIn("host-claims-brand", {f.code for f in res.findings},
@@ -589,7 +590,7 @@ class BrandFoldingTests(unittest.TestCase):
         for host in ("https://paypal.co.uk.attacker.example/signin",
                      "https://paypal-login.co.uk/signin",
                      "https://paypal.co.uk.example.com/signin"):
-            d = tempfile.mkdtemp(); case = Case(d)
+            d = mkcase(); case = Case(d)
             art = case.add_bytes((html % host).encode(), source=host, method="test", label="page")
             res = analyze.analyse_document(case, art, html % host, page_url=host)
             self.assertIn("host-claims-brand", {f.code for f in res.findings},
@@ -626,7 +627,7 @@ class InputRefusalTests(unittest.TestCase):
     def setUp(self):
         from chainfish import cli
         self.cli = cli
-        self.root = tempfile.mkdtemp(prefix="cf-in-")
+        self.root = mkcase(prefix="cf-in-")
         self.empty = os.path.join(self.root, "empty.html")
         open(self.empty, "wb").close()
         self.dir = os.path.join(self.root, "a-directory")
@@ -637,7 +638,7 @@ class InputRefusalTests(unittest.TestCase):
 
     def _run(self, target):
         cwd = os.getcwd()
-        work = tempfile.mkdtemp(prefix="cf-cwd-")
+        work = mkcase(prefix="cf-cwd-")
         os.chdir(work)
         try:
             return self.cli.main(["analyze", target, "--quiet"])
@@ -661,7 +662,7 @@ class EncodingTests(unittest.TestCase):
             '</form></body></html>')
 
     def setUp(self):
-        self.root = tempfile.mkdtemp(prefix="cf-enc-")
+        self.root = mkcase(prefix="cf-enc-")
 
     def tearDown(self):
         shutil.rmtree(self.root, ignore_errors=True)
@@ -688,7 +689,7 @@ class FormOriginTests(unittest.TestCase):
     """Without the page's own address, a named action host is not a same-site post."""
 
     def setUp(self):
-        self.root = tempfile.mkdtemp(prefix="cf-org-")
+        self.root = mkcase(prefix="cf-org-")
         self.case = Case(self.root)
 
     def tearDown(self):
@@ -719,7 +720,7 @@ class CaseRootTests(unittest.TestCase):
     def test_a_second_analysis_in_the_same_second_gets_its_own_directory(self):
         from chainfish import cli
         cwd = os.getcwd()
-        work = tempfile.mkdtemp(prefix="cf-root-")
+        work = mkcase(prefix="cf-root-")
         os.chdir(work)
         try:
             first = cli._new_case_root(None)
@@ -738,7 +739,7 @@ class WorktreeIndexTests(unittest.TestCase):
                          "scripts", "check_worktree_matches_index.py")
 
     def setUp(self):
-        self.root = tempfile.mkdtemp(prefix="cf-wt-")
+        self.root = mkcase(prefix="cf-wt-")
         self.env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.com",
                         GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.com")
         self._git("init", "-q", ".")
@@ -817,7 +818,7 @@ class PageHostTests(unittest.TestCase):
             '<form action="/x" method="post"><input name="email"></form></body></html>')
 
     def setUp(self):
-        self.root = tempfile.mkdtemp(prefix="cf-host-")
+        self.root = mkcase(prefix="cf-host-")
         self.case = Case(self.root)
 
     def tearDown(self):
@@ -859,7 +860,7 @@ class EncodingRecordTests(unittest.TestCase):
     """A page saved with a byte-order mark keeps a pack that verifies."""
 
     def test_a_bom_page_verifies_because_the_codec_is_recorded(self):
-        root = tempfile.mkdtemp(prefix="cf-bom-")
+        root = mkcase(prefix="cf-bom-")
         try:
             from chainfish import cli
             path = os.path.join(root, "bom.html")
@@ -900,7 +901,7 @@ class LivePageTests(unittest.TestCase):
         self.assertIn("unverified", result.stdout)
 
     def test_a_served_copy_that_differs_from_the_eval_fails(self):
-        root = tempfile.mkdtemp(prefix="cf-live-")
+        root = mkcase(prefix="cf-live-")
         try:
             for name in ("index.html", "facts.html"):
                 shutil.copy(os.path.join(self.ROOT, "docs", name), os.path.join(root, name))
@@ -933,7 +934,7 @@ class LivePageTests(unittest.TestCase):
 
     def test_a_deployment_record_behind_this_checkout_with_a_different_page_is_undecided(self):
         """Both disagreeing is the case the record is good for: it explains the difference."""
-        root = tempfile.mkdtemp(prefix="cf-live-")
+        root = mkcase(prefix="cf-live-")
         try:
             for name in ("index.html", "facts.html"):
                 shutil.copy(os.path.join(self.ROOT, "docs", name), os.path.join(root, name))
@@ -988,7 +989,7 @@ class UserFacingNameTests(unittest.TestCase):
                          "scripts", "check_user_facing_names.py")
 
     def _tree(self, body):
-        root = tempfile.mkdtemp(prefix="cf-names-")
+        root = mkcase(prefix="cf-names-")
         os.makedirs(os.path.join(root, "scripts"))
         os.makedirs(os.path.join(root, "docs"))
         shutil.copy(self.GUARD, os.path.join(root, "scripts"))
@@ -1030,7 +1031,7 @@ class LimitsClaimTests(unittest.TestCase):
     """The README's honest limits, each held to the thing that makes it true."""
 
     def setUp(self):
-        self.root = tempfile.mkdtemp(prefix="cf-limits-")
+        self.root = mkcase(prefix="cf-limits-")
         self.case = Case(self.root)
 
     def tearDown(self):
@@ -1138,10 +1139,9 @@ class ConsoleRefusedInputTests(unittest.TestCase):
     def test_the_cli_refuses_an_empty_file_and_writes_no_case(self):
         import contextlib
         import io
-        import tempfile
         from chainfish import cli
 
-        root = tempfile.mkdtemp(prefix="cf-empty-")
+        root = mkcase(prefix="cf-empty-")
         empty = os.path.join(root, "empty.html")
         open(empty, "wb").close()
         out = os.path.join(root, "case")
@@ -1169,7 +1169,7 @@ class ConsoleFixtureTests(unittest.TestCase):
         import hashlib
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "eval"))
         import console_fixtures
-        root = tempfile.mkdtemp(prefix="cf-fixture-")
+        root = mkcase(prefix="cf-fixture-")
         try:
             written = console_fixtures.build(root)
             digest = hashlib.sha256(open(os.path.join(root, "kit-cp1252.html"), "rb").read()).hexdigest()
@@ -1196,7 +1196,7 @@ class PaletteTests(unittest.TestCase):
                          "scripts", "check_palette.py")
 
     def _tree(self, body):
-        root = tempfile.mkdtemp(prefix="cf-palette-")
+        root = mkcase(prefix="cf-palette-")
         os.makedirs(os.path.join(root, "scripts"))
         os.makedirs(os.path.join(root, "docs"))
         shutil.copy(self.GUARD, os.path.join(root, "scripts"))
@@ -1256,7 +1256,7 @@ class PublishedRunTests(unittest.TestCase):
 
     def test_the_guard_fails_when_the_copy_drifts(self):
         import subprocess
-        root = tempfile.mkdtemp(prefix="cf-embed-")
+        root = mkcase(prefix="cf-embed-")
         try:
             os.makedirs(os.path.join(root, "scripts"))
             os.makedirs(os.path.join(root, "docs"))
@@ -1288,7 +1288,7 @@ class ResultsConsistencyTests(unittest.TestCase):
                          "scripts", "check_results_consistency.py")
 
     def _tree(self, results):
-        root = tempfile.mkdtemp(prefix="cf-results-")
+        root = mkcase(prefix="cf-results-")
         try:
             os.makedirs(os.path.join(root, "scripts"))
             os.makedirs(os.path.join(root, "eval"))
@@ -1339,7 +1339,7 @@ class ResultsConsistencyDirectionTests(unittest.TestCase):
                          "scripts", "check_results_consistency.py")
 
     def _run(self, results, manifest=None, thresholds=None):
-        root = tempfile.mkdtemp(prefix="cf-rc-")
+        root = mkcase(prefix="cf-rc-")
         try:
             os.makedirs(os.path.join(root, "scripts"))
             os.makedirs(os.path.join(root, "eval"))
@@ -1412,7 +1412,7 @@ class CiParityTests(unittest.TestCase):
         self.assertIn("0 declared", result.stdout)
 
     def _tree(self, workflow, script="sync_widgets.py", declare=None):
-        root = tempfile.mkdtemp(prefix="cf-parity-")
+        root = mkcase(prefix="cf-parity-")
         try:
             for folder in ("scripts", ".github/workflows", "tests"):
                 os.makedirs(os.path.join(root, folder))
@@ -1471,7 +1471,7 @@ class FiguresTests(unittest.TestCase):
 
     def _tree(self):
         """A copy of the repository just large enough for the guard to run in."""
-        root = tempfile.mkdtemp(prefix="cf-figures-")
+        root = mkcase(prefix="cf-figures-")
         for folder in ("scripts", "eval", "docs", "chainfish"):
             os.makedirs(os.path.join(root, folder))
         shutil.copy(self.GUARD, os.path.join(root, "scripts"))
@@ -1593,7 +1593,7 @@ class FiguresTests(unittest.TestCase):
         moved = body.replace("<tr><td>15</td><td>9 (22.5%)</td><td>28 (70.0%)</td></tr>",
                              "<tr><td>15</td><td>5 (12.5%)</td><td>19 (47.5%)</td></tr>")
         self.assertNotEqual(body, moved, "the band-15 row this test moves is gone from the page")
-        path = os.path.join(tempfile.mkdtemp(prefix="cf-facts-"), "facts.html")
+        path = os.path.join(mkcase(prefix="cf-facts-"), "facts.html")
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(moved)
         result = subprocess.run([sys.executable, os.path.join(self.REPO, "scripts", "check_page.py"),
@@ -1612,7 +1612,7 @@ class FiguresTests(unittest.TestCase):
             data = json.load(fh)
         data["distinct"] = "four distinct scores across five inputs (81, 8, 20, 25)"
         data["distinct_scores"] = 4
-        root = tempfile.mkdtemp(prefix="cf-console-")
+        root = mkcase(prefix="cf-console-")
         try:
             os.makedirs(os.path.join(root, "scripts"))
             os.makedirs(os.path.join(root, "eval"))
@@ -1635,7 +1635,7 @@ class FiguresTests(unittest.TestCase):
         guard = os.path.join(self.REPO, "scripts", "check_header_svg.py")
         result = subprocess.run([sys.executable, guard], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        root = tempfile.mkdtemp(prefix="cf-header-")
+        root = mkcase(prefix="cf-header-")
         try:
             for folder in ("scripts", "eval", os.path.join("docs", "img")):
                 os.makedirs(os.path.join(root, folder))
@@ -1664,7 +1664,7 @@ class FiguresTests(unittest.TestCase):
         guard = os.path.join(self.REPO, "scripts", "check_readme_numbers.py")
         result = subprocess.run([sys.executable, guard], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        root = tempfile.mkdtemp(prefix="cf-readme-")
+        root = mkcase(prefix="cf-readme-")
         try:
             os.makedirs(os.path.join(root, "scripts"))
             os.makedirs(os.path.join(root, "eval"))
@@ -1697,7 +1697,7 @@ class FiguresTests(unittest.TestCase):
             readme = fh.read()
         self.assertIn("docs/COMPARISON.md", readme)
         self.assertNotIn("no free tool", readme)
-        root = tempfile.mkdtemp(prefix="cf-compare-")
+        root = mkcase(prefix="cf-compare-")
         try:
             for folder in ("scripts", "eval", os.path.join("docs")):
                 os.makedirs(os.path.join(root, folder))
@@ -1746,10 +1746,9 @@ class BaseHrefWithoutUrlTests(unittest.TestCase):
     """
 
     def test_a_base_href_page_analyses_without_a_page_url(self):
-        import tempfile
         from chainfish import analyze
         from chainfish.case import Case
-        root = tempfile.mkdtemp()
+        root = mkcase()
         case = Case(root)
         data = (b'<html><head><base href="https://login.example/"></head><body>'
                 b'<form method="post" action="/collect.php">'
@@ -1788,10 +1787,9 @@ class PageAddressTests(unittest.TestCase):
     def test_the_cli_refuses_a_page_url_that_is_not_http(self):
         import contextlib
         import io
-        import tempfile
         from chainfish import cli
 
-        root = tempfile.mkdtemp(prefix="cf-url-")
+        root = mkcase(prefix="cf-url-")
         page = os.path.join(root, "page.html")
         open(page, "w", encoding="utf-8").write(
             '<html><body><form action="https://collect.example/x"><input type=password></form></body></html>')
@@ -1813,10 +1811,9 @@ class PageAddressTests(unittest.TestCase):
         """
         import contextlib
         import io
-        import tempfile
         from chainfish import cli
 
-        root = tempfile.mkdtemp(prefix="cf-url3-")
+        root = mkcase(prefix="cf-url3-")
         page = os.path.join(root, "page.html")
         open(page, "w", encoding="utf-8").write(
             '<html><body><form action="/x"><input type=password name=p></form></body></html>')
@@ -1840,10 +1837,9 @@ class PageAddressTests(unittest.TestCase):
     def test_a_page_url_without_a_scheme_is_read_as_a_host(self):
         import contextlib
         import io
-        import tempfile
         from chainfish import cli
 
-        root = tempfile.mkdtemp(prefix="cf-url2-")
+        root = mkcase(prefix="cf-url2-")
         page = os.path.join(root, "page.html")
         open(page, "w", encoding="utf-8").write(
             '<html><body><form action="/x"><input type=password name=p></form></body></html>')
@@ -1880,12 +1876,11 @@ class OddInputTests(unittest.TestCase):
 
     def test_every_odd_input_gets_a_verdict(self):
         import os
-        import tempfile
         from chainfish import analyze
         from chainfish.case import Case
         for name, data in self.CASES.items():
             with self.subTest(case=name):
-                root = tempfile.mkdtemp()
+                root = mkcase()
                 case = Case(root)
                 art = case.add_bytes(data, source="test", method="read from disk", label="input")
                 text, _encoding = __import__("chainfish.ingest", fromlist=["x"]).decode_text(data)

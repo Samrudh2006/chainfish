@@ -78,7 +78,7 @@ will read it, or add the guard.
 | `docs/sample-report.html` | `scripts/check_sample_report.py` | `eval/sample_report.py`, by regeneration |
 | `docs/console.html` | `check_console_timings.py`, `check_console_card.py`, `check_console_visit.py`, `check_engine_parity.py`, `check_console_refusal.py` | `eval/timing*.json`, `eval/engine-parity.json`, `eval/console-refusal.json`, `eval/console-visit.json` |
 | the SVG charts | `scripts/check_svg_claims.py`, `scripts/check_figures.py` | the record each figure names |
-| `docs/GUARDS.md` (the gate's duration) | `scripts/check_gate_duration.py` | `eval/gate-duration.json`, three timed runs |
+| `docs/GUARDS.md` (the gate's duration, and which guards swing) | `scripts/check_gate_duration.py` | `eval/gate-duration.json`, three timed runs and the per-guard swing list |
 | `docs/privacy.html`, `docs/terms.html`, `docs/404.html`, `CHANGELOG.md`, `docs/INCIDENTS.md` | none, and none needed | these carry CSS values, dates and diff line counts, not measurements of the tool |
 
 Each of the guarded rows was proved by breaking one figure in it on 2 Jan 2027 and requiring the

@@ -436,6 +436,42 @@
    "timed_seconds": 57.8
   }
  ],
+ "swing": {
+  "guards": [
+   {
+    "guard": "scripts/check_test_count.py",
+    "max": 1.477,
+    "median": 0.075,
+    "min": 0.025,
+    "ratio": 19.7
+   },
+   {
+    "guard": "scripts/check_published_embed.py",
+    "max": 0.393,
+    "median": 0.024,
+    "min": 0.023,
+    "ratio": 16.4
+   },
+   {
+    "guard": "scripts/check_readme_numbers.py",
+    "max": 0.127,
+    "median": 0.033,
+    "min": 0.032,
+    "ratio": 3.8
+   },
+   {
+    "guard": "scripts/check_test_parity.py",
+    "max": 1.909,
+    "median": 0.647,
+    "min": 0.608,
+    "ratio": 3.0
+   }
+  ],
+  "over_threshold": 4,
+  "threshold": 2.0,
+  "timed": 63,
+  "what": "guards whose slowest of the three timed runs is more than twice their median. This is the list the fleet asked for on 2 Jan 2027: a guard that swings by more than about 2x across three runs on one box is a candidate for its own bound, and one that spawns unbounded subprocesses but always finishes in 0.4 s is not"
+ },
  "what": "the ci profile of scripts/check_all.py, timed four times in a row on one box; three runs completed and one was killed",
  "why": "A single run of this gate is not a number anybody should quote, and a single total is worse: it hides a stage that swings from 13.7 s to over 65 s. The ranges are the claim. Main asked for the split on 2 Jan 2027 after a 45 s run and a 118 s run were both reported as 'the gate time'."
 }

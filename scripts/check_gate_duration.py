@@ -47,6 +47,30 @@ def problems(text: str, record: dict) -> list:
     if record.get("min_seconds") != low or record.get("max_seconds") != high:
         found.append("eval/gate-duration.json says %s to %s s and its own runs are %s to %s s"
                      % (record.get("min_seconds"), record.get("max_seconds"), low, high))
+    # The swing list has to be what the per-guard numbers produce, not what someone typed beside
+    # them: recompute it and compare. A guard whose slowest run is more than twice its median is a
+    # candidate for its own bound; the list is the fleet's, and a stale one would name the wrong
+    # guards.
+    recomputed = sorted(
+        ({"guard": guard, "ratio": round(v["max"] / v["median"], 1)}
+         for guard, v in (record.get("per_guard") or {}).items()
+         # the ratio is rounded before it is compared, so 2.0 is not "more than 2x" in the record
+         # and is not in the recomputation either; the two have to use one rule
+         if v.get("median") and round(v["max"] / v["median"], 1) > 2),
+        key=lambda s: -s["ratio"])
+    swing = record.get("swing") or {}
+    stated_swing = [{"guard": s.get("guard"), "ratio": s.get("ratio")} for s in swing.get("guards") or []]
+    if stated_swing != recomputed:
+        found.append("eval/gate-duration.json's swing list is %s and its own per-guard numbers give %s"
+                     % ([s["guard"] for s in stated_swing], [s["guard"] for s in recomputed]))
+    said_swing = re.search(r"([\d]+) of ([\d]+) timed guards swing more than 2x", text)
+    if not said_swing:
+        found.append("docs/GUARDS.md no longer states how many timed guards swing more than 2x")
+    elif (int(said_swing.group(1)), int(said_swing.group(2))) != (len(recomputed), len(record.get("per_guard") or {})):
+        found.append("docs/GUARDS.md says %s of %s guards swing more than 2x and the record's own "
+                     "numbers say %d of %d" % (said_swing.group(1), said_swing.group(2),
+                                               len(recomputed), len(record.get("per_guard") or {})))
+
     sweep_runs = [run.get("fault_sweep_seconds") for run in record.get("runs") or []
                   if run.get("fault_sweep_seconds") is not None]
     if not sweep_runs:
@@ -96,11 +120,19 @@ def main(argv=None) -> int:
         if not problems(wrong, record):
             print("FAIL: a range the record does not produce was accepted", file=sys.stderr)
             return 1
+        worse = dict(record, per_guard=dict(record["per_guard"]))
+        name = next(iter(worse["per_guard"]))
+        worse["per_guard"][name] = dict(worse["per_guard"][name], max=round(worse["per_guard"][name]["median"] * 5, 3))
+        if not problems(text, worse):
+            print("FAIL: a guard whose slowest run is five times its median was not reported as a "
+                  "swing", file=sys.stderr)
+            return 1
         fewer = dict(record, runs=record["runs"][:2])
         if not problems(text, fewer):
             print("FAIL: a record with two runs was accepted as a range", file=sys.stderr)
             return 1
-        print("self-test: a wrong range is refused, and so is a record with fewer than three runs")
+        print("self-test: a wrong range, a record with fewer than three runs, and a guard whose "
+              "slowest run is five times its median left out of the swing list are all refused")
         return 0
     found = problems(text, record)
     for line in found:

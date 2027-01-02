@@ -65,7 +65,14 @@ fault sweep is 13.7 s to 23.8 s and the network is 0.0 s to 0.0 s, because the t
 that fetch are excluded from this profile and run nightly (eval/gate-duration.json). A fourth
 run was killed at 105 s with the sweep still going, which is why the sweep has its own line
 and its own range rather than hiding inside the total.
-`scripts/check_gate_duration.py` holds these sentences to that record. Three things are not called and each says why where it is declared: `check_guards_fail.py`
+`scripts/check_gate_duration.py` holds these sentences to that record.
+
+4 of 63 timed guards swing more than 2x across those three runs: `check_test_count.py` at 19.7x,
+`check_published_embed.py` at 16.4x, `check_readme_numbers.py` at 3.8x and `check_test_parity.py`
+at 3.0x. Those are the candidates for their own bound, and the rest are not: a guard that always
+finishes in 0.4 s does not need a number invented for it. The list is recomputed from the per-guard
+numbers by `check_gate_duration.py` rather than trusted as written, so a guard that starts swinging
+appears in it at the next measurement. Three things are not called and each says why where it is declared: `check_guards_fail.py`
 plants every guard's fault, which is the sweep this run already makes; builders and renderers are
 guards by their `--check` comparison and their other flags write (`render_figures.py --self-test`
 rewrote `results/figures.json`, which the write check caught); and a guard that parses its own

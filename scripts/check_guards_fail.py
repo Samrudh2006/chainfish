@@ -177,6 +177,33 @@ def _touched(spec: dict) -> list:
     return [spec["file"]] if spec.get("file") else []
 
 
+def _copy_fingerprint(cwd: str) -> str:
+    """What the copy looks like, including the content of every path git reports as touched.
+
+    `git status --porcelain` alone missed most of the eight command faults on 2 Jan 2027: two make a
+    commit (the tree is clean and HEAD moved), two set --assume-unchanged (the index flag changes and
+    the status does not), and the record edits touch files that are untracked or already modified, so
+    the status line is identical before and after. So the fingerprint is the head, the status, the
+    index's own flags, and a hash of the bytes of every path the status names.
+    """
+    status = _git(cwd, "status", "--porcelain", "--untracked-files=all").stdout
+    contents = []
+    for line in status.splitlines():
+        path = line[3:].strip().split(" -> ")[-1].strip('"')
+        full = os.path.join(cwd, path)
+        try:
+            with open(full, "rb") as fh:
+                contents.append(path + " " + hashlib.sha256(fh.read()).hexdigest())
+        except OSError:
+            contents.append(path + " missing")
+    return "\n".join((
+        _git(cwd, "rev-parse", "HEAD").stdout.strip(),
+        status,
+        _git(cwd, "ls-files", "-v").stdout,
+        "\n".join(sorted(contents)),
+    ))
+
+
 def _pin_index(cwd: str, path: str) -> None:
     """Write this file's bytes into the copy's index, so the copy is not dirty to a guard."""
     blob = _git(cwd, "hash-object", "-w", "--", path).stdout.strip()
@@ -242,7 +269,7 @@ def restore(cwd: str, spec: dict, base: str, touched: list, dirty: list) -> None
 # same landing rather than after it.
 
 
-def plant(cwd: str, spec: dict) -> str:
+def plant(cwd: str, spec: dict, standalone: bool = True) -> str:
     """Apply the fault. Returns a one-line proof that the bytes changed.
 
     The proof is the point: a mutation that silently does nothing makes the guard
@@ -254,7 +281,10 @@ def plant(cwd: str, spec: dict) -> str:
         # A fault that takes more than one change: a check the build runs needs both the
         # script and the step that runs it. Each step is proved on its own, so a step that
         # silently did nothing cannot hide behind the one beside it.
-        return "; ".join(plant(cwd, step) for step in spec["steps"])
+        # A step is not the whole fault: a multi's command step is often a probe that reads a record
+        # and asserts the value it is about to change is there, and a probe changes nothing on
+        # purpose. Only a fault that is a command on its own has to move the tree.
+        return "; ".join(plant(cwd, step, standalone=False) for step in spec["steps"])
     if kind == "edit":
         path = os.path.join(cwd, spec["file"])
         if not os.path.exists(path):
@@ -325,13 +355,13 @@ def plant(cwd: str, spec: dict) -> str:
         # What it can do is look at the copy before and after: a command that exits 0 and leaves
         # the tree identical is a fault that proved nothing, and the sweep would report the guard
         # as not catching a fault that was never planted.
-        before = _git(cwd, "status", "--porcelain", "--untracked-files=all").stdout
+        before = _copy_fingerprint(cwd) if standalone else ""
         result = subprocess.run(argv, cwd=cwd, capture_output=True, text=True)
         if result.returncode != 0:
             raise FaultError("the fault command failed: %s"
                              % ((result.stderr or result.stdout).strip().splitlines() or ["?"])[-1])
-        after = _git(cwd, "status", "--porcelain", "--untracked-files=all").stdout
-        if before == after:
+        after = _copy_fingerprint(cwd) if standalone else ""
+        if standalone and before == after:
             raise FaultError("the fault command changed nothing in the copy (%s): a command that "
                              "leaves the tree identical proves nothing about the guard"
                              % " ".join(argv)[:70])

@@ -77,6 +77,48 @@ def table_rows(text: str) -> dict:
     return rows
 
 
+def kit_hunter_row(text: str) -> str:
+    for line in text.splitlines():
+        if line.startswith("| [Kit Hunter]"):
+            return line
+    return ""
+
+
+def endpoint_claim(text: str) -> list:
+    """Kit Hunter's collection-endpoint cell against the lines the run actually printed.
+
+    The cell says what the tool printed when it fired: which form actions appeared, and how often.
+    That sentence is a claim about eval/kit-hunter-live.json, and it drifts the moment the corpus
+    or the tool changes, so it is read against the record rather than remembered.
+    """
+    row = kit_hunter_row(text)
+    if not row:
+        return ["docs/COMPARISON.md no longer has a Kit Hunter row, and its endpoint cell is a claim"]
+    with open(os.path.join(EVAL, "kit-hunter-live.json"), encoding="utf-8") as fh:
+        record = json.load(fh)
+    lines = record.get("matched_lines_with_a_form_action") or []
+    # The cell names the sites by their first label ("a biglobe search form (twice)", "a
+    # paypal.com login form"), so the comparison is by stem and by how often the stem appeared.
+    multi = {"ne.jp", "co.jp", "or.jp", "co.uk", "com.au", "co.in", "com.br", "com.tr"}
+    stems = {}
+    for line in lines:
+        for host in re.findall(r'action="https?://([^/"]+)', line):
+            parts = host.split(".")
+            # the label the site is known by: biglobe for cgi.search.biglobe.ne.jp, paypal for
+            # www.paypal.com - the cell names the site, not the host
+            stem = parts[-3] if len(parts) >= 3 and ".".join(parts[-2:]) in multi else parts[-2]
+            stems[stem] = stems.get(stem, 0) + 1
+    found = []
+    for stem, count in sorted(stems.items()):
+        if stem not in row and (stem + ".com") not in row:
+            found.append("the Kit Hunter endpoint cell does not mention %r, and its run printed a "
+                         "form action to %d site(s) under that name" % (stem, count))
+        elif count > 1 and "twice" not in row:
+            found.append("the Kit Hunter endpoint cell does not say that %r appeared %d times"
+                         % (stem, count))
+    return found
+
+
 def problems(text: str, want: dict) -> list:
     rows = table_rows(text)
     if not rows:
@@ -114,13 +156,13 @@ def main(argv=None) -> int:
             print("self-test: the chainfish row is gone, so the break changed nothing",
                   file=sys.stderr)
             return 1
-        found = problems(broken, want)
+        found = problems(broken, want) + endpoint_claim(broken)
         if not found:
             print("self-test: a cell no record produces passed", file=sys.stderr)
             return 1
         print("self-test: a cell no record produces is refused (%s)" % found[0])
         return 0
-    found = problems(text, want)
+    found = problems(text, want) + endpoint_claim(text)
     if found:
         for line in found:
             print("FAIL  " + line)

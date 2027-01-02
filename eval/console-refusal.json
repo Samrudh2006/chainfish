@@ -28,6 +28,6 @@
   "internal_paths_shown": 0,
   "measured_by": "eval/console_refusal.py, driving Chrome against a local http server",
   "page": "docs/console.html",
-  "page_sha256": "b0ff5f1272f3264555c6ab57716ab1eee3389156858bc034d0fbd47fe9619f63",
+  "page_sha256": "a67f6c59d3b25609e363057cb4171064ed4bbf0d3800fbda1fe11a58afbd84f2",
   "widths_that_scroll_sideways": 0
 }

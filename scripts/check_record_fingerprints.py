@@ -36,8 +36,6 @@ QUOTED = {
     "eval/phreshphish.json": "eval/phreshphish.py",
     "eval/thresholds.json": "eval/thresholds.py",
     "eval/thresholds-refetch.json": "eval/thresholds_refetch.py",
-    "eval/timing.json": "eval/timing.py",
-    "eval/timing-browser.json": "eval/timing_browser.py",
 }
 
 # Records measured before the fingerprint existed, with the reason each has not been regenerated.
@@ -45,8 +43,6 @@ QUOTED = {
 UNRECORDED = {
     "eval/phreshphish.json": "needs the PhreshPhish corpus, which is not in this environment",
     "eval/thresholds-refetch.json": "needs the refetched login corpus, which is not in this environment",
-    "eval/timing.json": "a wall-clock measurement; re-running it on this machine would change the numbers the page quotes",
-    "eval/timing-browser.json": "a browser wall-clock measurement; same reason as timing.json",
 }
 
 

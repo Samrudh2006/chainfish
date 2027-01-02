@@ -28,6 +28,9 @@ sys.path.insert(0, HERE)
 import run as harness  # noqa: E402
 from kits_remeasure import restore  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fingerprint  # noqa: E402
+
 OUT = os.path.join(HERE, "timing.json")
 
 
@@ -72,7 +75,8 @@ def main(argv=None):
         "machine": "one Linux container, Python 3, no GPU; wall clock, best and median of %d runs" % args.runs,
         "rows": rows,
     }
-    json.dump(summary, open(OUT, "w", encoding="utf-8"), indent=2)
+    json.dump(fingerprint.stamp(summary, "eval/timing.py"),
+              open(OUT, "w", encoding="utf-8"), indent=2)
     for name, row in rows.items():
         print("%-40s %6d B  min %7.1f ms  median %7.1f ms" % (name, row["bytes"], row["min_ms"], row["median_ms"]))
 

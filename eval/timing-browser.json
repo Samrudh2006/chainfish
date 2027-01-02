@@ -1,21 +1,26 @@
 {
-  "generated": "2026-12-29T14:52:47Z",
+  "generated": "2027-01-02T01:28:24Z",
   "url": "https://samrudh2006.github.io/chainfish/console.html",
   "method": "the console's own path: paste the page, click Analyse this page, and time from the click until the report text is in the DOM; headless Chromium on one machine. Cold is the first paste in a fresh tab, which pays for the engine (Pyodide) boot; warm is the same paste repeated in that tab",
   "rows": {
     "sample (855 B)": {
       "bytes": 855,
-      "cold_ms": 3114,
-      "warm_min_ms": 86,
-      "warm_median_ms": 99,
+      "cold_ms": 3639,
+      "warm_min_ms": 84,
+      "warm_median_ms": 89,
       "warm_runs": 3
     },
     "1 MB page": {
       "bytes": 1048575,
-      "cold_ms": 3434,
-      "warm_min_ms": 509,
-      "warm_median_ms": 529,
+      "cold_ms": 3700,
+      "warm_min_ms": 656,
+      "warm_median_ms": 661,
       "warm_runs": 3
     }
+  },
+  "measured_by": {
+    "script": "eval/timing_browser.py",
+    "chainfish": "1.0.0",
+    "engine_sha256": "a17123d7331e606d7e31730dd804e6db77ec9f56c0ca5c61f7bfe96fd1328258"
   }
 }

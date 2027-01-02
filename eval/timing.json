@@ -1,35 +1,40 @@
 {
-  "generated": "2026-12-29T14:50:46Z",
+  "generated": "2027-01-02T01:28:07Z",
   "method": "eval/run.py's run_chainfish, which is the same call the CLI makes: read the bytes, hash them into a case, analyse, score, seal and verify the pack",
   "machine": "one Linux container, Python 3, no GPU; wall clock, best and median of 7 runs",
   "rows": {
     "office365-demo.html": {
-      "min_ms": 2.5,
-      "median_ms": 2.6,
-      "max_ms": 8.9,
+      "min_ms": 3.2,
+      "median_ms": 3.3,
+      "max_ms": 10.7,
       "runs": 7,
       "bytes": 855
     },
     "legit-login-demo.html": {
-      "min_ms": 2.2,
-      "median_ms": 2.3,
-      "max_ms": 6.4,
+      "min_ms": 2.8,
+      "median_ms": 2.9,
+      "max_ms": 6.3,
       "runs": 7,
       "bytes": 453
     },
     "largest kit (03312022091020-OneDrivePage)": {
-      "min_ms": 202.8,
-      "median_ms": 203.3,
-      "max_ms": 206.1,
+      "min_ms": 257.1,
+      "median_ms": 257.7,
+      "max_ms": 260.9,
       "runs": 7,
       "bytes": 425778
     },
     "1 MB page": {
-      "min_ms": 420.7,
-      "median_ms": 426.1,
-      "max_ms": 442.0,
+      "min_ms": 539.7,
+      "median_ms": 542.4,
+      "max_ms": 549.4,
       "runs": 7,
       "bytes": 1048575
     }
+  },
+  "measured_by": {
+    "script": "eval/timing.py",
+    "chainfish": "1.0.0",
+    "engine_sha256": "a17123d7331e606d7e31730dd804e6db77ec9f56c0ca5c61f7bfe96fd1328258"
   }
 }

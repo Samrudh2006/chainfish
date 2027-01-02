@@ -1,6 +1,6 @@
 {
-  "generated": "2027-01-01T22:47:28Z",
-  "console_sha256": "b0ff5f1272f3264555c6ab57716ab1eee3389156858bc034d0fbd47fe9619f63",
+  "generated": "2027-01-02T01:31:16Z",
+  "console_sha256": "a67f6c59d3b25609e363057cb4171064ed4bbf0d3800fbda1fe11a58afbd84f2",
   "viewport": {
     "width": 390,
     "height": 844,
@@ -16,9 +16,9 @@
     "findings": "6",
     "input": "pasted-source.html",
     "address": "https://login-microsoft365.example/",
-    "runtime": "604 ms in this tab"
+    "runtime": "573 ms in this tab"
   },
-  "card_text": "YOUR VERDICT\nMALICIOUS\nSCORE\n97/100\nFINDINGS\n6\nINPUT\npasted-source.html\nADDRESS\nhttps://login-microsoft365.example/\nRUNTIME\n604 ms in this tab",
+  "card_text": "YOUR VERDICT\nMALICIOUS\nSCORE\n97/100\nFINDINGS\n6\nINPUT\npasted-source.html\nADDRESS\nhttps://login-microsoft365.example/\nRUNTIME\n573 ms in this tab",
   "status": "analysis finished",
   "layout": {
     "clientWidth": 390,

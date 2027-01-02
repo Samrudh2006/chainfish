@@ -18,6 +18,9 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fingerprint  # noqa: E402
+
 OUT = os.path.join(HERE, "timing-browser.json")
 SERVED = "https://samrudh2006.github.io/chainfish/console.html"
 
@@ -69,7 +72,8 @@ def main(argv=None):
                    "same paste repeated in that tab"),
         "rows": rows,
     }
-    json.dump(summary, open(OUT, "w", encoding="utf-8"), indent=2)
+    json.dump(fingerprint.stamp(summary, "eval/timing_browser.py"),
+              open(OUT, "w", encoding="utf-8"), indent=2)
     for name, row in rows.items():
         print("%-16s %8d B  cold %6d ms  warm min %5d ms  warm median %5d ms"
               % (name, row["bytes"], row["cold_ms"], row["warm_min_ms"], row["warm_median_ms"]))

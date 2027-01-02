@@ -47,6 +47,10 @@ right once.
 
 ## What to do when a number is added
 
+0. **Add the row before adding the number.** The coverage map above has one row per document
+   naming the guard that reads it and the record it is checked against. A number that arrives with
+   no row is a number nothing will check, and the row is a ten-second act that prevents it. This
+   is a rule, not a closing line: no row, no number.
 1. Name the record that produces it, or do not write it.
 2. Check the copy against that record, not against the set of numbers that exist.
 3. If the figure is one of a series - bands, thresholds, columns, dates - check the series in

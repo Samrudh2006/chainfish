@@ -666,3 +666,19 @@ The general shape, which this file already stated for the threshold table: a set
 pairs answers "does this number exist", and a sentence that ties a number to a band, a date or a
 corpus is asking "is this the number for that band". Where a figure has an owner, check it against
 the owner rather than against the set.
+
+## Report the sha with the ref you read it from
+
+Twice on 2 Jan 2027 this lane reported a head that was no longer the tip: a5b280e was superseded by
+a sweep landing, and fd67cf1 by a mistaken push of the fleet canonical `scripts/push.sh` and its
+revert. Both times the green was real and both times the sentence "the head is X" had expired
+before it was read.
+
+"ef4a407, read from `git ls-remote origin/main`" is a claim a reader can check in one command.
+"head is fd67cf1" is a claim that silently expires, and the lane that made it looks careless even
+when its work was right. So: name the sha, name the ref it came from, and name the time. It costs
+six words and it is the difference between a report and a guess.
+
+The same applies to anything a guard compares against a remote: `check_live` prints the deployment
+record's sha beside this checkout's, and when they differ it says so and still confirms whether the
+bytes match. That is the shape - both halves, no hiding - rather than a single word like "green".

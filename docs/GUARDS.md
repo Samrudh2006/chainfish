@@ -682,3 +682,28 @@ six words and it is the difference between a report and a guess.
 The same applies to anything a guard compares against a remote: `check_live` prints the deployment
 record's sha beside this checkout's, and when they differ it says so and still confirms whether the
 bytes match. That is the shape - both halves, no hiding - rather than a single word like "green".
+
+## When this clone's object store goes bad, heal it and require fsck clean before committing
+
+Twice on 2 Jan 2027, in this sandbox, a landing died at the record step with
+`fatal: loose object <sha> ... is corrupt`. The commit before it had succeeded, so the tree was
+fine and the failure looked like a git problem rather than a corruption - which it was, and which
+means the next command is not "try again".
+
+The order that works:
+
+1. Delete the corrupt object file named in the message, under `.git/objects/<xx>/<rest>`.
+2. Run `git fsck --no-progress`. It will usually now report `broken link from tree <a> to tree <b>`
+   and `missing tree <b>`: deleting the corrupt copy removed the only local copy of something a
+   tree still points at.
+3. Heal from the remote, which is authoritative: `git clone --bare <origin> /tmp/heal`, then copy
+   the `.pack` and `.idx` from `/tmp/heal/objects/pack/` into `.git/objects/pack/`.
+4. Run `git fsck --no-progress` again and **require it clean** - no broken links, no missing
+   objects. Dangling blobs are normal and are not a problem.
+5. Only then rebuild the record and commit.
+
+The rule is step 4: heal, fsck, commit - never commit on the assumption that the heal worked. A
+record written over a half-healed store is the one kind of damage this repository cannot detect
+later, because the record is what everything else is checked against.
+
+Two lanes hit this in one night, which is why it is written down rather than remembered.

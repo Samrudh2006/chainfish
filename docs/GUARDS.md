@@ -582,3 +582,20 @@ a version bump, a renamed console script, or a change to the command line's answ
 all invalidate it. Measured on 2 Jan 2027: chainfish 1.0.0 installed from the committed tree in
 2.55 s, and answered WEAK-SIGNAL 29/100 in 0.07 s from an unrelated directory - the same verdict
 and score the command line gives for the same page.
+
+## A fault that pins a rendered value has an expiry date
+
+The console-timings fault used to edit the page's literal `in 99 ms`. On 2 Jan 2027 the timing was
+re-measured and the page began to say `in 89 ms`, so the fault no longer landed - and a fault that
+does not land exactly once cannot say what it broke. The same shape was sitting in the
+package-install fault, pinned to `version = "1.0.0"`, waiting for the first version bump.
+
+Both now derive their mutation from the record the guard compares against: the timings fault reads
+`eval/timing-browser.json`, takes the sample's warm median, and writes that number plus nine into
+the page; the package-install fault reads the version in `eval/package-install.json` and writes it
+with `-planted` appended. Re-measuring or bumping the version leaves both faults landing, which is
+the property that matters - the fault's job is to prove the guard catches a wrong value, not to
+remember which value was wrong today.
+
+Where a literal is genuinely stable - a code path, a page title - a literal fault is fine. Where
+the value is a measurement or a release number, derive it.

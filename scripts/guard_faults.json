@@ -121,11 +121,13 @@
    "why": "a record whose cases show the console handing a visitor a path under /work/"
   },
   "scripts/check_console_timings.py": {
-   "file": "docs/console.html",
-   "kind": "edit",
-   "old": "in 89 ms",
-   "new": "in 98 ms",
-   "why": "a timing the page quotes and the measurement does not"
+   "kind": "cmd",
+   "cmd": [
+    "{python}",
+    "-c",
+    "import json, pathlib, re\nrows = json.load(open('eval/timing-browser.json'))['rows']\nsample = next(r for k, r in rows.items() if k.startswith('sample'))\nwarm = int(round(sample['warm_median_ms']))\np = pathlib.Path('docs/console.html')\ntext = p.read_text(encoding='utf-8')\nclaim = 'sample analyses in %d ms' % warm\nif claim not in text:\n    raise SystemExit('the page no longer states %r, so this fault has nothing to break' % claim)\np.write_text(text.replace(claim, 'sample analyses in %d ms' % (warm + 9), 1), encoding='utf-8')\n"
+   ],
+   "why": "a timing the page quotes and the measurement does not, derived from the record rather than pinned to a rendered string: the fault reads eval/timing-browser.json, takes the sample's warm median the guard compares, and writes that number plus nine into the page. A fault that names today's figure expires the next time anyone re-measures, which is what happened when the page moved from 99 ms to 89 ms and the pinned case stopped landing."
   },
   "scripts/check_corpus_counts.py": {
    "kind": "multi",
@@ -604,11 +606,13 @@
    "why": "a console edited after it was last walked in a browser: the record still describes the old bytes, which is exactly the state a lane reaches by assuming the check instead of running it"
   },
   "scripts/check_package_install.py": {
-   "kind": "edit",
-   "file": "pyproject.toml",
-   "old": "version = \"1.0.0\"",
-   "new": "version = \"1.0.1\"",
-   "why": "a package version bumped without installing it again: the record then describes a package that is no longer the one in the tree, which is the state a lane reaches by trusting prose instead of a run"
+   "kind": "cmd",
+   "cmd": [
+    "{python}",
+    "-c",
+    "import json, pathlib, re\nrecord = json.load(open('eval/package-install.json'))\nversion = record['version']\np = pathlib.Path('pyproject.toml')\ntext = p.read_text(encoding='utf-8')\nclaim = 'version = \"%s\"' % version\nif claim not in text:\n    raise SystemExit('pyproject.toml no longer states %r, so this fault has nothing to break' % claim)\np.write_text(text.replace(claim, 'version = \"%s-planted\"' % version, 1), encoding='utf-8')\n"
+   ],
+   "why": "a package version bumped without installing it again, derived from the record instead of pinned to the string in pyproject.toml: the fault reads the version the install record carries and writes that version with '-planted' appended, so the fault still lands after a real version bump."
   }
  },
  "note": "One fault per guard, planted by scripts/check_guards_fail.py in a throwaway copy of the tree. Each entry names the file, the exact text to break, and why that break is the thing the guard exists to catch: a fault nobody can read the purpose of proves only that a guard can crash. The text must occur exactly once, or the harness refuses it, because a mutation that lands in five places cannot say which one the guard caught. kind is edit (text), create (a file that should not exist), truncate (a file left half-written) or cmd (a state git has to be put into, with cleanup saying how to put it back). kind skip carries the reason a guard cannot be faulted here. Every fault is expressed without a shell: cmd steps are argv lists and text changes are edit steps, because check_all --profile ci runs this on windows-latest too, where 'sh -c' is not there to run."

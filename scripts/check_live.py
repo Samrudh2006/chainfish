@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -75,12 +76,68 @@ def fetch(name, work):
     return path
 
 
+def self_test() -> int:
+    """Prove both refusals, in one run, because the distinction between them is the point.
+
+    A page that disagrees with this checkout is exit 1: something is wrong and it is named. A page
+    that could not be read at all is exit 3: the comparison was not made, and nothing is claimed
+    about the site. Main asked for both in the same case on 2 Jan 2027 - a fault that proves exit 1
+    and never exercises exit 3 has not shown that an unreachable site is distinguished from a lying
+    one, and a guard that reported 1 for a timeout would send a reader looking for a fault that is
+    not there.
+    """
+    work = tempfile.mkdtemp(prefix="cf-live-self-test-")
+    try:
+        for name in PAGES:
+            source = os.path.join(ROOT, "docs", name)
+            if not os.path.exists(source):
+                print("self-test: %s is not in this tree, so there is nothing to copy" % source,
+                      file=sys.stderr)
+                return 1
+            shutil.copyfile(source, os.path.join(work, name))
+        lied = os.path.join(work, "index.html")
+        with open(lied, encoding="utf-8") as fh:
+            body = fh.read()
+        # A page cut to 60% of itself: something a served page can be and this checkout is not.
+        # A comment added to the head was tried first and the guard passed it, which is correct -
+        # check_page compares claims, not bytes, and a comment is not a claim.
+        with open(lied, "w", encoding="utf-8") as fh:  # write-scope: temp - a doctored copy for one run
+            fh.write(body[:int(len(body) * 0.6)])
+        local = head_sha() or ""
+        disagree = subprocess.run([sys.executable, os.path.abspath(__file__), "--page-dir", work,
+                                   "--deployed-sha", local], capture_output=True, text=True)
+        if disagree.returncode != 1:
+            print("self-test: a page that disagrees with this checkout exited %d and should exit 1 "
+                  "(%s)" % (disagree.returncode, (disagree.stdout + disagree.stderr).strip()[-160:]),
+                  file=sys.stderr)
+            return 1
+        missing = os.path.join(work, "gone")
+        os.makedirs(missing, exist_ok=True)
+        unreadable = subprocess.run([sys.executable, os.path.abspath(__file__), "--page-dir", missing,
+                                     "--deployed-sha", local], capture_output=True, text=True)
+        if unreadable.returncode != 3:
+            print("self-test: a page that could not be read exited %d and should exit 3 (%s)"
+                  % (unreadable.returncode, (unreadable.stdout + unreadable.stderr).strip()[-160:]),
+                  file=sys.stderr)
+            return 1
+        print("self-test: a page that disagrees exits 1 and names it, and a page that cannot be read "
+              "exits 3 and claims nothing")
+        return 0
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="compare the served page with this checkout")
     parser.add_argument("--offline", action="store_true", help="do not touch the network")
     parser.add_argument("--page-dir", help="compare these files instead of fetching")
     parser.add_argument("--deployed-sha", help="the commit the deployment claims to be")
+    parser.add_argument("--self-test", action="store_true",
+                        help="prove this separates a page that disagrees from a page it could not read")
     args = parser.parse_args(argv)
+
+    if args.self_test:
+        return self_test()
 
     if args.offline:
         print("unverified: offline, nothing fetched")

@@ -122,6 +122,13 @@ exists to detect or a guard that is not fault-injectable at all, and those are d
 * `check_live.py` and `check_readme_render.py`: they need a third-party network, so
   `check_all.json` excludes them from the build and names their nightly route.
 
+`check_live.py` cannot be faulted by the sweep without a deployment, so it proves its own two
+refusals instead, in one `--self-test`: a page that disagrees with this checkout exits 1 and names
+it, and a page that cannot be read exits 3 and claims nothing. Both in the same run, because the
+distinction is the reason the case exists - a guard that reported 1 for a fetch that failed would
+send a reader looking for a fault that is not there. A doctored page was tried first by adding a
+comment to the head, and the guard passed it, correctly: check_page compares claims, not bytes.
+
 `check_served_files.py` used to be the third of those, and the one carrying a proof by hand rather
 than by machine. It takes `--local <dir>` now: the same comparison, read from a directory instead
 of fetched. So the sweep proves it like any other guard - the fault adds one byte to

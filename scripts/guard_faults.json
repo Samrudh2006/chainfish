@@ -274,7 +274,7 @@
     ],
     "file": "scripts/check_live.py"
    },
-   "why": "fetches the live site over the network; check_all.json excludes it from the build for that reason and names its nightly route"
+   "why": "fetches the deployed site over the network, so the sweep cannot plant a fault in it without a deployment. Its own --self-test proves both refusals in one run instead: a page that disagrees with this checkout exits 1 and names it, and a page that cannot be read exits 3 and claims nothing. Measured 2 Jan 2027, 0.3 s."
   },
   "scripts/check_motion_net.py": {
    "kind": "multi",
@@ -628,8 +628,8 @@
      "old": "<h1>Facts page</h1>"
     },
     {
-     "kind": "index_stale",
-     "file": "docs/facts.html"
+     "file": "docs/facts.html",
+     "kind": "index_stale"
     }
    ],
    "why": "a file whose bytes differ from the index while git reports it clean, and an index blob that is not the bytes on disk"

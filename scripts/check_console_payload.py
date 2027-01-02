@@ -69,6 +69,10 @@ def main() -> int:
             return 1
         f = figures(payload)
         stale = page.replace("about %d MB" % f["total_mb"], "about 10 MB")
+        if stale == page:
+            print("self-test: the size figure was not changed, so the break changed nothing",
+                  file=sys.stderr)
+            return 1
         if not problems(stale, payload):
             print("self-test: a page that quotes an unmeasured figure was accepted")
             return 1

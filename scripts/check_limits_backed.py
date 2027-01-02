@@ -58,10 +58,18 @@ def main() -> int:
             return 1
         bad = readme.replace("`test_the_auth_verdicts_are_the_header_quoted_not_a_lookup`",
                              "`test_a_test_that_does_not_exist`")
+        if bad == readme:
+            print("self-test: the test name was not changed, so the break changed nothing",
+                  file=sys.stderr)
+            return 1
         if not problems(bad, suite):
             print("self-test: a named test that does not exist was accepted")
             return 1
         bad2 = readme.replace("`scripts/check_suffix_list.py`", "`scripts/check_nothing.py`")
+        if bad2 == readme:
+            print("self-test: the script name was not changed, so the break changed nothing",
+                  file=sys.stderr)
+            return 1
         if not problems(bad2, suite):
             print("self-test: a named script that does not exist was accepted")
             return 1

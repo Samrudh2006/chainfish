@@ -83,6 +83,14 @@ Both now read the cell off the row as it stands and refuse if the row was not ch
 with the same moved cells: the derived breaks still land (`12 of 29 where the record says 10 of
 29`, `96 stated where the record says 97`) and the old code still reports what it reported.
 
+`scripts/check_self_test_breaks_land.py` now reads every guard's self-test for that proof, so the
+rule is checked rather than remembered: a `.replace(` that builds a broken document must be
+followed within a few lines by a check that the document changed. Measured 2 Jan 2027: 13 planted
+replaces across 7 guards, each proven; the eight that were not were given the check in the same
+commit; the one exception is named with its reason (`check_console_verdict_parse.py` rewrites a
+regex pattern, not a document). Its own fault is in `guard_faults.json`, and the sweep proves it:
+60 of 64 guards fail when their fault is planted.
+
 ## Prove every guard, not one of them
 
 `scripts/check_all.py --self-test` breaks numbers in the index page and requires *some* guard to

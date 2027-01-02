@@ -145,11 +145,19 @@ def main() -> int:
         tp, fp, fn, tn = matrix(results, "chainfish", 40)
         bad = page.replace("| bare file | %d | %d | %d | %d |" % (tp, fp, fn, tn),
                            "| bare file | %d | %d | %d | %d |" % (tp - 1, fp, fn + 1, tn))
+        if bad == page:
+            print("self-test: the matrix row was not changed, so the break changed nothing",
+                  file=sys.stderr)
+            return 1
         if not problems(bad, results, messages):
             print("self-test: a one-off matrix row was accepted")
             return 1
         bad2 = page.replace("%d of %d" % (messages["phishing"]["with_url"], messages["phishing"]["n"]),
                             "%d of %d" % (messages["phishing"]["with_url"] + 1, messages["phishing"]["n"]))
+        if bad2 == page:
+            print("self-test: the message count was not changed, so the break changed nothing",
+                  file=sys.stderr)
+            return 1
         if not problems(bad2, results, messages):
             print("self-test: a changed message count was accepted")
             return 1

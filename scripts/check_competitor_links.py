@@ -111,6 +111,10 @@ def main(argv=None) -> int:
         broken_row = comparison.replace(
             "[phishkit-analyzer](https://github.com/B0bTheSkull/phishkit-analyzer)",
             "phishkit-analyzer", 1)
+        if broken_row == comparison:
+            print("self-test: the linked name was not changed, so the break changed nothing",
+                  file=sys.stderr)
+            return 1
         cases = [("a name outside any link", comparison, {linked: broken_page}),
                  ("a table row with no link", broken_row, pages)]
         for name, comp, pgs in cases:

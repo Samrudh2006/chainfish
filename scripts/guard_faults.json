@@ -1,12 +1,12 @@
 {
  "faults": {
   "scripts/build_stamp.py": {
-   "kind": "cmd",
    "cmd": [
     "{python}",
     "-c",
     "import pathlib, subprocess\np = pathlib.Path('docs/index.html')\ntext = p.read_text(encoding='utf-8')\np.write_text(text.replace('<h1', '<h1 data-planted=\"1\"', 1), encoding='utf-8')\nsubprocess.run(['git', '-c', 'user.name=Venkata Satya Samrudh Dwivedula', '-c', 'user.email=samrudhdwivedula12@gmail.com', 'commit', '-qam', 'planted page fault'], check=True)\n"
    ],
+   "kind": "cmd",
    "why": "a served page that no longer matches the record, committed so the guard judges the tip state: an uncommitted page edit is the landing-in-progress state the guard allows by design (it says \"stale by design\"), so an uncommitted fault here would prove nothing about what the guard catches"
   },
   "scripts/check_assets.py": {
@@ -61,6 +61,39 @@
    "old": "<td data-l=\"file\">results.json &rarr; kits</td>",
    "why": "a page citing a result file the repository does not carry"
   },
+  "scripts/check_cli_json.py": {
+   "file": "chainfish/cli.py",
+   "kind": "edit",
+   "new": "                         indent=2, sort_keys=True))\n        return 0",
+   "old": "                         indent=2, sort_keys=True))\n        return 0 if ok else 1",
+   "why": "`verify --json` reporting a tampered pack in the object but exiting 0: every caller that reads the status, which is most of them, would see a pass"
+  },
+  "scripts/check_cli_width.py": {
+   "file": "chainfish/cli.py",
+   "kind": "edit",
+   "new": "    return 200",
+   "old": "    return max(40, min(120, shutil.get_terminal_size((80, 24)).columns))",
+   "why": "the summary laid out at a fixed 200 columns whatever terminal it is printed in, which is the fault the guard exists to catch: the finding line came out 185 characters wide at COLUMNS=80"
+  },
+  "scripts/check_commit_hygiene.py": {
+   "cmd": [
+    "git",
+    "-c",
+    "user.name=Venkata Satya Samrudh Dwivedula",
+    "-c",
+    "user.email=samrudhdwivedula12@gmail.com",
+    "commit",
+    "--allow-empty",
+    "-q",
+    "-m",
+    "planted: a commit that credits an agent",
+    "-m",
+    "Co-Authored-By: Claude <noreply@anthropic.com>"
+   ],
+   "kind": "cmd",
+   "proof": "an empty commit carrying his identity on both fields and a Co-Authored-By trailer that names an agent",
+   "why": "the trailer case the identity guard cannot see: the commit itself is his, so nothing but a read of the message catches it"
+  },
   "scripts/check_commit_identity.py": {
    "cmd": [
     "git",
@@ -92,12 +125,26 @@
    "old": "of the five tools compared here",
    "why": "a sentence that states a table size the table does not have"
   },
+  "scripts/check_comparison_table.py": {
+   "file": "docs/COMPARISON.md",
+   "kind": "edit",
+   "new": "| chainfish | 11 of 29 (20 of 29 with a page URL) | 13 of 36 |",
+   "old": "| chainfish | 10 of 29 (20 of 29 with a page URL) | 13 of 36 |",
+   "why": "a cell in the side-by-side table that no record produces - the exact drift the guard was written for, where two cells had been stale for weeks and the prose around them repeated the stale figures"
+  },
   "scripts/check_competitor_links.py": {
    "file": "docs/COMPARISON.md",
    "kind": "edit",
    "new": "phishkit-analyzer",
    "old": "[phishkit-analyzer](https://github.com/B0bTheSkull/phishkit-analyzer)",
    "why": "a competitor named without a link to its own page"
+  },
+  "scripts/check_console_card.py": {
+   "file": "docs/console.html",
+   "kind": "edit",
+   "new": "address: \"with the page address\"",
+   "old": "address: ownSourceUrl || \"\"",
+   "why": "the card printing a phrase in the slot where the address belongs, which is the bug this guard was written for: the address reached the engine and the card said 'with the page address' instead of the URL"
   },
   "scripts/check_console_local.py": {
    "file": "docs/console.html",
@@ -121,13 +168,27 @@
    "why": "a record whose cases show the console handing a visitor a path under /work/"
   },
   "scripts/check_console_timings.py": {
-   "kind": "cmd",
    "cmd": [
     "{python}",
     "-c",
     "import json, pathlib, re\nrows = json.load(open('eval/timing-browser.json'))['rows']\nsample = next(r for k, r in rows.items() if k.startswith('sample'))\nwarm = int(round(sample['warm_median_ms']))\np = pathlib.Path('docs/console.html')\ntext = p.read_text(encoding='utf-8')\nclaim = 'sample analyses in %d ms' % warm\nif claim not in text:\n    raise SystemExit('the page no longer states %r, so this fault has nothing to break' % claim)\np.write_text(text.replace(claim, 'sample analyses in %d ms' % (warm + 9), 1), encoding='utf-8')\n"
    ],
+   "kind": "cmd",
    "why": "a timing the page quotes and the measurement does not, derived from the record rather than pinned to a rendered string: the fault reads eval/timing-browser.json, takes the sample's warm median the guard compares, and writes that number plus nine into the page. A fault that names today's figure expires the next time anyone re-measures, which is what happened when the page moved from 99 ms to 89 ms and the pinned case stopped landing."
+  },
+  "scripts/check_console_verdict_parse.py": {
+   "file": "docs/console.html",
+   "kind": "edit",
+   "new": "text.match(/^verdict\\s+([A-Z-]+)\\s+\\((\\d+)\\/100\\)/m)",
+   "old": "text.match(/^\\s*verdict\\s+([A-Z-]+)\\s+\\((\\d+)\\/100\\)/m)",
+   "why": "the page's pattern anchored to column zero again, which is the fault that hid a visitor's own verdict: the tool's summary indents its labels by two spaces, so the pattern matched nothing and the panel was hidden with the demo's numbers still in it"
+  },
+  "scripts/check_console_visit.py": {
+   "file": "docs/console.html",
+   "kind": "edit",
+   "new": "<title>chainfish console - analyse a kit in this tab, edited without a visit</title>",
+   "old": "<title>chainfish console - analyse a kit in this tab</title>",
+   "why": "a console edited after it was last walked in a browser: the record still describes the old bytes, which is exactly the state a lane reaches by assuming the check instead of running it"
   },
   "scripts/check_corpus_counts.py": {
    "kind": "multi",
@@ -161,7 +222,7 @@
    "file": "docs/engine/chainfish/cli.py",
    "kind": "edit",
    "new": "BANNER = \"chainfish %s  -  phishing kit analysis with chain of custody\" % __version__",
-   "old": "BANNER = \"chainfish %s  ·  phishing kit analysis with chain of custody\" % __version__",
+   "old": "BANNER = \"chainfish %s  \u00b7  phishing kit analysis with chain of custody\" % __version__",
    "why": "the engine the page loads changed by a byte while the parity record still names the engine it measured five days ago - the fault that made the record a claim about a tool that no longer exists"
   },
   "scripts/check_engine_sync.py": {
@@ -246,6 +307,15 @@
    "new": "    out.append('<p class=\"small\">Re-check the whole pack with <code>chainfish verify %s</code>. It '\n               'recomputes every hash, walks the chain and re-derives every evidence excerpt above.</p></div>' % e(os.path.abspath(root)))",
    "old": "    out.append('<p class=\"small\">Re-check the whole pack with <code>chainfish verify .</code> from inside it. It '\n               'recomputes every hash, walks the chain and re-derives every evidence excerpt above.</p></div>')",
    "why": "a pack whose instructions name the directory it was built in, which no reader of a downloaded pack can reach"
+  },
+  "scripts/check_package_install.py": {
+   "cmd": [
+    "{python}",
+    "-c",
+    "import json, pathlib, re\nrecord = json.load(open('eval/package-install.json'))\nversion = record['version']\np = pathlib.Path('pyproject.toml')\ntext = p.read_text(encoding='utf-8')\nclaim = 'version = \"%s\"' % version\nif claim not in text:\n    raise SystemExit('pyproject.toml no longer states %r, so this fault has nothing to break' % claim)\np.write_text(text.replace(claim, 'version = \"%s-planted\"' % version, 1), encoding='utf-8')\n"
+   ],
+   "kind": "cmd",
+   "why": "a package version bumped without installing it again, derived from the record instead of pinned to the string in pyproject.toml: the fault reads the version the install record carries and writes that version with '-planted' appended, so the fault still lands after a real version bump."
   },
   "scripts/check_page.py": {
    "file": "docs/index.html",
@@ -348,6 +418,22 @@
    ],
    "why": "a one-digit figure in a README row drifting from the record at the pin. The first step is the part that keeps this a case rather than a coincidence: it asserts the row's source resolved and that it does not carry 8, so if a future thresholds row ever carries 8 the harness refuses instead of going quietly vacuous. The fault used to be a decimal, which the guard's old length filter still compared - a case that proved the guard on the one shape it could already catch. This guard reads HEAD, so the change is committed."
   },
+  "scripts/check_record_fingerprints.py": {
+   "cmd": [
+    "{python}",
+    "-c",
+    "import json\np = 'eval/results.json'\nd = json.load(open(p))\nd['measured_by']['engine_sha256'] = '0' * 64\njson.dump(d, open(p, 'w'), indent=2)\n"
+   ],
+   "kind": "cmd",
+   "why": "a record that names an engine which is not the tree's: the guard must refuse it and name the record, which is the whole point of a fingerprint - a number with nothing behind it is a claim about a tool that may no longer exist"
+  },
+  "scripts/check_report_dom.py": {
+   "file": "chainfish/report.py",
+   "kind": "edit",
+   "new": "    document = \"\\n\".join(out).replace(\"<table>\", '<div class=\"tw\"><table>')",
+   "old": "    document = re.sub(r\"<table(?=[\\s>])\", '<div class=\"tw\"><table', \"\\n\".join(out))",
+   "why": "the table wrapper matching only a bare <table>, so the findings table's close is wrapped and its open is not: the spare </div> ends the page container and every section after the findings table renders outside it"
+  },
   "scripts/check_results_consistency.py": {
    "file": "eval/results.json",
    "kind": "edit",
@@ -368,6 +454,24 @@
    "new": "| index.html | 99 | 100 | 100 | 100 | 0 |",
    "old": "| index.html | 100 | 100 | 100 | 100 | 0 |",
    "why": "a Lighthouse score the recorded run does not carry"
+  },
+  "scripts/check_self_test_breaks_land.py": {
+   "file": "scripts/check_limits_backed.py",
+   "kind": "edit",
+   "new": "",
+   "old": "        if bad2 == readme:\n            print(\"self-test: the script name was not changed, so the break changed nothing\",\n                  file=sys.stderr)\n            return 1\n",
+   "why": "a self-test whose planted replace no longer says whether it changed anything: the guard that reads every guard's self-test for that proof has to see it and refuse"
+  },
+  "scripts/check_served_files.py": {
+   "kind": "skip",
+   "verify": {
+    "contains": [
+     "urlopen",
+     "http"
+    ],
+    "file": "scripts/check_served_files.py"
+   },
+   "why": "fetches the deployed site over the network; check_all.json excludes it from the build for that reason and names its nightly route. Its refusal is proved by hand instead: a doctored copy served locally gives exit 1 naming the changed byte and the missing file, and a base with no record gives exit 3"
   },
   "scripts/check_staged.py": {
    "cleanup": [
@@ -467,6 +571,15 @@
    "text": "\"\"\"Planted: a test only pytest collects, so the two runners disagree.\"\"\"\n\n\ndef test_only_pytest_collects_this():\n    assert True\n",
    "why": "a test file unittest does not collect and pytest does"
   },
+  "scripts/check_test_temp_root.py": {
+   "cmd": [
+    "{python}",
+    "-c",
+    "import pathlib\np = pathlib.Path('tests/test_chainfish.py')\ntext = p.read_text(encoding='utf-8')\np.write_text(text.replace('mkcase(', 'tempfile.mkdtemp(', 1), encoding='utf-8')\n"
+   ],
+   "kind": "cmd",
+   "why": "a test module that makes its own temporary directory instead of one case under the run root: the leak the guard exists to stop, one directory per case per run, which is what filled /tmp until a lane could not run on 2027-01-02"
+  },
   "scripts/check_theme_control.py": {
    "file": "docs/index.html",
    "kind": "edit",
@@ -523,112 +636,6 @@
    "new": "\"value\": \"28 of 29\"",
    "old": "\"value\": \"29 of 29\"",
    "why": "a published figure whose value its own source file no longer produces"
-  },
-  "scripts/check_report_dom.py": {
-   "file": "chainfish/report.py",
-   "kind": "edit",
-   "new": "    document = \"\\n\".join(out).replace(\"<table>\", '<div class=\"tw\"><table>')",
-   "old": "    document = re.sub(r\"<table(?=[\\s>])\", '<div class=\"tw\"><table', \"\\n\".join(out))",
-   "why": "the table wrapper matching only a bare <table>, so the findings table's close is wrapped and its open is not: the spare </div> ends the page container and every section after the findings table renders outside it"
-  },
-  "scripts/check_commit_hygiene.py": {
-   "cmd": [
-    "git",
-    "-c",
-    "user.name=Venkata Satya Samrudh Dwivedula",
-    "-c",
-    "user.email=samrudhdwivedula12@gmail.com",
-    "commit",
-    "--allow-empty",
-    "-q",
-    "-m",
-    "planted: a commit that credits an agent",
-    "-m",
-    "Co-Authored-By: Claude <noreply@anthropic.com>"
-   ],
-   "kind": "cmd",
-   "proof": "an empty commit carrying his identity on both fields and a Co-Authored-By trailer that names an agent",
-   "why": "the trailer case the identity guard cannot see: the commit itself is his, so nothing but a read of the message catches it"
-  },
-  "scripts/check_cli_width.py": {
-   "file": "chainfish/cli.py",
-   "kind": "edit",
-   "new": "    return 200",
-   "old": "    return max(40, min(120, shutil.get_terminal_size((80, 24)).columns))",
-   "why": "the summary laid out at a fixed 200 columns whatever terminal it is printed in, which is the fault the guard exists to catch: the finding line came out 185 characters wide at COLUMNS=80"
-  },
-  "scripts/check_cli_json.py": {
-   "file": "chainfish/cli.py",
-   "kind": "edit",
-   "new": "                         indent=2, sort_keys=True))\n        return 0",
-   "old": "                         indent=2, sort_keys=True))\n        return 0 if ok else 1",
-   "why": "`verify --json` reporting a tampered pack in the object but exiting 0: every caller that reads the status, which is most of them, would see a pass"
-  },
-  "scripts/check_console_verdict_parse.py": {
-   "file": "docs/console.html",
-   "kind": "edit",
-   "new": "text.match(/^verdict\\s+([A-Z-]+)\\s+\\((\\d+)\\/100\\)/m)",
-   "old": "text.match(/^\\s*verdict\\s+([A-Z-]+)\\s+\\((\\d+)\\/100\\)/m)",
-   "why": "the page's pattern anchored to column zero again, which is the fault that hid a visitor's own verdict: the tool's summary indents its labels by two spaces, so the pattern matched nothing and the panel was hidden with the demo's numbers still in it"
-  },
-  "scripts/check_served_files.py": {
-   "kind": "skip",
-   "verify": {
-    "file": "scripts/check_served_files.py",
-    "contains": [
-     "urlopen",
-     "http"
-    ]
-   },
-   "why": "fetches the deployed site over the network; check_all.json excludes it from the build for that reason and names its nightly route. Its refusal is proved by hand instead: a doctored copy served locally gives exit 1 naming the changed byte and the missing file, and a base with no record gives exit 3"
-  },
-  "scripts/check_record_fingerprints.py": {
-   "kind": "cmd",
-   "cmd": [
-    "{python}",
-    "-c",
-    "import json\np = 'eval/results.json'\nd = json.load(open(p))\nd['measured_by']['engine_sha256'] = '0' * 64\njson.dump(d, open(p, 'w'), indent=2)\n"
-   ],
-   "why": "a record that names an engine which is not the tree's: the guard must refuse it and name the record, which is the whole point of a fingerprint - a number with nothing behind it is a claim about a tool that may no longer exist"
-  },
-  "scripts/check_console_card.py": {
-   "kind": "edit",
-   "file": "docs/console.html",
-   "old": "address: ownSourceUrl || \"\"",
-   "new": "address: \"with the page address\"",
-   "why": "the card printing a phrase in the slot where the address belongs, which is the bug this guard was written for: the address reached the engine and the card said 'with the page address' instead of the URL"
-  },
-  "scripts/check_console_visit.py": {
-   "kind": "edit",
-   "file": "docs/console.html",
-   "old": "<title>chainfish console - analyse a kit in this tab</title>",
-   "new": "<title>chainfish console - analyse a kit in this tab, edited without a visit</title>",
-   "why": "a console edited after it was last walked in a browser: the record still describes the old bytes, which is exactly the state a lane reaches by assuming the check instead of running it"
-  },
-  "scripts/check_package_install.py": {
-   "kind": "cmd",
-   "cmd": [
-    "{python}",
-    "-c",
-    "import json, pathlib, re\nrecord = json.load(open('eval/package-install.json'))\nversion = record['version']\np = pathlib.Path('pyproject.toml')\ntext = p.read_text(encoding='utf-8')\nclaim = 'version = \"%s\"' % version\nif claim not in text:\n    raise SystemExit('pyproject.toml no longer states %r, so this fault has nothing to break' % claim)\np.write_text(text.replace(claim, 'version = \"%s-planted\"' % version, 1), encoding='utf-8')\n"
-   ],
-   "why": "a package version bumped without installing it again, derived from the record instead of pinned to the string in pyproject.toml: the fault reads the version the install record carries and writes that version with '-planted' appended, so the fault still lands after a real version bump."
-  },
-  "scripts/check_test_temp_root.py": {
-   "kind": "cmd",
-   "cmd": [
-    "{python}",
-    "-c",
-    "import pathlib\np = pathlib.Path('tests/test_chainfish.py')\ntext = p.read_text(encoding='utf-8')\np.write_text(text.replace('mkcase(', 'tempfile.mkdtemp(', 1), encoding='utf-8')\n"
-   ],
-   "why": "a test module that makes its own temporary directory instead of one case under the run root: the leak the guard exists to stop, one directory per case per run, which is what filled /tmp until a lane could not run on 2027-01-02"
-  },
-  "scripts/check_comparison_table.py": {
-   "kind": "edit",
-   "file": "docs/COMPARISON.md",
-   "old": "| chainfish | 10 of 29 (20 of 29 with a page URL) | 13 of 36 |",
-   "new": "| chainfish | 11 of 29 (20 of 29 with a page URL) | 13 of 36 |",
-   "why": "a cell in the side-by-side table that no record produces - the exact drift the guard was written for, where two cells had been stale for weeks and the prose around them repeated the stale figures"
   }
  },
  "note": "One fault per guard, planted by scripts/check_guards_fail.py in a throwaway copy of the tree. Each entry names the file, the exact text to break, and why that break is the thing the guard exists to catch: a fault nobody can read the purpose of proves only that a guard can crash. The text must occur exactly once, or the harness refuses it, because a mutation that lands in five places cannot say which one the guard caught. kind is edit (text), create (a file that should not exist), truncate (a file left half-written) or cmd (a state git has to be put into, with cleanup saying how to put it back). kind skip carries the reason a guard cannot be faulted here. Every fault is expressed without a shell: cmd steps are argv lists and text changes are edit steps, because check_all --profile ci runs this on windows-latest too, where 'sh -c' is not there to run."

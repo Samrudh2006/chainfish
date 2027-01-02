@@ -60,10 +60,18 @@ def main() -> int:
             print("self-test: the committed page does not match its record: %s" % problems(record, page))
             return 1
         bad_score = page.replace("<strong>%d/100</strong>" % record["score"], "<strong>%d/100</strong>" % (record["score"] + 1))
+        if bad_score == page:
+            print("self-test: the score was not changed, so the break changed nothing",
+                  file=sys.stderr)
+            return 1
         if not problems(record, bad_score):
             print("self-test: a wrong score was accepted")
             return 1
         bad_url = page.replace(record["page_url"], "https://example.invalid/")
+        if bad_url == page:
+            print("self-test: the page URL was not changed, so the break changed nothing",
+                  file=sys.stderr)
+            return 1
         if not problems(record, bad_url):
             print("self-test: a changed page URL was accepted")
             return 1

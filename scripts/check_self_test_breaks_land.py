@@ -65,9 +65,12 @@ def sites(source: str) -> list:
         # the original is whatever `.replace(` was called on, read from the same line
         original = re.search(r"=\s*(\w+)(?:\[[^\]]+\])?\.replace\(", lines[index]).group(1)
         window = "\n".join(lines[index:index + WINDOW])
-        proven = ("changed nothing" in window
-                  or re.search(r"\b%s\s*==\s*%s\b" % (name, original), window) is not None
-                  or re.search(r"\b%s\s*!=\s*%s\b" % (name, original), window) is not None)
+        # The check has to name the variable this replace produced. "changed nothing" somewhere
+        # three lines below is not a proof: the next case's check sits there, and a proximity rule
+        # is satisfied by accident. Main asked for this on 2 Jan 2027, and the accidental case is
+        # in this guard's own --self-test so the census cannot pass on a coincidence either.
+        proven = (re.search(r"\b%s\s*==\s*\w+" % name, window) is not None
+                  or re.search(r"\b%s\s*!=\s*\w+" % name, window) is not None)
         found.append((index + 1, name, original, bool(proven)))
     return found
 
@@ -111,16 +114,26 @@ def main(argv=None) -> int:
                 "        bad = page.replace('a', 'b')\n"
                 "        if not problems(bad):\n"
                 "            return 1\n")
-        landing_sites = sites(landing)
-        dead_sites = sites(dead)
-        if not landing_sites or not landing_sites[0][3]:
-            print("self-test: a break that does prove it landed was reported as unproven",
-                  file=sys.stderr)
-            return 1
-        if not dead_sites or dead_sites[0][3]:
-            print("self-test: a break that proves nothing was accepted", file=sys.stderr)
-            return 1
-        print("self-test: a proven break passes and a break that proves nothing is caught")
+        # A break with no check at all, and a break whose only nearby check belongs to another
+        # case: both must be refused, or the census is a proximity rule that a coincidence passes.
+        accident = ("def main():\n"
+                    "    if args.self_test:\n"
+                    "        bad = page.replace('a', 'b')\n"
+                    "        other = 1\n"
+                    "        if other == page:\n"
+                    "            return 1\n")
+        cases = [("a break that proves it landed", landing, True),
+                 ("a break with no check at all", dead, False),
+                 ("a break whose nearby check belongs to another case", accident, False)]
+        for label, source, want_proven in cases:
+            found = sites(source)
+            got = bool(found) and found[0][3]
+            if got != want_proven:
+                print("self-test: %s was %s" % (label, "accepted" if got else "refused"),
+                      file=sys.stderr)
+                return 1
+        print("self-test: a proven break passes, a break with no check is caught, and so is one "
+              "whose nearby check names another variable")
         return 0
     unproven, proven, guards = scan()
     if not guards:

@@ -91,6 +91,26 @@ commit; the one exception is named with its reason (`check_console_verdict_parse
 regex pattern, not a document). Its own fault is in `guard_faults.json`, and the sweep proves it:
 60 of 64 guards fail when their fault is planted.
 
+The four that are not faulted are named by the harness rather than left as a count, because a
+guard whose planted fault does not fail it is either a guard that cannot detect the thing it
+exists to detect or a guard that is not fault-injectable at all, and those are different findings:
+
+* `check_guards_fail.py`, this harness: it does not fault itself. Its `--self-test` proves it
+  reports an unproved guard and refuses a fault that changes nothing.
+* `check_live.py`, `check_readme_render.py` and `check_served_files.py`: they need a third-party
+  network, so `check_all.json` excludes them from the build and names their nightly route.
+
+Of those, `check_served_files.py` is the one carrying a proof by hand rather than by machine: a
+doctored copy served locally gives exit 1 naming the changed byte and the missing file, and a base
+with no record gives exit 3, and that was done once, by a person. It is the next one to bring into
+the sweep.
+
+The census's own proximity rule is checked too. Requiring a check "within a few lines" is
+satisfied by accident, because the next case's check sits there. A break now has to be followed by
+a comparison that names the variable the replace produced, and the guard's `--self-test` carries
+three sources: one that proves its break landed, one with no check at all, and one whose only
+nearby check names another variable. The last two must be refused.
+
 ## Prove every guard, not one of them
 
 `scripts/check_all.py --self-test` breaks numbers in the index page and requires *some* guard to

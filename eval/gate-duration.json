@@ -1,0 +1,29 @@
+{
+ "command": "python3 scripts/check_all.py --profile ci --quiet",
+ "counted": {
+  "guards": 64,
+  "self_tests": 48,
+  "tests": 170
+ },
+ "host": "1 vCPU, load average 0.25-0.85 during the runs",
+ "max_seconds": 89.5,
+ "measured_at": "2027-01-02",
+ "median_seconds": 46.3,
+ "min_seconds": 45.4,
+ "runs": [
+  {
+   "exit": 0,
+   "seconds": 46.3
+  },
+  {
+   "exit": 0,
+   "seconds": 89.5
+  },
+  {
+   "exit": 0,
+   "seconds": 45.4
+  }
+ ],
+ "what": "the ci profile of scripts/check_all.py, timed three times in a row on one quiet box",
+ "why": "A single run of this gate is not a number anybody should quote: three runs of the same tree on the same box took 46.3 s, 89.5 s and 45.4 s, a spread of 2.0x with nothing different in the tree. The range is the claim; the median is what a budget should be sized against. Main asked for this on 2 Jan 2027 after a 45 s run and a 118 s run were both reported as 'the gate time'."
+}

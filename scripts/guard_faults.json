@@ -231,6 +231,13 @@
    "text": "# a module the console never loads\n",
    "why": "an engine module in the console's copy that the console does not load"
   },
+  "scripts/check_gate_duration.py": {
+   "file": "docs/GUARDS.md",
+   "kind": "edit",
+   "new": "The ci profile takes 45.4 s to 109.5 s on",
+   "old": "The ci profile takes 45.4 s to 89.5 s on",
+   "why": "a gate duration the record's three runs do not produce"
+  },
   "scripts/check_guards_fail.py": {
    "is_self": true,
    "kind": "skip",

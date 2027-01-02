@@ -4,7 +4,7 @@
   "measured_on": "2027-01-02, this box, from check_all.py --timings-file, each guard's own stage",
   "budget_seconds": 30,
   "note": "The fast gate is what a lane runs before pushing. A guard is in it because it catches a mistake a lane is likely to make, not because it is quick; the slow, browser-driven and deployed-site guards stay in the full gate and are named here with their cost.",
-  "fast_total_seconds": 3.25,
+  "fast_total_seconds": 2.96,
   "guards": [
     {
       "guard": "scripts/check_pipe_status.py",
@@ -395,8 +395,8 @@
       "guard": "scripts/check_cli_json.py",
       "cost_seconds": 0.286,
       "reference_machine": "this box, 2027-01-02",
-      "fast": true,
-      "why_fast": "catches a --json command that emits something a script cannot read"
+      "fast": false,
+      "why_not": "it took 0.55s on the GitHub runner against 0.29s declared here (91% over the creep ceiling): the CLI check's cost varies by machine, so it runs in the full gate rather than being re-declared to fit"
     },
     {
       "guard": "scripts/check_worktree_matches_index.py",

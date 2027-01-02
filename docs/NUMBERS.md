@@ -56,3 +56,31 @@ right once.
 5. If the figure is dated history on a corpus that no longer exists, keep it and say so: the decay
    is the finding, and a number with an archive behind it is worth more than a larger number
    without one.
+
+## Who owns a number, by document
+
+The sweep of 2 Jan 2027 asked, for every served page and doc, which guard reads its figures. The
+answer is below, and it is the map to use before adding a number: put it where an existing guard
+will read it, or add the guard.
+
+| page or doc | the guard that reads it | checked against |
+| --- | --- | --- |
+| `README.md` | `scripts/check_readme_numbers.py` | the pair set the facts page uses, plus `eval/december-corpus.json` and `eval/thresholds-refetch.json` for the dated sequences |
+| `docs/index.html` | `scripts/check_page.py` | `eval/results.json`, `eval/thresholds.json`, `eval/thresholds-refetch.json` |
+| `docs/facts.html` | `scripts/check_page.py --facts` | the same records, row by row |
+| `docs/COMPARISON.md` | `scripts/check_comparison_table.py`, `scripts/check_comparison_rows.py` | `results.json`, `baselines.json`, `kit-hunter-live.json`, `icewater-live.json` |
+| `docs/BENCHMARK.md` | `scripts/check_benchmark_numbers.py` | `eval/labelled-summary.json`, `eval/labelled-eml-summary.json` |
+| `docs/SCORES.md` | `scripts/check_scores.py` | `eval/lighthouse.json` |
+| `docs/sample-report.html` | `scripts/check_sample_report.py` | `eval/sample_report.py`, by regeneration |
+| `docs/console.html` | `check_console_timings.py`, `check_console_card.py`, `check_console_visit.py`, `check_engine_parity.py`, `check_console_refusal.py` | `eval/timing*.json`, `eval/engine-parity.json`, `eval/console-refusal.json`, `eval/console-visit.json` |
+| the SVG charts | `scripts/check_svg_claims.py`, `scripts/check_figures.py` | the record each figure names |
+| `docs/privacy.html`, `docs/terms.html`, `docs/404.html`, `CHANGELOG.md`, `docs/INCIDENTS.md` | none, and none needed | these carry CSS values, dates and diff line counts, not measurements of the tool |
+
+Each of the guarded rows was proved by breaking one figure in it on 2 Jan 2027 and requiring the
+refusal: `docs/BENCHMARK.md` 147 of 157 to 146 of 157, `docs/SCORES.md` one lighthouse column
+100 to 99, `docs/sample-report.html` 32/100 to 33/100. Each was refused by its own guard with a
+message naming the figure and the record.
+
+The sweep found no measurement without an owner. That is worth stating plainly, because the
+absence of a finding is a result: the gap tonight was never a missing guard, it was a guard asking
+the wrong question.

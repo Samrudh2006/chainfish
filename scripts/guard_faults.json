@@ -234,8 +234,8 @@
   "scripts/check_gate_duration.py": {
    "file": "docs/GUARDS.md",
    "kind": "edit",
-   "new": "The ci profile takes 44.3 s to 68.0 s on",
-   "old": "The ci profile takes 44.3 s to 58.0 s on",
+   "new": "The full gate takes 44.3 s to 68.0 s on",
+   "old": "The full gate takes 44.3 s to 58.0 s on",
    "why": "a gate duration the record's three runs do not produce"
   },
   "scripts/check_guards_fail.py": {

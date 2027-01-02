@@ -1,5 +1,7 @@
 # Guards
 
+> Fleet-wide rules - the ones that are about how a guard, a landing or an edit goes wrong in any repository - live in the canonical set at https://github.com/Samrudh2006/soc-suite/blob/main/docs/FLEET-NOTES.md. This file carries only the rules specific to this project.
+
 `python3 scripts/check_all.py` runs every guard in this repository and prints one verdict line.
 The rules below are what makes that line mean something, each learned by a guard that looked
 right and was not.

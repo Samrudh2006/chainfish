@@ -32,6 +32,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -145,6 +146,14 @@ def self_test_skips() -> dict:
     return {str(entry.get("guard", "")): entry for entry in entries}
 
 
+def _timing_line(path: str, guard: str, stage: str, seconds: float) -> None:
+    """Append one guard's duration as it finishes, so a killed run still leaves its timings."""
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as fh:  # write-scope: temp - a landing gate's timing file
+        fh.write(json.dumps({"guard": guard, "stage": stage, "seconds": seconds}) + "\n")
+
+
 def _tree_state() -> str:
     try:
         return subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
@@ -186,13 +195,16 @@ def _last_line(result) -> str:
 
 
 def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
-            undecided_file: str = "") -> int:
+            undecided_file: str = "", timings_file: str = "") -> int:
+    if timings_file:
+        open(timings_file, "w", encoding="utf-8").close()  # write-scope: temp - a landing gate's timing file
     failures = 0
     undecided = []
     failed_names = []
     self_tests = []
     self_test_failed = []
     self_test_undecided = []
+    timings = {}
     before = _tree_state()
     excluded = {}
     if profile == "ci":
@@ -210,7 +222,10 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
                       % (name, excluded[name].get("why", "no reason given"),
                          excluded[name].get("route", "no route given")))
             continue
+        started = time.perf_counter()
         result = _run(path, *extra)
+        timings.setdefault(name, {})["guard_seconds"] = round(time.perf_counter() - started, 3)
+        _timing_line(timings_file, name, "guard", timings[name]["guard_seconds"])
         name = os.path.relpath(path, ROOT)
         if result.returncode != 0 and "the following arguments are required" in result.stderr:
             # a guard that needs a fixture or a run directory cannot be called
@@ -252,7 +267,10 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
                 print("     self-test %s  not called: %s (runs: %s)"
                       % (name, skip.get("why", "no reason given"), skip.get("route", "no route given")))
             continue
+        started = time.perf_counter()
         proof = _run_bounded(path, "--self-test", 120)
+        timings.setdefault(name, {})["self_test_seconds"] = round(time.perf_counter() - started, 3)
+        _timing_line(timings_file, name, "self_test", timings[name]["self_test_seconds"])
         if proof is None:
             self_test_failed.append(name)
             print("FAIL %s (self-test): did not finish in 120 s, so it proves nothing here" % name,
@@ -280,8 +298,10 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
                   file=sys.stderr)
             for line in (proof.stdout + proof.stderr).strip().splitlines()[-6:]:
                 print("     " + line, file=sys.stderr)
+    started = time.perf_counter()
     tests = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"],
                            cwd=ROOT, capture_output=True, text=True)
+    _timing_line(timings_file, "the test suite", "tests", round(time.perf_counter() - started, 3))
     if tests.returncode != 0:
         failures += 1
         failed_names.append("the test suite")
@@ -469,6 +489,8 @@ def main(argv=None) -> int:
                         help="write the names of the guards that failed, one per line")
     parser.add_argument("--undecided-file", default="",
                         help="write the names of the guards that could not decide, one per line")
+    parser.add_argument("--timings-file", default="",
+                        help="write how long each guard took, in seconds, as JSON")
     parser.add_argument("--profile", default="", choices=["", "ci"],
                         help="ci runs everything except the guards check_all.json excludes, each "
                              "with the reason and the route it runs by instead")
@@ -476,7 +498,8 @@ def main(argv=None) -> int:
     if args.self_test:
         return self_test()
     return run_all(verbose=not args.quiet, profile=args.profile,
-                   failed_file=args.failed_file, undecided_file=args.undecided_file)
+                   failed_file=args.failed_file, undecided_file=args.undecided_file,
+                   timings_file=args.timings_file)
 
 
 if __name__ == "__main__":

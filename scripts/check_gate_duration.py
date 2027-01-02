@@ -25,8 +25,15 @@ RECORD = os.path.join(ROOT, "eval", "gate-duration.json")
 
 
 def stated(text: str):
-    match = re.search(r"ci profile takes ([\d.]+) s to ([\d.]+) s", text, re.I)
-    return (float(match.group(1)), float(match.group(2))) if match else None
+    """The three ranges the document states: total, fault sweep, network."""
+    total = re.search(r"ci profile takes ([\d.]+) s to ([\d.]+) s", text, re.I)
+    sweep = re.search(r"fault sweep is ([\d.]+) s to ([\d.]+) s", text, re.I)
+    net = re.search(r"network is ([\d.]+) s to ([\d.]+) s", text, re.I)
+    if not (total and sweep and net):
+        return None
+    return (tuple(float(x) for x in total.groups()),
+            tuple(float(x) for x in sweep.groups()),
+            tuple(float(x) for x in net.groups()))
 
 
 def problems(text: str, record: dict) -> list:
@@ -40,14 +47,31 @@ def problems(text: str, record: dict) -> list:
     if record.get("min_seconds") != low or record.get("max_seconds") != high:
         found.append("eval/gate-duration.json says %s to %s s and its own runs are %s to %s s"
                      % (record.get("min_seconds"), record.get("max_seconds"), low, high))
+    sweep_runs = [run.get("fault_sweep_seconds") for run in record.get("runs") or []
+                  if run.get("fault_sweep_seconds") is not None]
+    if not sweep_runs:
+        found.append("eval/gate-duration.json does not record the fault sweep's own seconds, and "
+                     "the sweep is the stage whose duration moves")
+        return found
+    network = (record.get("network") or {}).get("seconds_in_ci_profile")
+    if network is None:
+        found.append("eval/gate-duration.json does not say what the network costs in this profile")
+        return found
     said = stated(text)
     if said is None:
-        found.append("docs/GUARDS.md no longer states the gate's range, and that sentence is the "
-                     "claim this checks")
+        found.append("docs/GUARDS.md no longer states the gate's range, the sweep's range and the "
+                     "network's, and those sentences are the claim this checks")
         return found
-    if said != (low, high):
-        found.append("docs/GUARDS.md says %s to %s s and the record's three runs say %s to %s s"
-                     % (said[0], said[1], low, high))
+    total_said, sweep_said, net_said = said
+    if total_said != (low, high):
+        found.append("docs/GUARDS.md says %s to %s s for the gate and the record's runs say %s to "
+                     "%s s" % (total_said[0], total_said[1], low, high))
+    if sweep_said != (min(sweep_runs), max(sweep_runs)):
+        found.append("docs/GUARDS.md says the fault sweep is %s to %s s and the record says %s to "
+                     "%s s" % (sweep_said[0], sweep_said[1], min(sweep_runs), max(sweep_runs)))
+    if net_said != (network, network):
+        found.append("docs/GUARDS.md says the network is %s to %s s and the record says %s s in "
+                     "this profile" % (net_said[0], net_said[1], network))
     return found
 
 
@@ -62,7 +86,8 @@ def main(argv=None) -> int:
     text = open(DOC, encoding="utf-8").read()
     record = json.load(open(RECORD, encoding="utf-8"))
     if args.self_test:
-        low, high = record["min_seconds"], record["max_seconds"]
+        low = record["range"]["min_seconds"]
+        high = record["range"]["max_seconds"]
         wrong = text.replace("%s s to %s s" % (low, high), "%s s to %s s" % (low, high + 20), 1)
         if wrong == text:
             print("self-test: the range was not changed, so the break changed nothing",
@@ -82,9 +107,12 @@ def main(argv=None) -> int:
         print("FAIL: " + line, file=sys.stderr)
     if found:
         return 1
-    print("gate duration: %s to %s s across %d run(s), median %s s, on %s"
-          % (record["min_seconds"], record["max_seconds"], len(record["runs"]),
-             record["median_seconds"], record["host"]))
+    sweep = record["fault_sweep"]
+    print("gate duration: %s to %s s across %d run(s), median %s s, of which the fault sweep is "
+          "%s to %s s and the network %s s in this profile, on %s"
+          % (record["range"]["min_seconds"], record["range"]["max_seconds"], len(record["runs"]),
+             record["range"]["median_seconds"], sweep["min"], sweep["max"],
+             record["network"]["seconds_in_ci_profile"], record["host"]))
     return 0
 
 

@@ -1,29 +1,441 @@
 {
- "command": "python3 scripts/check_all.py --profile ci --quiet",
- "counted": {
-  "guards": 64,
-  "self_tests": 48,
-  "tests": 170
+ "command": "python3 scripts/check_all.py --profile ci --quiet --timings-file <jsonl>",
+ "fault_sweep": {
+  "max": 23.8,
+  "median": 18.8,
+  "min": 13.7,
+  "runs": [
+   18.8,
+   13.7,
+   23.8
+  ],
+  "what": "scripts/check_guards_fail.py, which plants a fault in every guard and runs each one: 65 subprocesses, and the one stage whose duration swings by minutes"
  },
- "host": "1 vCPU, load average 0.25-0.85 during the runs",
- "max_seconds": 89.5,
+ "host": "1 vCPU, load average 0.16-0.85 during the runs",
+ "hung_run": {
+  "evidence": "the last timing line the run wrote was check_gate_duration.py's self-test, 39.2 s of work done, and every guard after it in enumeration order had no line: the sweep was still running when the run was killed",
+  "guard_running": "scripts/check_guards_fail.py",
+  "killed_at_seconds": 105,
+  "what_it_means": "the sweep can exceed a hundred seconds on a quiet box, so a total that hides it is not a reproducible number and the sweep itself needs a bound per subprocess"
+ },
+ "max_seconds": 58.0,
  "measured_at": "2027-01-02",
- "median_seconds": 46.3,
- "min_seconds": 45.4,
+ "min_seconds": 44.3,
+ "network": {
+  "seconds_in_ci_profile": 0.0,
+  "why": "the three guards that fetch (check_live, check_readme_render, check_served_files) are excluded from the ci profile and run nightly; the guards left in it that import urllib take 0.02-0.16 s and fetch nothing on this path. So the ci profile's duration is local work, and the network's contribution is a separate, nightly number"
+ },
+ "per_guard": {
+  "scripts/build_stamp.py": {
+   "max": 0.149,
+   "median": 0.146,
+   "min": 0.14,
+   "runs": 3
+  },
+  "scripts/check_assets.py": {
+   "max": 0.049,
+   "median": 0.043,
+   "min": 0.042,
+   "runs": 6
+  },
+  "scripts/check_benchmark_numbers.py": {
+   "max": 0.033,
+   "median": 0.027,
+   "min": 0.025,
+   "runs": 6
+  },
+  "scripts/check_checkout_bytes.py": {
+   "max": 0.149,
+   "median": 0.14,
+   "min": 0.127,
+   "runs": 6
+  },
+  "scripts/check_ci_parity.py": {
+   "max": 0.114,
+   "median": 0.071,
+   "min": 0.03,
+   "runs": 6
+  },
+  "scripts/check_ci_profile.py": {
+   "max": 0.048,
+   "median": 0.04,
+   "min": 0.033,
+   "runs": 6
+  },
+  "scripts/check_cited_sources.py": {
+   "max": 0.133,
+   "median": 0.076,
+   "min": 0.025,
+   "runs": 6
+  },
+  "scripts/check_cli_json.py": {
+   "max": 0.319,
+   "median": 0.173,
+   "min": 0.026,
+   "runs": 6
+  },
+  "scripts/check_cli_width.py": {
+   "max": 0.836,
+   "median": 0.417,
+   "min": 0.025,
+   "runs": 6
+  },
+  "scripts/check_commit_hygiene.py": {
+   "max": 0.222,
+   "median": 0.133,
+   "min": 0.055,
+   "runs": 6
+  },
+  "scripts/check_commit_identity.py": {
+   "max": 0.307,
+   "median": 0.165,
+   "min": 0.027,
+   "runs": 6
+  },
+  "scripts/check_commit_identity_depth.py": {
+   "max": 0.992,
+   "median": 0.965,
+   "min": 0.95,
+   "runs": 6
+  },
+  "scripts/check_comparison_rows.py": {
+   "max": 0.109,
+   "median": 0.071,
+   "min": 0.042,
+   "runs": 6
+  },
+  "scripts/check_comparison_table.py": {
+   "max": 0.031,
+   "median": 0.026,
+   "min": 0.025,
+   "runs": 6
+  },
+  "scripts/check_competitor_links.py": {
+   "max": 0.041,
+   "median": 0.038,
+   "min": 0.035,
+   "runs": 6
+  },
+  "scripts/check_console_card.py": {
+   "max": 0.025,
+   "median": 0.023,
+   "min": 0.022,
+   "runs": 6
+  },
+  "scripts/check_console_local.py": {
+   "max": 0.089,
+   "median": 0.059,
+   "min": 0.03,
+   "runs": 6
+  },
+  "scripts/check_console_payload.py": {
+   "max": 0.031,
+   "median": 0.024,
+   "min": 0.022,
+   "runs": 6
+  },
+  "scripts/check_console_refusal.py": {
+   "max": 0.033,
+   "median": 0.029,
+   "min": 0.025,
+   "runs": 6
+  },
+  "scripts/check_console_timings.py": {
+   "max": 0.045,
+   "median": 0.025,
+   "min": 0.023,
+   "runs": 6
+  },
+  "scripts/check_console_verdict_parse.py": {
+   "max": 0.194,
+   "median": 0.147,
+   "min": 0.124,
+   "runs": 6
+  },
+  "scripts/check_console_visit.py": {
+   "max": 0.028,
+   "median": 0.026,
+   "min": 0.025,
+   "runs": 6
+  },
+  "scripts/check_corpus_counts.py": {
+   "max": 0.035,
+   "median": 0.025,
+   "min": 0.023,
+   "runs": 6
+  },
+  "scripts/check_demo_reproducible.py": {
+   "max": 0.157,
+   "median": 0.145,
+   "min": 0.133,
+   "runs": 6
+  },
+  "scripts/check_engine_parity.py": {
+   "max": 0.043,
+   "median": 0.034,
+   "min": 0.032,
+   "runs": 6
+  },
+  "scripts/check_engine_sync.py": {
+   "max": 0.074,
+   "median": 0.066,
+   "min": 0.063,
+   "runs": 6
+  },
+  "scripts/check_gate_duration.py": {
+   "max": 0.032,
+   "median": 0.024,
+   "min": 0.022,
+   "runs": 6
+  },
+  "scripts/check_guards_fail.py": {
+   "max": 23.847,
+   "median": 18.817,
+   "min": 13.659,
+   "runs": 3
+  },
+  "scripts/check_header_svg.py": {
+   "max": 0.023,
+   "median": 0.021,
+   "min": 0.021,
+   "runs": 6
+  },
+  "scripts/check_headings.py": {
+   "max": 0.026,
+   "median": 0.025,
+   "min": 0.024,
+   "runs": 6
+  },
+  "scripts/check_limits_backed.py": {
+   "max": 0.029,
+   "median": 0.022,
+   "min": 0.021,
+   "runs": 6
+  },
+  "scripts/check_motion_net.py": {
+   "max": 0.028,
+   "median": 0.022,
+   "min": 0.021,
+   "runs": 6
+  },
+  "scripts/check_overflow.py": {
+   "max": 0.022,
+   "median": 0.022,
+   "min": 0.021,
+   "runs": 6
+  },
+  "scripts/check_pack_layout.py": {
+   "max": 0.023,
+   "median": 0.022,
+   "min": 0.021,
+   "runs": 6
+  },
+  "scripts/check_pack_paths.py": {
+   "max": 0.107,
+   "median": 0.102,
+   "min": 0.098,
+   "runs": 6
+  },
+  "scripts/check_package_install.py": {
+   "max": 0.024,
+   "median": 0.024,
+   "min": 0.023,
+   "runs": 6
+  },
+  "scripts/check_page.py": {
+   "max": 0.067,
+   "median": 0.044,
+   "min": 0.023,
+   "runs": 6
+  },
+  "scripts/check_page_complete.py": {
+   "max": 0.086,
+   "median": 0.077,
+   "min": 0.071,
+   "runs": 6
+  },
+  "scripts/check_palette.py": {
+   "max": 0.043,
+   "median": 0.038,
+   "min": 0.036,
+   "runs": 6
+  },
+  "scripts/check_pipe_status.py": {
+   "max": 0.022,
+   "median": 0.021,
+   "min": 0.021,
+   "runs": 6
+  },
+  "scripts/check_published_embed.py": {
+   "max": 0.393,
+   "median": 0.024,
+   "min": 0.023,
+   "runs": 6
+  },
+  "scripts/check_readme_numbers.py": {
+   "max": 0.127,
+   "median": 0.033,
+   "min": 0.032,
+   "runs": 6
+  },
+  "scripts/check_readme_row_numbers.py": {
+   "max": 0.27,
+   "median": 0.142,
+   "min": 0.027,
+   "runs": 6
+  },
+  "scripts/check_record_fingerprints.py": {
+   "max": 0.035,
+   "median": 0.03,
+   "min": 0.029,
+   "runs": 6
+  },
+  "scripts/check_report_dom.py": {
+   "max": 0.192,
+   "median": 0.18,
+   "min": 0.176,
+   "runs": 6
+  },
+  "scripts/check_results_consistency.py": {
+   "max": 0.021,
+   "median": 0.021,
+   "min": 0.02,
+   "runs": 6
+  },
+  "scripts/check_sample_report.py": {
+   "max": 0.023,
+   "median": 0.022,
+   "min": 0.021,
+   "runs": 6
+  },
+  "scripts/check_scores.py": {
+   "max": 0.024,
+   "median": 0.023,
+   "min": 0.022,
+   "runs": 6
+  },
+  "scripts/check_self_test_breaks_land.py": {
+   "max": 0.054,
+   "median": 0.036,
+   "min": 0.021,
+   "runs": 6
+  },
+  "scripts/check_staged.py": {
+   "max": 2.084,
+   "median": 2.071,
+   "min": 2.06,
+   "runs": 3
+  },
+  "scripts/check_suffix_list.py": {
+   "max": 0.025,
+   "median": 0.024,
+   "min": 0.024,
+   "runs": 6
+  },
+  "scripts/check_svg_bounds.py": {
+   "max": 0.025,
+   "median": 0.025,
+   "min": 0.024,
+   "runs": 6
+  },
+  "scripts/check_svg_claims.py": {
+   "max": 0.141,
+   "median": 0.083,
+   "min": 0.027,
+   "runs": 6
+  },
+  "scripts/check_test_count.py": {
+   "max": 1.477,
+   "median": 0.075,
+   "min": 0.025,
+   "runs": 6
+  },
+  "scripts/check_test_count_delta.py": {
+   "max": 0.254,
+   "median": 0.239,
+   "min": 0.228,
+   "runs": 6
+  },
+  "scripts/check_test_parity.py": {
+   "max": 1.909,
+   "median": 0.647,
+   "min": 0.608,
+   "runs": 6
+  },
+  "scripts/check_test_temp_root.py": {
+   "max": 0.088,
+   "median": 0.053,
+   "min": 0.023,
+   "runs": 6
+  },
+  "scripts/check_theme_control.py": {
+   "max": 0.027,
+   "median": 0.025,
+   "min": 0.023,
+   "runs": 6
+  },
+  "scripts/check_user_facing_names.py": {
+   "max": 0.054,
+   "median": 0.049,
+   "min": 0.047,
+   "runs": 6
+  },
+  "scripts/check_worktree_matches_index.py": {
+   "max": 1.767,
+   "median": 1.72,
+   "min": 1.692,
+   "runs": 6
+  },
+  "scripts/render_charts.py": {
+   "max": 0.052,
+   "median": 0.028,
+   "min": 0.027,
+   "runs": 3
+  },
+  "scripts/render_figures.py": {
+   "max": 0.043,
+   "median": 0.039,
+   "min": 0.038,
+   "runs": 3
+  },
+  "the test suite": {
+   "max": 14.715,
+   "median": 14.617,
+   "min": 14.519,
+   "runs": 2
+  }
+ },
+ "range": {
+  "max_seconds": 58.0,
+  "median_seconds": 53.2,
+  "min_seconds": 44.3
+ },
  "runs": [
   {
-   "exit": 0,
-   "seconds": 46.3
+   "exit": 1,
+   "fault_sweep_seconds": 18.8,
+   "note": "exit 1 only because check_staged saw this change uncommitted",
+   "seconds": 53.2,
+   "tests_seconds": null,
+   "timed_seconds": 37.9
   },
   {
-   "exit": 0,
-   "seconds": 89.5
+   "exit": 1,
+   "fault_sweep_seconds": 13.7,
+   "note": "exit 1 only because check_staged saw this change uncommitted",
+   "seconds": 44.3,
+   "tests_seconds": 14.519,
+   "timed_seconds": 44.2
   },
   {
-   "exit": 0,
-   "seconds": 45.4
+   "exit": 1,
+   "fault_sweep_seconds": 23.8,
+   "note": "exit 1 only because check_staged saw this change uncommitted",
+   "seconds": 58.0,
+   "tests_seconds": 14.715,
+   "timed_seconds": 57.8
   }
  ],
- "what": "the ci profile of scripts/check_all.py, timed three times in a row on one quiet box",
- "why": "A single run of this gate is not a number anybody should quote: three runs of the same tree on the same box took 46.3 s, 89.5 s and 45.4 s, a spread of 2.0x with nothing different in the tree. The range is the claim; the median is what a budget should be sized against. Main asked for this on 2 Jan 2027 after a 45 s run and a 118 s run were both reported as 'the gate time'."
+ "what": "the ci profile of scripts/check_all.py, timed four times in a row on one box; three runs completed and one was killed",
+ "why": "A single run of this gate is not a number anybody should quote, and a single total is worse: it hides a stage that swings from 13.7 s to over 65 s. The ranges are the claim. Main asked for the split on 2 Jan 2027 after a 45 s run and a 118 s run were both reported as 'the gate time'."
 }

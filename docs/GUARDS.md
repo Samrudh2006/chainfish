@@ -59,10 +59,13 @@ pinned to December's figures. Neither was noticed, because the gate ran the guar
 
 So `scripts/check_all.py` now calls every guard that takes `--self-test` with it, right after the
 guard itself passes, and a red self-test fails the run and names the guard. Measured 2 Jan 2027:
-48 self-tests, floor 48 in `scripts/check_all.json`. The ci profile takes 45.4 s to 89.5 s on
-one quiet 1-vCPU box, median 46.3 s across three runs of the same tree (eval/gate-duration.json):
-a single run is not a number to quote, and `scripts/check_gate_duration.py` holds this sentence
-to that record. Three things are not called and each says why where it is declared: `check_guards_fail.py`
+49 self-tests, floor 49 in `scripts/check_all.json`. The ci profile takes 44.3 s to 58.0 s on
+one quiet 1-vCPU box, median 53.2 s across three timed runs of the same tree, of which the
+fault sweep is 13.7 s to 23.8 s and the network is 0.0 s to 0.0 s, because the three guards
+that fetch are excluded from this profile and run nightly (eval/gate-duration.json). A fourth
+run was killed at 105 s with the sweep still going, which is why the sweep has its own line
+and its own range rather than hiding inside the total.
+`scripts/check_gate_duration.py` holds these sentences to that record. Three things are not called and each says why where it is declared: `check_guards_fail.py`
 plants every guard's fault, which is the sweep this run already makes; builders and renderers are
 guards by their `--check` comparison and their other flags write (`render_figures.py --self-test`
 rewrote `results/figures.json`, which the write check caught); and a guard that parses its own

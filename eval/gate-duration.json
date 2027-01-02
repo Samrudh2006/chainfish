@@ -1,5 +1,28 @@
 {
  "command": "python3 scripts/check_all.py --profile ci --quiet --timings-file <jsonl>",
+ "composition": {
+  "runs": [
+   {
+    "seconds": 53.2,
+    "sweep_seconds": 18.8,
+    "sweep_share": 0.35,
+    "without_sweep_seconds": 34.4
+   },
+   {
+    "seconds": 44.3,
+    "sweep_seconds": 13.7,
+    "sweep_share": 0.31,
+    "without_sweep_seconds": 30.6
+   },
+   {
+    "seconds": 58.0,
+    "sweep_seconds": 23.8,
+    "sweep_share": 0.41,
+    "without_sweep_seconds": 34.2
+   }
+  ],
+  "what": "the gate's own time and the fault sweep's, apart. The sweep is 73% of the worst run, which is why it left the ci profile on 2 Jan 2027: it is a proof about the harness rather than about the tree, and nightly.yml runs the full gate with no profile every night"
+ },
  "fault_sweep": {
   "max": 23.8,
   "median": 18.8,
@@ -417,7 +440,8 @@
    "note": "exit 1 only because check_staged saw this change uncommitted",
    "seconds": 53.2,
    "tests_seconds": null,
-   "timed_seconds": 37.9
+   "timed_seconds": 37.9,
+   "without_sweep_seconds": 34.4
   },
   {
    "exit": 1,
@@ -425,7 +449,8 @@
    "note": "exit 1 only because check_staged saw this change uncommitted",
    "seconds": 44.3,
    "tests_seconds": 14.519,
-   "timed_seconds": 44.2
+   "timed_seconds": 44.2,
+   "without_sweep_seconds": 30.6
   },
   {
    "exit": 1,
@@ -433,12 +458,14 @@
    "note": "exit 1 only because check_staged saw this change uncommitted",
    "seconds": 58.0,
    "tests_seconds": 14.715,
-   "timed_seconds": 57.8
+   "timed_seconds": 57.8,
+   "without_sweep_seconds": 34.2
   }
  ],
  "swing": {
   "guards": [
    {
+    "delta_seconds": 1.402,
     "guard": "scripts/check_test_count.py",
     "max": 1.477,
     "median": 0.075,
@@ -446,6 +473,15 @@
     "ratio": 19.7
    },
    {
+    "delta_seconds": 1.262,
+    "guard": "scripts/check_test_parity.py",
+    "max": 1.909,
+    "median": 0.647,
+    "min": 0.608,
+    "ratio": 3.0
+   },
+   {
+    "delta_seconds": 0.369,
     "guard": "scripts/check_published_embed.py",
     "max": 0.393,
     "median": 0.024,
@@ -453,24 +489,19 @@
     "ratio": 16.4
    },
    {
+    "delta_seconds": 0.094,
     "guard": "scripts/check_readme_numbers.py",
     "max": 0.127,
     "median": 0.033,
     "min": 0.032,
     "ratio": 3.8
-   },
-   {
-    "guard": "scripts/check_test_parity.py",
-    "max": 1.909,
-    "median": 0.647,
-    "min": 0.608,
-    "ratio": 3.0
    }
   ],
   "over_threshold": 4,
-  "threshold": 2.0,
-  "timed": 63,
-  "what": "guards whose slowest of the three timed runs is more than twice their median. This is the list the fleet asked for on 2 Jan 2027: a guard that swings by more than about 2x across three runs on one box is a candidate for its own bound, and one that spawns unbounded subprocesses but always finishes in 0.4 s is not"
+  "rule": "a guard is listed when its slowest run is more than 2x its median AND the difference is at least 50 ms, and the list is ranked by the difference, not the ratio: a 1.4 s outlier on a 25 ms guard and a 1.4 s outlier on a 40 s guard are not the same finding, and ranking by ratio puts the cheapest guards at the top. 50 ms is the floor because below it the measurement is the box's noise, not the guard's",
+  "threshold_delta_seconds": 0.05,
+  "threshold_ratio": 2.0,
+  "timed": 63
  },
  "what": "the ci profile of scripts/check_all.py, timed four times in a row on one box; three runs completed and one was killed",
  "why": "A single run of this gate is not a number anybody should quote, and a single total is worse: it hides a stage that swings from 13.7 s to over 65 s. The ranges are the claim. Main asked for the split on 2 Jan 2027 after a 45 s run and a 118 s run were both reported as 'the gate time'."

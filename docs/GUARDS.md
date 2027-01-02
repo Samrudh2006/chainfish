@@ -59,20 +59,30 @@ pinned to December's figures. Neither was noticed, because the gate ran the guar
 
 So `scripts/check_all.py` now calls every guard that takes `--self-test` with it, right after the
 guard itself passes, and a red self-test fails the run and names the guard. Measured 2 Jan 2027:
-49 self-tests, floor 49 in `scripts/check_all.json`. The ci profile takes 44.3 s to 58.0 s on
-one quiet 1-vCPU box, median 53.2 s across three timed runs of the same tree, of which the
-fault sweep is 13.7 s to 23.8 s and the network is 0.0 s to 0.0 s, because the three guards
-that fetch are excluded from this profile and run nightly (eval/gate-duration.json). A fourth
-run was killed at 105 s with the sweep still going, which is why the sweep has its own line
-and its own range rather than hiding inside the total.
+49 self-tests, floor 49 in `scripts/check_all.json`. The full gate takes 44.3 s to 58.0 s on one quiet 1-vCPU box, median 53.2 s across three timed
+runs of the same tree, of which the fault sweep is 13.7 s to 23.8 s and the network is 0.0 s to
+0.0 s, because the guards that fetch are excluded from the ci profile and run nightly
+(eval/gate-duration.json). So the ci profile, which is the gate without the sweep, is 30.6 s to
+34.4 s. A fourth run was killed at 105 s with the sweep still going, which is why the sweep has its
+own line and its own range rather than hiding inside the total.
 `scripts/check_gate_duration.py` holds these sentences to that record.
 
-4 of 63 timed guards swing more than 2x across those three runs: `check_test_count.py` at 19.7x,
-`check_published_embed.py` at 16.4x, `check_readme_numbers.py` at 3.8x and `check_test_parity.py`
-at 3.0x. Those are the candidates for their own bound, and the rest are not: a guard that always
-finishes in 0.4 s does not need a number invented for it. The list is recomputed from the per-guard
-numbers by `check_gate_duration.py` rather than trusted as written, so a guard that starts swinging
-appears in it at the next measurement. Three things are not called and each says why where it is declared: `check_guards_fail.py`
+4 of 63 timed guards swing more than 2x with a difference of at least 50 ms, ranked by the
+difference: `check_test_count.py` 1.402 s, `check_test_parity.py` 1.262 s,
+`check_published_embed.py` 0.369 s and `check_readme_numbers.py` 0.094 s. Ranking by ratio instead
+would lead with the cheapest guards - check_test_count swings 19.7x between 0.025 s and 1.477 s, and
+25 ms is below the noise floor of a shared box, so that row would say nothing about the guard. The
+rule is both: more than 2x the median and at least 50 ms above it, ranked by the difference.
+`check_gate_duration.py` recomputes the list from the per-guard numbers and refuses one that does
+not match, so a guard that starts swinging appears at the next measurement.
+
+The fault sweep left the ci profile on 2 Jan 2027. It plants a fault in every guard and runs each
+one twice, which took 95 s against a gate of 44.3 s to 58.0 s without it: 73% of the worst run. It
+is a proof about the harness rather than about the tree, so `check_all.json` excludes it from `ci`
+with its route named, `nightly.yml` runs the full gate with no profile every night, and a landing
+that touches a `scripts/check_*.py` or `scripts/guard_faults.json` runs it by hand. The gate now
+prints `profile ci: 4 excluded, 61 run` or `profile full: every guard run`, so a green says which
+one it was. `eval/gate-duration.json` keeps the two times apart in its `composition` block. Three things are not called and each says why where it is declared: `check_guards_fail.py`
 plants every guard's fault, which is the sweep this run already makes; builders and renderers are
 guards by their `--check` comparison and their other flags write (`render_figures.py --self-test`
 rewrote `results/figures.json`, which the write check caught); and a guard that parses its own

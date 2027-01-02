@@ -333,8 +333,10 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
     # exit code stays the authority.
     guards_run = len(guards())
     guards_excluded = len([n for n in excluded if n in {_rel(p) for p, _ in guards()}])
-    profile_note = ("%d excluded for %s, %d run" % (guards_excluded, profile, guards_run - guards_excluded)
-                    if profile else "")
+    # The profile is printed by name, so a green in a log says whether it was the full gate or the
+    # fast one rather than leaving a reader to infer it from a duration.
+    profile_note = ("profile %s: %d excluded, %d run" % (profile, guards_excluded, guards_run - guards_excluded)
+                    if profile else "profile full: every guard run")
     floor = _expected_guards()
     tests_run = (re.search(r"Ran (\d+) test", tests.stderr or tests.stdout or "") or [None, "?"])[1]
     if floor and guards_run < floor:

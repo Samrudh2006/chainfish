@@ -26,9 +26,9 @@ RECORD = os.path.join(ROOT, "eval", "gate-duration.json")
 
 def stated(text: str):
     """The three ranges the document states: total, fault sweep, network."""
-    total = re.search(r"ci profile takes ([\d.]+) s to ([\d.]+) s", text, re.I)
-    sweep = re.search(r"fault sweep is ([\d.]+) s to ([\d.]+) s", text, re.I)
-    net = re.search(r"network is ([\d.]+) s to ([\d.]+) s", text, re.I)
+    total = re.search(r"gate takes\s+([\d.]+) s to\s+([\d.]+) s", text, re.I)
+    sweep = re.search(r"fault sweep is\s+([\d.]+) s to\s+([\d.]+) s", text, re.I)
+    net = re.search(r"network is\s+([\d.]+) s to\s+([\d.]+) s", text, re.I)
     if not (total and sweep and net):
         return None
     return (tuple(float(x) for x in total.groups()),
@@ -51,19 +51,28 @@ def problems(text: str, record: dict) -> list:
     # them: recompute it and compare. A guard whose slowest run is more than twice its median is a
     # candidate for its own bound; the list is the fleet's, and a stale one would name the wrong
     # guards.
+    # Ranked by the absolute difference, not the ratio, and nothing below 50 ms is ranked at all:
+    # a 1.4 s outlier on a 25 ms guard and a 1.4 s outlier on a 40 s guard are not the same finding,
+    # and ranking by ratio leads the list with the cheapest guards. The ratio is still carried, and
+    # a guard has to be more than 2x its median as well as 50 ms above it to be listed.
     recomputed = sorted(
-        ({"guard": guard, "ratio": round(v["max"] / v["median"], 1)}
+        ({"guard": guard, "delta_seconds": round(v["max"] - v["median"], 3),
+          "ratio": round(v["max"] / v["median"], 1)}
          for guard, v in (record.get("per_guard") or {}).items()
-         # the ratio is rounded before it is compared, so 2.0 is not "more than 2x" in the record
-         # and is not in the recomputation either; the two have to use one rule
-         if v.get("median") and round(v["max"] / v["median"], 1) > 2),
-        key=lambda s: -s["ratio"])
+         if v.get("median") and round(v["max"] / v["median"], 1) > 2
+         and v["max"] - v["median"] >= 0.05),
+        key=lambda s: -s["delta_seconds"])
     swing = record.get("swing") or {}
-    stated_swing = [{"guard": s.get("guard"), "ratio": s.get("ratio")} for s in swing.get("guards") or []]
+    stated_swing = [{"guard": s.get("guard"), "delta_seconds": s.get("delta_seconds"),
+                     "ratio": s.get("ratio")} for s in swing.get("guards") or []]
     if stated_swing != recomputed:
         found.append("eval/gate-duration.json's swing list is %s and its own per-guard numbers give %s"
                      % ([s["guard"] for s in stated_swing], [s["guard"] for s in recomputed]))
     said_swing = re.search(r"([\d]+) of ([\d]+) timed guards swing more than 2x", text)
+    composition = record.get("composition") or {}
+    if not composition.get("runs"):
+        found.append("eval/gate-duration.json does not separate the gate's own time from the fault "
+                     "sweep's, and the sweep's share is the number that decides where it runs")
     if not said_swing:
         found.append("docs/GUARDS.md no longer states how many timed guards swing more than 2x")
     elif (int(said_swing.group(1)), int(said_swing.group(2))) != (len(recomputed), len(record.get("per_guard") or {})):
@@ -122,7 +131,8 @@ def main(argv=None) -> int:
             return 1
         worse = dict(record, per_guard=dict(record["per_guard"]))
         name = next(iter(worse["per_guard"]))
-        worse["per_guard"][name] = dict(worse["per_guard"][name], max=round(worse["per_guard"][name]["median"] * 5, 3))
+        worse["per_guard"][name] = dict(worse["per_guard"][name],
+                                        max=round(worse["per_guard"][name]["median"] + 5.0, 3))
         if not problems(text, worse):
             print("FAIL: a guard whose slowest run is five times its median was not reported as a "
                   "swing", file=sys.stderr)

@@ -119,7 +119,7 @@ def _floor() -> int:
         return 1
 
 
-def _expected_self_tests() -> int:
+def _expected_self_tests(profile: str = "") -> int:
     """How many guards this repository is supposed to prove with their own self-test.
 
     A self-test is the only thing that says a guard can still fail on the figure it reads. It
@@ -130,9 +130,14 @@ def _expected_self_tests() -> int:
     path = os.path.join(ROOT, "scripts", "check_all.json")
     try:
         with open(path, encoding="utf-8") as fh:
-            return int(json.load(fh).get("expected_self_tests", 0))
+            want = json.load(fh).get("expected_self_tests", 0)
     except (OSError, ValueError):
         return 0
+    if isinstance(want, dict):
+        # per profile, because a profile runs a different set: the floor follows the self-tests to
+        # where they run rather than being lowered to match the smaller set
+        return int(want.get(profile or "full", 0))
+    return int(want)
 
 
 def self_test_skips() -> dict:
@@ -354,7 +359,7 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
             for one in names:
                 fh.write(one + "\n")
     passed = guards_run - len(undecided) - failures
-    self_test_floor = _expected_self_tests()
+    self_test_floor = _expected_self_tests(profile)
     self_test_note = ", %d self-tests (floor %d)" % (len(self_tests), self_test_floor)
     if self_test_floor and len(self_tests) < self_test_floor:
         self_test_failed.append("the self-test set")

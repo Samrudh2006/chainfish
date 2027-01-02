@@ -123,8 +123,8 @@
   "scripts/check_console_timings.py": {
    "file": "docs/console.html",
    "kind": "edit",
-   "new": "in 89 ms",
-   "old": "in 99 ms",
+   "old": "in 89 ms",
+   "new": "in 98 ms",
    "why": "a timing the page quotes and the measurement does not"
   },
   "scripts/check_corpus_counts.py": {

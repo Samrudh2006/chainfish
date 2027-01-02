@@ -67,12 +67,27 @@ def extents(tag: str, attrs: dict):
     return None
 
 
+def _name(path: str) -> str:
+    """A page's name for a message: relative to the repo when it lives under it.
+
+    os.path.relpath raises when the two paths are on different mounts, which is what a temp
+    directory on C: is to a checkout on D:. The self-test hands this function a file it wrote
+    into a temp directory, so a guard that named files with a bare relpath could not run its own
+    self-test on Windows. Found in CI on 2 Jan 2027: "ValueError: path is on mount 'C:', start on
+    mount 'D:'" from three guards at once, the first time anything ran their self-tests there.
+    """
+    try:
+        return os.path.relpath(path, ROOT).replace(os.sep, "/")
+    except ValueError:
+        return os.path.basename(path)
+
+
 def problems(paths) -> list:
     out = []
     for path in paths:
         svg = open(path, encoding="utf-8").read()
         box = VIEWBOX.search(svg)
-        name = os.path.relpath(path, ROOT)
+        name = _name(path)
         if not box:
             out.append("%s has no viewBox" % name)
             continue

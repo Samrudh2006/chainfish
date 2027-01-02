@@ -222,6 +222,15 @@ The same shape covers two more from the fleet: a guard run in `--write` mode say
 its `--check` mode, and a test that compares a recorded value against one computed now agrees
 only before the commit that writes it.
 
+The same rule reached a place nobody had run. `check_headings.py`, `check_svg_bounds.py` and
+`check_theme_control.py` named each page they were handed with a bare `os.path.relpath(path, ROOT)`.
+Their self-tests hand them a file in a temp directory, and on Windows a temp directory is on `C:`
+while the checkout is on `D:`, so `relpath` raised `ValueError: path is on mount 'C:', start on
+mount 'D:'` and the self-test could not run at all. Three guards, one Windows job, the first time
+anything ran them there. They name a file with a helper that falls back to the basename when the
+two paths are on different mounts, and `tests/test_page_names.py` holds the fallback measured on a
+machine where the mounts are the same, by making `relpath` raise.
+
 ## A record has to say what it measured
 
 eval/engine-parity.json is the evidence behind the console's claim that its verdict is one this

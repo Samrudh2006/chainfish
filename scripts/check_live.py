@@ -112,16 +112,26 @@ def main(argv=None):
 
     local = head_sha()
     deployed = args.deployed_sha if args.deployed_sha is not None else deployed_sha()
-    if deployed and local and deployed != local:
-        print("unverified: GitHub Pages last deployed %s and this checkout is %s"
-              % (deployed[:7], local[:7]))
-        return 3
-    if not deployed and not args.page_dir:
-        print("unverified: could not ask GitHub which commit is deployed; comparing the bytes anyway")
 
     result = subprocess.run([sys.executable, os.path.join(HERE, "check_page.py"),
                              "--page", page, "--facts", facts],
                             capture_output=True, text=True)
+    if result.returncode == 0 and deployed and local and deployed != local:
+        # The bytes decide first, the run list only when they disagree. A record can stop
+        # updating while the site is current - ioctrace served the commit's exact bytes with its
+        # pages-build-deployment list three commits behind - so a page that matches this checkout
+        # is the committed page whatever the record says, and the record is named rather than
+        # obeyed.
+        print("live page matches this checkout: %s; the deployment record names %s and this "
+              "checkout is %s, and the page matches anyway"
+              % (", ".join(PAGES), deployed[:7], local[:7]))
+        return 0
+    if deployed and local and deployed != local:
+        print("unverified: GitHub Pages last deployed %s and this checkout is %s, and the served "
+              "page does not match this checkout either" % (deployed[:7], local[:7]))
+        return 3
+    if not deployed and not args.page_dir:
+        print("unverified: could not ask GitHub which commit is deployed; comparing the bytes anyway")
     if result.returncode != 0:
         for line in (result.stdout + result.stderr).splitlines():
             print("live: %s" % line, file=sys.stderr)

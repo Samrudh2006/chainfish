@@ -918,10 +918,35 @@ class LivePageTests(unittest.TestCase):
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
-    def test_a_deployment_behind_this_checkout_is_undecided_not_red(self):
+    def test_a_deployment_record_behind_this_checkout_does_not_overrule_the_bytes(self):
+        """The record is a hint, the bytes are the answer.
+
+        This asserted 3 whenever the record disagreed with HEAD. ioctrace showed what that costs:
+        its site served the commit's exact bytes while pages-build-deployment's list stopped three
+        commits earlier, so a guard reading the record first reports a lag that does not exist. A
+        page that matches this checkout is the committed page whatever the record says, and the
+        record is named in the pass line rather than obeyed.
+        """
         result = self._run("--deployed-sha", "0" * 40)
-        self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
-        self.assertIn("unverified", result.stdout)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("matches anyway", result.stdout)
+
+    def test_a_deployment_record_behind_this_checkout_with_a_different_page_is_undecided(self):
+        """Both disagreeing is the case the record is good for: it explains the difference."""
+        root = tempfile.mkdtemp(prefix="cf-live-")
+        try:
+            for name in ("index.html", "facts.html"):
+                shutil.copy(os.path.join(self.ROOT, "docs", name), os.path.join(root, name))
+            path = os.path.join(root, "index.html")
+            with open(path, encoding="utf-8") as fh:
+                page = fh.read()
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(page.replace("10 of 29", "11 of 29", 1))
+            result = self._run("--page-dir", root, "--deployed-sha", "0" * 40)
+            self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
+            self.assertIn("does not match this checkout either", result.stdout + result.stderr)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
 
 
 class CommitIdentityTests(unittest.TestCase):

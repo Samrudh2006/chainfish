@@ -47,6 +47,10 @@ def main(argv=None):
     parser.add_argument("--repo", default="",
                         help="checkout of the PhishingKitAnalysis repository; not needed when "
                              "CHAINFISH_CORPUS names the pinned snapshot")
+    parser.add_argument("--legit-dir", default="",
+                        help="a directory of real login pages to measure the same way, so the "
+                             "tool's false positives are measured on the pinned snapshot too "
+                             "rather than on a corpus that has drifted since")
     args = parser.parse_args(argv)
     manifest = json.load(open(os.path.join(HERE, "corpus-manifest.json"), encoding="utf-8"))["kits"]
     work = tempfile.mkdtemp(prefix="cf-kh-")
@@ -80,6 +84,26 @@ def main(argv=None):
             "matched_lines_with_a_form_action": [l.strip() for l in parsed["matched_lines"] if "action=" in l],
             "rows": parsed["flagged_files"],
         }
+        if args.legit_dir and os.path.isdir(args.legit_dir):
+            legit_dir = os.path.join(work, "legit")
+            os.makedirs(legit_dir, exist_ok=True)
+            names = sorted(n for n in os.listdir(args.legit_dir) if n.endswith(".html"))
+            for name in names:
+                shutil.copyfile(os.path.join(args.legit_dir, name), os.path.join(legit_dir, name))
+            started = time.time()
+            legit_run = subprocess.run([sys.executable, "kit_hunter_2.py", "-d", legit_dir],
+                                       cwd=args.kit_hunter, capture_output=True, text=True,
+                                       timeout=900)
+            summary["legit_seconds"] = round(time.time() - started, 1)
+            legit_log = None
+            for match in re.finditer(r"(/\S+Kit_Hunter_Report_\S+\.log)", legit_run.stdout + legit_run.stderr):
+                legit_log = match.group(1)
+            legit_text = open(legit_log, encoding="utf-8", errors="replace").read() if legit_log else ""
+            legit_parsed = parse_log(legit_text)
+            summary["legit_n"] = len(names)
+            summary["legit_flagged"] = len(legit_parsed["flagged_files"])
+            summary["legit_rows"] = legit_parsed["flagged_files"]
+            summary["legit_source"] = "the login pages in --legit-dir, the same pinned snapshot"
         json.dump(fingerprint.stamp(summary, "eval/kit_hunter_remeasure.py"),
               open(OUT, "w", encoding="utf-8"), indent=2)
         print(json.dumps({k: v for k, v in summary.items() if k != "rows"}, indent=2))

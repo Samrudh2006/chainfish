@@ -169,6 +169,36 @@ def _nightly_ceiling() -> int:
         return 0
 
 
+def _calibration() -> float:
+    """A fixed reference workload, three times, median: what this box is doing right now.
+
+    A ceiling compared against raw wall clock fires on a loaded machine, and a nightly that goes red
+    because something else was running is a red nobody can act on. The calibration is tiny (13 ms on
+    a quiet box on 2 Jan 2027) and it turns the ceiling into a comparison between this run and the
+    box the ceiling was measured on.
+    """
+    def work() -> None:
+        total = 0
+        for i in range(300000):
+            total += i * i
+    runs = []
+    for _ in range(3):
+        started = time.perf_counter()
+        work()
+        runs.append(time.perf_counter() - started)
+    runs.sort()
+    return round(runs[1], 4)
+
+
+def _reference_calibration() -> float:
+    path = os.path.join(ROOT, "scripts", "check_all.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return float(json.load(fh).get("nightly_calibration_seconds", 0))
+    except (OSError, ValueError):
+        return 0.0
+
+
 def _tree_state() -> str:
     try:
         return subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
@@ -377,13 +407,19 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
     if ceiling:
         # The full profile is the nightly. It may cost more than the fast gate, but not without a
         # stated ceiling: a nightly that grows past it is a red here rather than a discovery by
-        # whoever notices the job got slow.
-        ceiling_note = ", nightly %s s of a %d s ceiling" % (took, ceiling)
-        if took > ceiling:
+        # whoever notices the job got slow. The comparison is against a normalised figure, so a
+        # loaded box cannot fire it and a run that does fire it says what the box was doing.
+        reference = _reference_calibration()
+        measured = _calibration()
+        normalised = round(took * (reference / measured), 1) if reference and measured else took
+        ceiling_note = (", nightly %s s of a %d s ceiling (%s s normalised, calibration %s s "
+                        "against %s s quiet)" % (took, ceiling, normalised, measured, reference))
+        if normalised > ceiling:
             failures += 1
-            print("FAIL the full profile took %s s and its ceiling is %d s: raise the ceiling in the "
+            print("FAIL the full profile took %s s (%s s normalised for this box's calibration of "
+                  "%s s against %s s quiet) and its ceiling is %d s: raise the ceiling in the "
                   "commit that adds the work, with the measurement that justifies it"
-                  % (took, ceiling), file=sys.stderr)
+                  % (took, normalised, measured, reference, ceiling), file=sys.stderr)
     self_test_note = ", %d self-tests (floor %d)" % (len(self_tests), self_test_floor)
     if self_test_floor and len(self_tests) < self_test_floor:
         self_test_failed.append("the self-test set")

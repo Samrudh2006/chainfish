@@ -24,8 +24,11 @@ PUSH = os.path.join(ROOT, "scripts", "push.sh")
 def run(*args, **env_extra):
     env = {k: v for k, v in os.environ.items() if k not in ("GIT_ASKPASS", "GITHUB_TOKEN_FILE")}
     env.update(env_extra)
-    return subprocess.run([PUSH] + list(args), cwd=ROOT, capture_output=True, text=True, env=env,
-                          timeout=60)
+    # `sh` explicitly, the way land.json's push command names it: the script is a shell script, and
+    # running it directly on Windows is an error about the file rather than about its arguments.
+    # Measured 2027-01-02, when these two cases errored on windows-latest and passed everywhere else.
+    return subprocess.run(["sh", PUSH] + list(args), cwd=ROOT, capture_output=True, text=True,
+                          env=env, timeout=60)
 
 
 class TheLandingScriptIsChainfishs(unittest.TestCase):

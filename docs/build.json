@@ -1,5 +1,5 @@
 {
- "commit": "8b08a50a1f6c71fba6117d337929e292a0a14faf",
+ "commit": "b4dc71b3c9f3ff869189a05d0fb94f7b06fe755c",
  "files": {
   "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "docs/404.html": "d5ade0e867e8e6357cb645db315fd29ee2402842b39f5c9cadaafc237777764c",
@@ -56,8 +56,8 @@
   "docs/system.js": "51ebac310035b1dbd56114b5e7733b35d75b1bdf2dec86820d5abae38149e2d8",
   "docs/terms.html": "624c59a444d104e33ad26d76c0e417126c37fcb46318113edadcc3b547a8ded5"
  },
- "generated": "2027-01-02T07:56:42Z",
+ "generated": "2027-01-02T07:58:24Z",
  "means": "the commit whose files this record describes: the record lands in its own commit on top of it, so the diff between this commit and the build is the record file alone, which is what a reader can check without trusting this repository",
  "page": "docs/index.html",
- "short": "8b08a50a1"
+ "short": "b4dc71b3c"
 }

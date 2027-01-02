@@ -161,7 +161,7 @@
    "file": "docs/engine/chainfish/cli.py",
    "kind": "edit",
    "new": "BANNER = \"chainfish %s  -  phishing kit analysis with chain of custody\" % __version__",
-   "old": "BANNER = \"chainfish %s  ·  phishing kit analysis with chain of custody\" % __version__",
+   "old": "BANNER = \"chainfish %s  \u00b7  phishing kit analysis with chain of custody\" % __version__",
    "why": "the engine the page loads changed by a byte while the parity record still names the engine it measured five days ago - the fault that made the record a claim about a tool that no longer exists"
   },
   "scripts/check_engine_sync.py": {
@@ -613,6 +613,15 @@
     "import json, pathlib, re\nrecord = json.load(open('eval/package-install.json'))\nversion = record['version']\np = pathlib.Path('pyproject.toml')\ntext = p.read_text(encoding='utf-8')\nclaim = 'version = \"%s\"' % version\nif claim not in text:\n    raise SystemExit('pyproject.toml no longer states %r, so this fault has nothing to break' % claim)\np.write_text(text.replace(claim, 'version = \"%s-planted\"' % version, 1), encoding='utf-8')\n"
    ],
    "why": "a package version bumped without installing it again, derived from the record instead of pinned to the string in pyproject.toml: the fault reads the version the install record carries and writes that version with '-planted' appended, so the fault still lands after a real version bump."
+  },
+  "scripts/check_test_temp_root.py": {
+   "kind": "cmd",
+   "cmd": [
+    "{python}",
+    "-c",
+    "import pathlib\np = pathlib.Path('tests/test_chainfish.py')\ntext = p.read_text(encoding='utf-8')\np.write_text(text.replace('mkcase(', 'tempfile.mkdtemp(', 1), encoding='utf-8')\n"
+   ],
+   "why": "a test module that makes its own temporary directory instead of one case under the run root: the leak the guard exists to stop, one directory per case per run, which is what filled /tmp until a lane could not run on 2027-01-02"
   }
  },
  "note": "One fault per guard, planted by scripts/check_guards_fail.py in a throwaway copy of the tree. Each entry names the file, the exact text to break, and why that break is the thing the guard exists to catch: a fault nobody can read the purpose of proves only that a guard can crash. The text must occur exactly once, or the harness refuses it, because a mutation that lands in five places cannot say which one the guard caught. kind is edit (text), create (a file that should not exist), truncate (a file left half-written) or cmd (a state git has to be put into, with cleanup saying how to put it back). kind skip carries the reason a guard cannot be faulted here. Every fault is expressed without a shell: cmd steps are argv lists and text changes are edit steps, because check_all --profile ci runs this on windows-latest too, where 'sh -c' is not there to run."

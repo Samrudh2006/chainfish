@@ -648,3 +648,21 @@ Two rules follow, and they are the same rule seen from both ends:
 The way to answer it without reasoning about it: check the failing sha out in a worktree and run
 the gate there. That names the guard and the files, which is what turned this from a suspicion into
 a sentence on 2 Jan.
+
+## A pair that exists somewhere is not a figure in the right place
+
+The README and the landing page both state dated sequences - the 2026-12-24 login figures at four
+thresholds, and the 2026-12-29 refetch at the same four. Both guards checked those figures as
+members of the set of pairs the eval produces, and that is not the same question. Measured on
+2 Jan 2027: reordering the four December figures passed both guards, and writing `11 of 36` where
+the refetch records `10 of 36` passed as well, because 11 of 36 is a real figure in this repository
+- it is chainfish's own count on login pages with a page URL.
+
+Both sentences are now read as sequences, in threshold order, against the record that owns each
+one: `eval/december-corpus.json` for the December figures and `eval/thresholds-refetch.json` for
+the refetch. A substitution or a reorder now names the band and both numbers.
+
+The general shape, which this file already stated for the threshold table: a set of (count, total)
+pairs answers "does this number exist", and a sentence that ties a number to a band, a date or a
+corpus is asking "is this the number for that band". Where a figure has an owner, check it against
+the owner rather than against the set.

@@ -257,6 +257,34 @@ def check_curve_table(raw: str) -> list:
     return problems
 
 
+# The landing page states the 2026-12-29 refetch as a sequence of four figures in threshold
+# order. A pair set cannot check that: 11 of 36 is a real figure here (chainfish with a page URL),
+# so a substituted figure passes membership while contradicting the record. Measured 2 Jan 2027:
+# reordering the four figures passed this guard.
+REFETCH_SEQUENCE = re.compile(
+    r"refetched on\s+2026-12-29 the same thresholds flag (\d+) of (\d+), (\d+) of (\d+), "
+    r"(\d+) of (\d+) and (\d+) of (\d+)")
+
+
+def check_dated_sequences(page: str) -> list:
+    """The dated refetch sentence, figure by figure in threshold order."""
+    rows = {row["threshold"]: row for row in
+            json.load(open(os.path.join(ROOT, "eval", "thresholds-refetch.json")))["rows"]}
+    found = list(REFETCH_SEQUENCE.finditer(page))
+    if not found:
+        return ["page: the dated refetch sentence is gone, and it is a stated finding"]
+    problems = []
+    for match in found:
+        said = [(int(match.group(i)), int(match.group(i + 1))) for i in (1, 3, 5, 7)]
+        for band, (count, total) in zip((15, 25, 40, 55), said):
+            row = rows.get(band)
+            if row and (count, total) != (row["legit_flagged"], row["legit_n"]):
+                problems.append("page: states %d of %d at threshold %d in the refetch sentence, "
+                                "and eval/thresholds-refetch.json records %d of %d"
+                                % (count, total, band, row["legit_flagged"], row["legit_n"]))
+    return problems
+
+
 def check_facts(path: str) -> list:
     """The facts page claims a number for every row. Check each one against the file."""
     problems = []
@@ -366,6 +394,7 @@ def main(argv: list[str] | None = None) -> int:
 
     problems = [name + ": the eval produces %r and the page does not show it" % shown
                 for name, shown in wanted if shown not in page]
+    problems += check_dated_sequences(page)
 
     # The gain the stat block advertises is derived here, from the two counts, so a
     # typed delta cannot drift from them: the page carried +45 while the counts give

@@ -149,6 +149,42 @@ WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven"
          "eight": 8, "nine": 9, "ten": 10}
 
 
+# The two dated sentences about login pages, each a sequence of four figures tied to the four
+# thresholds in order. A pair set cannot check them: 11 of 36 is a real figure here (chainfish
+# with a URL), and 27 of 36 is a real figure too, so a swapped or substituted figure passes a
+# membership test while contradicting the record the sentence is about. Measured 2 Jan 2027: the
+# December sentence could be reordered and the refetch sentence could read 11 of 36, both green.
+DECEMBER = re.compile(r"(\d+) of (\d+), (\d+) of (\d+), (\d+) of (\d+) and (\d+) of (\d+) "
+                      r"real login pages flagged at the four thresholds")
+REFETCH = re.compile(r"refetch on\s+2026-12-29 that flagged (\d+) of (\d+), (\d+) of (\d+), "
+                     r"(\d+) of (\d+) and (\d+) of (\d+)")
+
+# In threshold order, which is the order both sentences state them in.
+ORDER = (15, 25, 40, 55)
+
+
+def sequence_problems(text: str, pattern, record: str, what: str) -> list:
+    import json
+    with open(os.path.join(ROOT, "eval", record), encoding="utf-8") as fh:
+        rows = {row["threshold"]: row for row in json.load(fh)["rows"]}
+    found = list(pattern.finditer(text))
+    if not found:
+        return ["README no longer states %s, and that sentence is a dated finding" % what]
+    problems = []
+    for match in found:
+        said = [(int(match.group(i)), int(match.group(i + 1))) for i in (1, 3, 5, 7)]
+        for band, (count, total) in zip(ORDER, said):
+            row = rows.get(band)
+            if row is None:
+                problems.append("%s has no row at threshold %d" % (record, band))
+                continue
+            if (count, total) != (row["legit_flagged"], row["legit_n"]):
+                problems.append("README states %d of %d at threshold %d in %s, and %s records "
+                                "%d of %d" % (count, total, band, what, record,
+                                              row["legit_flagged"], row["legit_n"]))
+    return problems
+
+
 def comparison_claim(text: str) -> list:
     """A claim about "the N free tools compared in docs/COMPARISON.md" has to match that file.
 
@@ -213,6 +249,10 @@ def main() -> int:
             continue
         problems.append("README states %s%%, which no committed count produces" % found.group(1))
     problems += threshold_rows(text, pairs)
+    problems += sequence_problems(text, DECEMBER, "december-corpus.json",
+                                  "the December login-page sentence")
+    problems += sequence_problems(text, REFETCH, "thresholds-refetch.json",
+                                  "the 2026-12-29 refetch sentence")
     problems += comparison_claim(text)
 
     if problems:

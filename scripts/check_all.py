@@ -159,6 +159,16 @@ def _timing_line(path: str, guard: str, stage: str, seconds: float) -> None:
         fh.write(json.dumps({"guard": guard, "stage": stage, "seconds": seconds}) + "\n")
 
 
+def _nightly_ceiling() -> int:
+    """The most the full profile may cost, in seconds, from scripts/check_all.json."""
+    path = os.path.join(ROOT, "scripts", "check_all.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return int(json.load(fh).get("nightly_ceiling_seconds", 0))
+    except (OSError, ValueError):
+        return 0
+
+
 def _tree_state() -> str:
     try:
         return subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
@@ -201,6 +211,7 @@ def _last_line(result) -> str:
 
 def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
             undecided_file: str = "", timings_file: str = "") -> int:
+    began = time.perf_counter()
     if timings_file:
         open(timings_file, "w", encoding="utf-8").close()  # write-scope: temp - a landing gate's timing file
     failures = 0
@@ -360,6 +371,19 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
                 fh.write(one + "\n")
     passed = guards_run - len(undecided) - failures
     self_test_floor = _expected_self_tests(profile)
+    took = round(time.perf_counter() - began, 1)
+    ceiling = _nightly_ceiling() if not profile else 0
+    ceiling_note = ""
+    if ceiling:
+        # The full profile is the nightly. It may cost more than the fast gate, but not without a
+        # stated ceiling: a nightly that grows past it is a red here rather than a discovery by
+        # whoever notices the job got slow.
+        ceiling_note = ", nightly %s s of a %d s ceiling" % (took, ceiling)
+        if took > ceiling:
+            failures += 1
+            print("FAIL the full profile took %s s and its ceiling is %d s: raise the ceiling in the "
+                  "commit that adds the work, with the measurement that justifies it"
+                  % (took, ceiling), file=sys.stderr)
     self_test_note = ", %d self-tests (floor %d)" % (len(self_tests), self_test_floor)
     if self_test_floor and len(self_tests) < self_test_floor:
         self_test_failed.append("the self-test set")
@@ -374,7 +398,7 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
         print("RESULT: FAIL  %d failed, %d self-test(s) failed, %d undecided, %d passed of %d "
               "guards (floor %d)%s, %s tests%s"
               % (failures, len(self_test_failed), len(undecided), passed, guards_run, floor,
-                 (", " + profile_note) if profile_note else "", tests_run, self_test_note))
+                 (", " + profile_note) if profile_note else "", tests_run, self_test_note + ceiling_note))
         return 1
     if undecided or self_test_undecided:
         print("\n%d undecided, %d passed, 0 failed: %s"
